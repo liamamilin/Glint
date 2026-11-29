@@ -142,6 +142,7 @@ collections:
     description: ''
     lens_ids:
     - core_organic_growth
+    - manual_486824
     - manual_875385
     - manual_930199
     - manual_domain_cognitive_expansion

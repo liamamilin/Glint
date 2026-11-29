@@ -1406,6 +1406,62 @@ def test_inplace_overlay_fields_persist_in_l3_build_and_safe_upsert(tmp_path: Pa
         assert published[0]["routing"]["trigger_utterances"] == ["新口语一", "新口语二"]
         assert published[0]["routing"]["anti_triggers"] == ["无关场景不触发"]
         assert "新指令正文含【参数】" in published[0]["execution"]["content"]
+
+        # Regression: polish-prompt reads real 30d usage from usage_logs (not nonexistent usage_events)
+        import sqlite3
+        from datetime import datetime, timezone
+
+        db_path = tmp_path / "usage.db"
+        conn = sqlite3.connect(db_path)
+        conn.execute(
+            "CREATE TABLE usage_logs (id INTEGER PRIMARY KEY, timestamp TEXT, recommended_ids TEXT, selected_id TEXT)"
+        )
+        now_iso = datetime.now(timezone.utc).isoformat()
+        conn.execute(
+            "INSERT INTO usage_logs (timestamp, recommended_ids, selected_id) VALUES (?, ?, ?)",
+            (now_iso, json.dumps(["card_refill_test", "other"]), "card_refill_test"),
+        )
+        conn.execute(
+            "INSERT INTO usage_logs (timestamp, recommended_ids, selected_id) VALUES (?, ?, ?)",
+            (now_iso, json.dumps(["card_refill_test"]), None),
+        )
+        conn.commit()
+        conn.close()
+
+        orig_db = admin_srv.DEFAULT_USAGE_DB
+        orig_sp = admin_srv.DEFAULT_SHELF_POLICY_PATH
+        sp_path = tmp_path / "shelf_policy.yaml"
+        sp_path.write_text(
+            yaml.safe_dump(
+                {
+                    "version": "2.3",
+                    "always_on_tier_s": True,
+                    "category_modes": {"general": "all"},
+                    "active_collections": ["col_tmp"],
+                    "collections": {"col_tmp": {"name": "临时包", "lens_ids": ["card_refill_test"]}},
+                    "evergreen_ids": [],
+                },
+                allow_unicode=True,
+                sort_keys=False,
+            ),
+            encoding="utf-8",
+        )
+        try:
+            admin_srv.DEFAULT_USAGE_DB = db_path
+            admin_srv.DEFAULT_SHELF_POLICY_PATH = sp_path
+            r_pol = client.get("/api/lenses/card_refill_test/polish-prompt")
+            assert r_pol.status_code == 200
+            usage = r_pol.json()["usage"]
+            assert usage == {"impressions": 2, "clicks": 1, "escapes": 1}
+
+            # Regression: deleting personal lens scrubs dangling reference from shelf_policy.yaml collections
+            r_del = client.delete("/api/lenses/card_refill_test")
+            assert r_del.status_code == 200
+            sp_after = yaml.safe_load(sp_path.read_text(encoding="utf-8"))
+            assert "card_refill_test" not in sp_after["collections"]["col_tmp"]["lens_ids"]
+        finally:
+            admin_srv.DEFAULT_USAGE_DB = orig_db
+            admin_srv.DEFAULT_SHELF_POLICY_PATH = orig_sp
     finally:
         (
             admin_srv.L2_DIR,

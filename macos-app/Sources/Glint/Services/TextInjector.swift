@@ -137,7 +137,9 @@ final class TextInjector {
                     // Caret sits at start of paragraph or on an empty trailing line: insert without backward selection.
                     break
                 }
-                postKey(virtualKey: 126, flags: [.maskCommand, .maskShift])
+                // Option + Shift + Up selects from caret to start of current paragraph
+                // (never Cmd + Shift + Up, which selects to the beginning of the entire document).
+                postKey(virtualKey: 126, flags: [.maskAlternate, .maskShift])
                 didPostSelectionKey = true
             case .fullField:
                 postKey(virtualKey: 0, flags: .maskCommand)

@@ -72,6 +72,7 @@ final class SeedController: ObservableObject {
 
     private var elapsedSeconds: Double = 0.0
     private var drawGeneration: Int = 0
+    private var hideActionTask: Task<Void, Never>?
     private var undoWorkItem: DispatchWorkItem?
     private var tickTimer: Timer?
     private var retryTimer: Timer?
@@ -126,6 +127,10 @@ final class SeedController: ObservableObject {
 
     func stop() {
         isHovering = false
+        hideActionTask?.cancel()
+        hideActionTask = nil
+        undoWorkItem?.cancel()
+        undoWorkItem = nil
         tickTimer?.invalidate()
         tickTimer = nil
         retryTimer?.invalidate()
@@ -182,14 +187,18 @@ final class SeedController: ObservableObject {
     func snoozeCurrent(days: Int = 7) {
         guard let item = currentSeed else { return }
         snoozedCount += 1
-        showUndoBanner(item: item, label: "已 7 天不看「\(item.title)」")
-        Task {
-            if let res = await brainClient.sendSeedFeedback(id: item.id, action: "snooze", snoozeDays: days) {
+        showUndoBanner(item: item, label: "已 \(days) 天不看「\(item.title)」")
+        hideActionTask?.cancel()
+        hideActionTask = Task { [weak self] in
+            guard let self else { return }
+            if let res = await self.brainClient.sendSeedFeedback(id: item.id, action: "snooze", snoozeDays: days) {
+                guard !Task.isCancelled else { return }
                 self.mutedCount = res.muted_count
                 self.snoozedCount = res.snoozed_count
             }
-            removeFromHistory(id: item.id)
-            await drawNextFromServer(excludeCurrent: false, extraExcludeIds: [item.id])
+            guard !Task.isCancelled else { return }
+            self.removeFromHistory(id: item.id)
+            await self.drawNextFromServer(excludeCurrent: false, extraExcludeIds: [item.id])
         }
     }
 
@@ -218,36 +227,49 @@ final class SeedController: ObservableObject {
         guard let item = currentSeed else { return }
         mutedCount += 1
         showUndoBanner(item: item, label: "已不再轮播「\(item.title)」")
-        Task {
-            if let res = await brainClient.sendSeedFeedback(id: item.id, action: "mute") {
+        hideActionTask?.cancel()
+        hideActionTask = Task { [weak self] in
+            guard let self else { return }
+            if let res = await self.brainClient.sendSeedFeedback(id: item.id, action: "mute") {
+                guard !Task.isCancelled else { return }
                 self.mutedCount = res.muted_count
                 self.snoozedCount = res.snoozed_count
                 if let pc = res.pinned_count { self.pinnedCount = pc }
             }
-            removeFromHistory(id: item.id)
-            await drawNextFromServer(excludeCurrent: false, extraExcludeIds: [item.id])
+            guard !Task.isCancelled else { return }
+            self.removeFromHistory(id: item.id)
+            await self.drawNextFromServer(excludeCurrent: false, extraExcludeIds: [item.id])
         }
     }
 
     func undoLastHide() {
         guard let pending = undoBanner else { return }
+        hideActionTask?.cancel()
+        hideActionTask = nil
+        drawGeneration += 1
         undoWorkItem?.cancel()
         undoWorkItem = nil
         undoBanner = nil
         let restored = pending.item
-        Task {
-            if let res = await brainClient.sendSeedFeedback(id: restored.id, action: "unmute") {
+        hideActionTask = Task { [weak self] in
+            guard let self else { return }
+            if let res = await self.brainClient.sendSeedFeedback(id: restored.id, action: "unmute") {
+                guard !Task.isCancelled else { return }
                 self.mutedCount = res.muted_count
                 self.snoozedCount = res.snoozed_count
             }
-            history.append(restored)
-            if history.count > Self.maxHistoryCount {
-                history.removeFirst(history.count - Self.maxHistoryCount)
+            guard !Task.isCancelled else { return }
+            if self.currentSeed?.id != restored.id {
+                self.history.removeAll { $0.id == restored.id }
+                self.history.append(restored)
+                if self.history.count > Self.maxHistoryCount {
+                    self.history.removeFirst(self.history.count - Self.maxHistoryCount)
+                }
+                self.historyIndex = self.history.count - 1
             }
-            historyIndex = history.count - 1
-            resetTimerProgress()
-            syncHUDFrame()
-            if isReaderOpen { renderReader() }
+            self.resetTimerProgress()
+            self.syncHUDFrame()
+            if self.isReaderOpen { self.renderReader() }
         }
     }
 

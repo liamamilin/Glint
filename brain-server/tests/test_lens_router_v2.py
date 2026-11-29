@@ -518,6 +518,22 @@ def test_workflow_does_not_hijack_unrelated_query(tmp_path: Path) -> None:
         ).json()
         assert not any(c["is_workflow_next"] for c in r["cards"])
 
+        # Short unrelated query (<= 6 chars) must also pass semantic gating rather than being hijacked
+        client.post(
+            "/feedback",
+            json={
+                "app_name": "Cursor",
+                "input_text": "拆解架构",
+                "recommended_ids": ["lens_arch_mece", "lens_premortem", "lens_clarify"],
+                "selected_id": "lens_arch_mece",
+            },
+        )
+        r_short = client.post(
+            "/route",
+            json={"app_name": "Cursor", "input_text": "这个是什么?"},
+        ).json()
+        assert not any(c["is_workflow_next"] for c in r_short["cards"])
+
 
 def test_l3_breakthrough_raw_logit_gate_and_inspect_score_parity(tmp_path: Path) -> None:
     dist_current = _build_mock_dist(tmp_path, "v1")

@@ -137,7 +137,7 @@ final class ContextReader {
 
         // Tier 2 / Tier 3b: Safe synthetic selection + copy fallback for Electron/web composers.
         if isConservative {
-            // Editors & browsers: try current paragraph (Cmd + Shift + Up) first so multi-line
+            // Editors & browsers: try current paragraph (Option + Shift + Up) first so multi-line
             // paragraphs stay intact (and match TextInjector's .paragraph wrap), then fall back
             // to current line (Cmd + Shift + Left) for single-line web inputs. Never Cmd + A.
             if let paragraph = await probeClipboardViaCopy(selectBeforeCopy: .currentParagraph),
@@ -378,8 +378,9 @@ final class ContextReader {
                 // Cmd + Shift + Left selects from caret to start of current line (works in single-line & multiline inputs)
                 postKey(virtualKey: 123, flags: [.maskCommand, .maskShift])
             case .currentParagraph:
-                // Cmd + Shift + Up selects from caret to start of current paragraph/block
-                postKey(virtualKey: 126, flags: [.maskCommand, .maskShift])
+                // Option + Shift + Up selects from caret to start of current paragraph/block
+                // (never Cmd + Shift + Up, which selects to the beginning of the entire document).
+                postKey(virtualKey: 126, flags: [.maskAlternate, .maskShift])
             case .selectAll:
                 // Cmd + A
                 postKey(virtualKey: 0, flags: .maskCommand)

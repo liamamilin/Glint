@@ -125,13 +125,11 @@ WORKFLOW_CONTINUE_RE = re.compile(
 
 
 def _is_workflow_continuation(text: str) -> bool:
-    """Detect short or explicit follow-up cues that legitimately continue an active workflow."""
+    """Detect explicit follow-up cues that legitimately continue an active workflow."""
     t = text.strip()
     if not t:
         return False
-    if WORKFLOW_CONTINUE_RE.search(t) and len(t) <= 32:
-        return True
-    return len(t) <= 6
+    return bool(WORKFLOW_CONTINUE_RE.search(t) and len(t) <= 32)
 
 
 def _vague_signal_score(text: str) -> float:

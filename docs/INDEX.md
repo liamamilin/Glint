@@ -10,7 +10,7 @@
 | **系统架构与协议规范** | [recognition-library/design.md](../recognition-library/design.md) | 定位边界、7 大元操作本体论、L0–L4 供应链、Stage 1/2A/2B 路由架构、L3 穿透与双飞轮设计 |
 | **里程碑与活跃待办** | [recognition-library/roadmap.md](../recognition-library/roadmap.md) | 当前运行基线快照、M1–M5 完成状态及剩余 TODO |
 | **本体论与策略配置** | [recognition-library/config/](../recognition-library/config) | `ontology.yaml`（词表 SSOT）、`cleaning_rules.yaml`、`shelf_policy.yaml`、`routing_policy.yaml`、`taxonomy.yaml`、`sources.yaml` |
-| **本地运行与部署配置** | [brain-server/config.py](../brain-server/config.py)<br>[brain-server/com.glint.brain.plist](../brain-server/com.glint.brain.plist)<br>[macos-app/scripts/build_and_run.sh](../macos-app/scripts/build_and_run.sh) | 端口（`18765`）、模型名称、launchd 常驻配置、Swift 编译签名与部署脚本 |
+| **本地运行与部署配置** | [brain-server/config.py](../brain-server/config.py)<br>[brain-server/com.glint.brain.plist](../brain-server/com.glint.brain.plist)<br>[brain-server/scripts/install_launchd.sh](../brain-server/scripts/install_launchd.sh)<br>[macos-app/scripts/build_and_run.sh](../macos-app/scripts/build_and_run.sh) | 端口（`18765`）、模型名称、launchd 常驻配置与动态路径安装脚本、Swift 编译签名与部署脚本 |
 | **评测基准与套件** | [recognition-library/eval/golden_cases.yaml](../recognition-library/eval/golden_cases.yaml)<br>[recognition-library/eval/run_suite.py](../recognition-library/eval/run_suite.py)<br>[brain-server/scripts/benchmark_rerank_sweep.py](../brain-server/scripts/benchmark_rerank_sweep.py) | Golden Eval（34 题）、扩展压测集（`everyday_simulated` 72、`vague_ambiguous_stress` 36）及离线精排延迟/准确率权衡脚本 |
 | **私有二阶元认知资产** | `meta-vault/README.md`（独立私有仓，受 `.gitignore` 忽略） | 二阶算子源码、私有 L2/L3 透镜（6 张）、`shelf_policy.yaml`（含私有专题包）、`overrides.yaml`、`quarantine/`、`eval/meta_cards.yaml`（40 题） |
 

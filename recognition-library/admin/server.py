@@ -10,7 +10,7 @@ import threading
 import time
 import uuid
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -200,7 +200,7 @@ class CognitiveGapUpdateRequest(BaseModel):
 
 
 GAPS_PATH = LIB_ROOT / "data" / "overlays" / "cognitive_gaps.yaml"
-_CONFIG_LOCK = threading.Lock()
+_CONFIG_LOCK = threading.RLock()
 _BUILD_LOCK = threading.Lock()
 
 
@@ -271,7 +271,8 @@ def _load_display_lenses_cached(cache: dict[str, Any]) -> tuple[list[Any], Any]:
     vl3_mtime = vault_l3_dir.stat().st_mtime_ns if (vault_l3_dir is not None and vault_l3_dir.exists()) else -1
     vo_mtime = vault_ov_path.stat().st_mtime_ns if (vault_ov_path is not None and vault_ov_path.exists()) else -1
     vsp_mtime = vault_sp_path.stat().st_mtime_ns if (vault_sp_path is not None and vault_sp_path.exists()) else -1
-    cache_key = (r_mtime, o_mtime, s_mtime, l2_mtime, l3_mtime, vl2_mtime, vl3_mtime, vo_mtime, vsp_mtime)
+    src_mtime = _latest_source_mtime_ns()
+    cache_key = (r_mtime, o_mtime, s_mtime, l2_mtime, l3_mtime, vl2_mtime, vl3_mtime, vo_mtime, vsp_mtime, src_mtime)
     if cache.get("key") == cache_key and cache.get("merged") is not None:
         return cache["merged"], cache["overlay"]
 
@@ -661,18 +662,19 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
             raise HTTPException(status_code=400, detail=f"Invalid primitive '{payload.primitive}'")
 
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
-        overlay = load_overlay(ov_path)
-        raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
-        new_fields = payload.model_dump(exclude_none=True)
-        if not new_fields:
-            return {"ok": True, "lens_id": lens_id, "override": raw_map.get(lens_id, {})}
-        merged_entry = dict(raw_map.get(lens_id, {}))
-        merged_entry.update(new_fields)
-        if "trigger_utterances" in new_fields:
-            merged_entry.pop("add_trigger_utterances", None)
-            merged_entry.pop("remove_trigger_utterances", None)
-        raw_map[lens_id] = merged_entry
-        _save_overlay_file(ov_path, raw_map)
+        with _CONFIG_LOCK:
+            overlay = load_overlay(ov_path)
+            raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
+            new_fields = payload.model_dump(exclude_none=True)
+            if not new_fields:
+                return {"ok": True, "lens_id": lens_id, "override": raw_map.get(lens_id, {})}
+            merged_entry = dict(raw_map.get(lens_id, {}))
+            merged_entry.update(new_fields)
+            if "trigger_utterances" in new_fields:
+                merged_entry.pop("add_trigger_utterances", None)
+                merged_entry.pop("remove_trigger_utterances", None)
+            raw_map[lens_id] = merged_entry
+            _save_overlay_file(ov_path, raw_map)
         lens_cache.clear()
         return {"ok": True, "lens_id": lens_id, "override": raw_map.get(lens_id, {})}
 
@@ -680,10 +682,11 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
     def delete_overlay(lens_id: str) -> dict[str, Any]:
         _, vault_ids, vault_dir = _load_all_l2_sources()
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
-        overlay = load_overlay(ov_path)
-        raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
-        raw_map.pop(lens_id, None)
-        _save_overlay_file(ov_path, raw_map)
+        with _CONFIG_LOCK:
+            overlay = load_overlay(ov_path)
+            raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
+            raw_map.pop(lens_id, None)
+            _save_overlay_file(ov_path, raw_map)
         lens_cache.clear()
         return {"ok": True, "lens_id": lens_id}
 
@@ -693,21 +696,22 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
         if lens_id not in l2_map:
             raise HTTPException(status_code=404, detail=f"Lens '{lens_id}' not found")
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
-        overlay = load_overlay(ov_path)
-        raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
-        entry = dict(raw_map.get(lens_id, {}))
-        existing = list(entry.get("add_trigger_utterances") or [])
-        utt = req.utterance.strip()
-        if utt and utt not in existing:
-            existing.append(utt)
-        entry["add_trigger_utterances"] = existing
-        # If previously removed, un-remove it
-        if entry.get("remove_trigger_utterances"):
-            entry["remove_trigger_utterances"] = [t for t in entry["remove_trigger_utterances"] if t != utt]
-            if not entry["remove_trigger_utterances"]:
-                entry.pop("remove_trigger_utterances", None)
-        raw_map[lens_id] = entry
-        _save_overlay_file(ov_path, raw_map)
+        with _CONFIG_LOCK:
+            overlay = load_overlay(ov_path)
+            raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
+            entry = dict(raw_map.get(lens_id, {}))
+            existing = list(entry.get("add_trigger_utterances") or [])
+            utt = req.utterance.strip()
+            if utt and utt not in existing:
+                existing.append(utt)
+            entry["add_trigger_utterances"] = existing
+            # If previously removed, un-remove it
+            if entry.get("remove_trigger_utterances"):
+                entry["remove_trigger_utterances"] = [t for t in entry["remove_trigger_utterances"] if t != utt]
+                if not entry["remove_trigger_utterances"]:
+                    entry.pop("remove_trigger_utterances", None)
+            raw_map[lens_id] = entry
+            _save_overlay_file(ov_path, raw_map)
         lens_cache.clear()
         return {"ok": True, "lens_id": lens_id, "add_trigger_utterances": existing}
 
@@ -718,27 +722,28 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
             raise HTTPException(status_code=404, detail=f"Lens '{lens_id}' not found")
         utt = req.utterance.strip()
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
-        overlay = load_overlay(ov_path)
-        raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
-        entry = dict(raw_map.get(lens_id, {}))
-        added = list(entry.get("add_trigger_utterances") or [])
-        if utt in added:
-            added = [t for t in added if t != utt]
-            if added:
-                entry["add_trigger_utterances"] = added
+        with _CONFIG_LOCK:
+            overlay = load_overlay(ov_path)
+            raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
+            entry = dict(raw_map.get(lens_id, {}))
+            added = list(entry.get("add_trigger_utterances") or [])
+            if utt in added:
+                added = [t for t in added if t != utt]
+                if added:
+                    entry["add_trigger_utterances"] = added
+                else:
+                    entry.pop("add_trigger_utterances", None)
+            base_trigs = list(l2_map[lens_id].routing.trigger_utterances)
+            if utt in base_trigs:
+                removed = list(entry.get("remove_trigger_utterances") or [])
+                if utt not in removed:
+                    removed.append(utt)
+                entry["remove_trigger_utterances"] = removed
+            if entry:
+                raw_map[lens_id] = entry
             else:
-                entry.pop("add_trigger_utterances", None)
-        base_trigs = list(l2_map[lens_id].routing.trigger_utterances)
-        if utt in base_trigs:
-            removed = list(entry.get("remove_trigger_utterances") or [])
-            if utt not in removed:
-                removed.append(utt)
-            entry["remove_trigger_utterances"] = removed
-        if entry:
-            raw_map[lens_id] = entry
-        else:
-            raw_map.pop(lens_id, None)
-        _save_overlay_file(ov_path, raw_map)
+                raw_map.pop(lens_id, None)
+            _save_overlay_file(ov_path, raw_map)
         lens_cache.clear()
         return {"ok": True, "lens_id": lens_id, "removed": utt}
 
@@ -759,13 +764,31 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
                 for p in list(base_dir.rglob(f"{lens_id}.yaml")):
                     p.unlink(missing_ok=True)
                     removed_files += 1
-        # Also remove from overrides if present
-        ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
-        overlay = load_overlay(ov_path)
-        raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
-        if lens_id in raw_map:
-            raw_map.pop(lens_id, None)
-            _save_overlay_file(ov_path, raw_map)
+        with _CONFIG_LOCK:
+            # Also remove from overrides if present
+            ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
+            overlay = load_overlay(ov_path)
+            raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
+            if lens_id in raw_map:
+                raw_map.pop(lens_id, None)
+                _save_overlay_file(ov_path, raw_map)
+            # Scrub dangling references from collection memberships
+            sp_paths = [DEFAULT_SHELF_POLICY_PATH]
+            if vault_dir is not None:
+                vsp = vault_dir / "shelf_policy.yaml"
+                if vsp.exists():
+                    sp_paths.append(vsp)
+            for sp_path in sp_paths:
+                if not sp_path.exists():
+                    continue
+                sp = load_shelf_policy(sp_path)
+                changed = False
+                for cinfo in (sp.get("collections") or {}).values():
+                    if isinstance(cinfo, dict) and lens_id in (cinfo.get("lens_ids") or []):
+                        cinfo["lens_ids"] = [x for x in cinfo["lens_ids"] if x != lens_id]
+                        changed = True
+                if changed:
+                    _save_yaml(sp_path, sp)
         lens_cache.clear()
         return {"ok": True, "lens_id": lens_id, "removed_files": removed_files}
 
@@ -1059,12 +1082,14 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
     def _lens_usage_30d(lens_id: str) -> dict[str, int]:
         if not DEFAULT_USAGE_DB.exists():
             return {"impressions": 0, "clicks": 0, "escapes": 0}
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
         conn: sqlite3.Connection | None = None
         try:
-            conn = sqlite3.connect(str(DEFAULT_USAGE_DB))
+            conn = sqlite3.connect(str(DEFAULT_USAGE_DB), timeout=5.0)
             cur = conn.cursor()
             cur.execute(
-                "SELECT recommended_ids, selected_id FROM usage_events WHERE timestamp >= datetime('now', '-30 days')"
+                "SELECT recommended_ids, selected_id FROM usage_logs WHERE timestamp >= ?",
+                (cutoff,),
             )
             imp = clk = esc = 0
             for rec_raw, sel in cur.fetchall():
@@ -1092,13 +1117,27 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
         try:
             with np.load(emb_path, allow_pickle=False) as npz:
                 ids = [str(x) for x in npz["ids"].tolist()]
-                if lens_id not in ids:
-                    return []
-                idx = ids.index(lens_id)
                 vecs = np.asarray(npz["vectors"], dtype=np.float32)
+            if len(ids) == 0:
+                return []
             norms = np.linalg.norm(vecs, axis=1, keepdims=True)
             vecs = vecs / np.maximum(norms, 1e-9)
-            sims = (vecs @ vecs[idx]).reshape(-1)
+            if lens_id in ids:
+                target_vec = vecs[ids.index(lens_id)]
+            else:
+                shadow_path = DIST_DIR / "current" / "l3_shadow_embeddings.npz"
+                if not shadow_path.exists():
+                    return []
+                with np.load(shadow_path, allow_pickle=False) as snpz:
+                    s_ids = [str(x) for x in snpz["ids"].tolist()]
+                    if lens_id not in s_ids:
+                        return []
+                    s_vec = np.asarray(snpz["vectors"][s_ids.index(lens_id)], dtype=np.float32)
+                s_norm = float(np.linalg.norm(s_vec))
+                if s_norm <= 1e-9:
+                    return []
+                target_vec = s_vec / s_norm
+            sims = (vecs @ target_vec).reshape(-1)
             order = np.argsort(-sims)
             out: list[dict[str, Any]] = []
             for j in order:
