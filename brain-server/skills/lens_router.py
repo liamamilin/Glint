@@ -272,7 +272,7 @@ class LensRouterSkill(BaseSkill):
         inference: InferenceClient,
         reranker: RerankerClient | None = None,
         top_k: int = 3,
-        candidate_pool_size: int = 18,
+        candidate_pool_size: int = 14,
         max_input_chars: int = 1200,
         rng: random.Random | None = None,
     ) -> None:
@@ -302,8 +302,10 @@ class LensRouterSkill(BaseSkill):
         self._state_lock = threading.RLock()
         self._workflow_sessions: dict[str, tuple[str, float]] = {}
         self._workflow_ttl_s: float = 600.0
+        self._reload_check_interval_s: float = 10.0
+        self._last_reload_check: float = 0.0
 
-        self.reload_if_changed()
+        self.reload_if_changed(force=True)
 
     def _stage2_params(self) -> dict[str, float]:
         s2 = self._policy.get("stage2_rerank") or {}
@@ -379,9 +381,13 @@ class LensRouterSkill(BaseSkill):
         self.reload_if_changed()
         return list(self._shadow_lenses)
 
-    def reload_if_changed(self) -> bool:
+    def reload_if_changed(self, *, force: bool = False) -> bool:
         """Hot-reload L4 dist/current (including symlink flips) and routing_policy.yaml."""
         with self._state_lock:
+            now = time.monotonic()
+            if not force and self._lenses and (now - self._last_reload_check) < self._reload_check_interval_s:
+                return False
+            self._last_reload_check = now
             lenses_path = (self._dist_dir / "lenses.json").resolve()
             manifest_path = (self._dist_dir / "manifest.json").resolve()
             embed_path = (self._dist_dir / "embeddings.npz").resolve()
@@ -499,7 +505,7 @@ class LensRouterSkill(BaseSkill):
         sim_map: dict[str, float] = {}
         used_embed = False
         if q_vec is not None and self._embed_matrix is not None and len(self._embed_ids) > 0:
-            sims = (self._embed_matrix @ q_vec).reshape(-1)
+            sims = np.sum(self._embed_matrix * q_vec, axis=1)
             sim_map = {cid: float(sims[idx]) for idx, cid in enumerate(self._embed_ids)}
             used_embed = True
 
@@ -765,7 +771,7 @@ class LensRouterSkill(BaseSkill):
 
         sim_map: dict[str, float] = {}
         if q_vec is not None and self._shadow_embed_matrix is not None and len(self._shadow_embed_ids) > 0:
-            sims = (self._shadow_embed_matrix @ q_vec).reshape(-1)
+            sims = np.sum(self._shadow_embed_matrix * q_vec, axis=1)
             sim_map = {cid: float(sims[idx]) for idx, cid in enumerate(self._shadow_embed_ids)}
 
         bm25_scores = (
@@ -912,12 +918,12 @@ class LensRouterSkill(BaseSkill):
         q_vec = await self._embed_query(retrieval_text)
         l4_sim: dict[str, float] = {}
         if q_vec is not None and self._embed_matrix is not None and len(self._embed_ids) > 0:
-            sims = (self._embed_matrix @ q_vec).reshape(-1)
+            sims = np.sum(self._embed_matrix * q_vec, axis=1)
             l4_sim = {cid: float(sims[idx]) for idx, cid in enumerate(self._embed_ids)}
 
         sh_sim: dict[str, float] = {}
         if q_vec is not None and self._shadow_embed_matrix is not None and len(self._shadow_embed_ids) > 0:
-            ssims = (self._shadow_embed_matrix @ q_vec).reshape(-1)
+            ssims = np.sum(self._shadow_embed_matrix * q_vec, axis=1)
             sh_sim = {cid: float(ssims[idx]) for idx, cid in enumerate(self._shadow_embed_ids)}
 
         q_toks = _tokenize_zh_en(retrieval_text)

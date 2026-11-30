@@ -96,7 +96,7 @@ flowchart LR
 
 ## 实机性能与评测基准
 
-基于 34 条核心回归样本（[golden_cases.yaml](recognition-library/eval/golden_cases.yaml)）及 108 条开源扩展日常/模糊压测集（[everyday_simulated.yaml](recognition-library/eval/datasets/everyday_simulated.yaml) + [vague_ambiguous_stress.yaml](recognition-library/eval/datasets/vague_ambiguous_stress.yaml)）在 Apple Silicon 本机实测：
+基于 34 条核心回归样本（[golden_cases.yaml](recognition-library/eval/golden_cases.yaml)）、40 条私有二阶元认知集（`meta-vault/eval/meta_cards.yaml`）及 108 条开源扩展日常/模糊压测集（[everyday_simulated.yaml](recognition-library/eval/datasets/everyday_simulated.yaml) + [vague_ambiguous_stress.yaml](recognition-library/eval/datasets/vague_ambiguous_stress.yaml)）在 Apple Silicon M4 Pro 本机实测：
 
 | 指标 | Golden Eval (34) | 日常模拟 (72) | 模糊高歧义 (36) | 说明 |
 | --- | :---: | :---: | :---: | --- |
@@ -104,6 +104,8 @@ flowchart LR
 | **Hit@3** | **100.0%** (34/34) | **100.0%** | **91.7%** | Top 3 覆盖率 |
 | **Forbidden Rate** | **0.0%** | **1.4%** | **0.0%** | 跨领域串台误召回控制 |
 | **Orthogonality** | **100.0%** | **100.0%** | **100.0%** | 3 卡严格正交覆盖不同元操作 |
+| **精排延迟（74 题）** | **P50 378.6ms** | — | — | `2-bucket` + `pool=14`（P95 464.4ms，较 531ms 基线 -28.7%） |
+| **端到端稳态** | **~484ms** | — | — | `capture 2–11ms` + `recall 2–8ms` + `rerank ~382ms` + `render ~20–30ms` |
 | **单元测试** | **31/31 Passed** | — | — | `brain-server` (17) + `recognition-library` (14) |
 
 ---

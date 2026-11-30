@@ -225,6 +225,7 @@ final class GlintCoordinator: ObservableObject {
                 rootView: CardLoadingPopupView(appName: context.appName),
                 anchorAXRect: context.anchorRect
             )
+            let tReqStart = CFAbsoluteTimeGetCurrent()
             defer {
                 if self.routingGeneration == gen {
                     self.isRouting = false
@@ -251,15 +252,16 @@ final class GlintCoordinator: ObservableObject {
                 let t3 = CFAbsoluteTimeGetCurrent()
 
                 let captureMs = (t1 - t0) * 1000.0
-                let httpMs = (t2 - t1) * 1000.0
+                let loadingMs = (tReqStart - t1) * 1000.0
+                let httpMs = (t2 - tReqStart) * 1000.0
                 let renderMs = (t3 - t2) * 1000.0
                 let totalMs = (t3 - t0) * 1000.0
                 let ipcMs = httpMs - response.latency_ms
                 let perfLine = String(
-                    format: "[PERF][e2e] app=%@ total=%.1fms (capture=%.1f http=%.1f[server=%.1f ipc=%.1f] render=%.1f)",
-                    context.appName, totalMs, captureMs, httpMs, response.latency_ms, ipcMs, renderMs
+                    format: "[PERF][e2e] app=%@ total=%.1fms (capture=%.1f loading=%.1f http=%.1f[server=%.1f ipc=%.1f] render=%.1f)",
+                    context.appName, totalMs, captureMs, loadingMs, httpMs, response.latency_ms, ipcMs, renderMs
                 )
-                NSLog("[Glint] %@", perfLine)
+                PerfLog.record(perfLine)
             } catch {
                 // Swallow task cancellation when the user re-triggers the hotkey mid-flight.
                 if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {

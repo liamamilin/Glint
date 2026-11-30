@@ -1413,6 +1413,12 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
                 meta_vault_dir=_get_vault_dir(),
             )
             lens_cache.clear()
+            reload_fn = getattr(router_skill, "reload_if_changed", None)
+            if reload_fn is not None:
+                try:
+                    reload_fn(force=True)
+                except TypeError:
+                    reload_fn()
             return release_dir, manifest
         finally:
             _BUILD_LOCK.release()
@@ -1434,6 +1440,12 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         lens_cache.clear()
+        reload_fn = getattr(router_skill, "reload_if_changed", None)
+        if reload_fn is not None:
+            try:
+                reload_fn(force=True)
+            except TypeError:
+                reload_fn()
         return {"ok": True, "active_version": chosen}
 
     # =====================================================================
@@ -1698,6 +1710,12 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
         with _CONFIG_LOCK:
             _atomic_write_text(path, req.yaml_text)
         lens_cache.clear()
+        reload_fn = getattr(router_skill, "reload_if_changed", None)
+        if reload_fn is not None:
+            try:
+                reload_fn(force=True)
+            except TypeError:
+                reload_fn()
         return {"ok": True, "name": name}
 
     return app

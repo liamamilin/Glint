@@ -65,7 +65,7 @@ final class ContextReader {
                 format: "[PERF][capture] app=%@ tier=%@ primed=%@ chars=%d ms=%.1f",
                 appName, tier, didPrime ? "true" : "false", chars, ms
             )
-            NSLog("[Glint] %@", line)
+            PerfLog.record(line)
         }
 
         // Tier 1a: AX selected text (zero side effects).

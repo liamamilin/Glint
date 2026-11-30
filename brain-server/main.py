@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import sys
 import time
@@ -123,6 +124,12 @@ def create_app(
 
     @app.post("/warmup")
     async def warmup() -> dict[str, bool]:
+        reload_fn = getattr(cognitive_skill, "reload_if_changed", None)
+        if reload_fn is not None:
+            try:
+                reload_fn(force=True)
+            except TypeError:
+                reload_fn()
         await inference.warmup(cognitive_skill.system_prompt)
         if reranker is not None:
             await reranker.warmup()
@@ -134,7 +141,7 @@ def create_app(
 
     @app.post("/feedback", response_model=FeedbackResponse)
     async def feedback(request: FeedbackRequest) -> FeedbackResponse:
-        record_id = usage_logger.log_feedback(request)
+        record_id = await asyncio.to_thread(usage_logger.log_feedback, request)
         record_fn = getattr(cognitive_skill, "record_selection", None)
         if record_fn is not None:
             record_fn(request.app_name, request.selected_id)

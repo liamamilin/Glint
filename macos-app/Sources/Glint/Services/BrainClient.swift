@@ -29,7 +29,7 @@ final class BrainClient: Sendable {
                 throw error
             }
             // Silent single retry (250ms) absorbs launchd startup / brief loopback hiccups.
-            NSLog("[Glint] [PERF][http] route failed (%@), retrying after 250ms", error.localizedDescription)
+            PerfLog.record("[PERF][http] route failed (\(error.localizedDescription)), retrying after 250ms")
             try await Task.sleep(nanoseconds: 250_000_000)
             return try await routeOnce(inputText: inputText, appName: appName)
         }

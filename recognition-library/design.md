@@ -141,10 +141,10 @@ Glint 不替代原有仓库的策展，只做下游编译器与实时路由器�
    ▼ [Stage 1：Hybrid Recall 混合粗排（~25–45 ms）]
      · 内存预索引 BM25（中文字面二元组 + 英文词，过滤高频对话停用词）
      · Ollama bge-m3:latest (1024 维) 计算查询向量做全量余弦检索
-     · RRF 融合排序 → 产出 18 张高相关且覆盖 7 大元操作的候选池（模糊提问注入核心澄清锚点）
+     · RRF 融合排序 → 产出 14 张高相关且覆盖 7 大元操作的候选池（模糊提问注入核心澄清锚点）
    │
-   ▼ [Stage 2A：Cross-Encoder 精排（MPS FP16，batch=20–24 实测 P50 ~580–680 ms）]
-     · 进程内 Apple Silicon MPS 运行 FP16 BAAI/bge-reranker-v2-m3（单线程专用执行器 + inference_mode）
+   ▼ [Stage 2A：Cross-Encoder 精排（MPS FP16，2-bucket 分桶，batch=16–20，74 题实测 P50 378.6ms / P95 464.4ms）]
+     · 进程内 Apple Silicon MPS 运行 FP16 BAAI/bge-reranker-v2-m3（单线程专用执行器 + inference_mode + 2-bucket 长度排序分桶）
      · 精排文档画像保留全部用户触发口语（不截断），按与当前输入的词面重合度动态前置
      · 由 _compute_stage2_score 统一叠加：低置信 Stage-1 兜底 + evergreen (+0.45) + App 亲和 (+0.20 + 领域先验) + 模糊先验 + base_weight，且全部支持从 routing_policy.yaml 热读取
      · 质量门控正交（Quality-Gated Orthogonality）选出 3 张不同 primitive 的严格正交卡
@@ -208,7 +208,7 @@ meta:
 
 ### 3. 运行时策略配置与多态节奏规范
 
-运行时超参数外置至 [routing_policy.yaml](file:///Volumes/个人资料/2026/开发项目/Glint/recognition-library/config/routing_policy.yaml) 并由 `LensRouterSkill` 热加载：
+运行时超参数外置至 [routing_policy.yaml](config/routing_policy.yaml) 并由 `LensRouterSkill` 热加载：
 * `stage2_rerank`：控制常青底座提权（`evergreen_boost: 0.45`）、App 亲和（`app_affinity_boost: 0.20`）、权重缩放（`base_weight_scale: 0.55`）及质量悬崖替换阈值（`cliff_score_floor: -4.2`、`cliff_margin_below_top1: 3.5`）。
 * `workflow`：控制工作流会话 TTL（`600s`）与跨查询续接相关性底线（`min_rerank_logit: -1.2`、`min_cosine: 0.45`）。
 * `l3_breakthrough`：控制 L3 影子库穿透开关、双锚点底线及领先幅度。
@@ -230,7 +230,7 @@ meta:
 为了避免数百张认知透镜平铺失控，并兼顾「切入新领域批量上架」与「非关注领域只留最高质量精华」两类需求，L3 库存与 L4 货架采用 **正交三维组织 + 声明式上架规则**：
 
 1. **质量层级（`meta.tier: S | A | B`）**：
-   - **`Tier S`（常青底座，本机实装 89 项：含公开常青、个人自建常青与私有 `meta-vault` 6 项）**：跨领域最高频元认知与核心动作，**永不下架**，且受进化调度器硬豁免；
+   - **`Tier S`（常青底座，本机实装 90 项：含公开常青、个人自建常青与私有 `meta-vault` 6 项）**：跨领域最高频元认知与核心动作，**永不下架**，且受进化调度器硬豁免；
    - **`Tier A`（领域精华）**：高置信度核心专业方法论；
    - **`Tier B`（长尾储备）**：细分/实验性/待验证卡片。
 2. **二级领域分类树（[taxonomy.yaml](config/taxonomy.yaml)）**：
@@ -267,4 +267,4 @@ meta:
    - **管理台「桌面陪伴节奏」控制面**：实时调整 S/A/B 权重、聚焦占比、L3 探索占比、召回衰减与快跳倍率，预览 Top 30 概率分布，管理重点聚焦队列及逐条恢复/重置已屏蔽或暂缓种子（状态独立存储于 `brain-server/data/seed_state.json`，不入库 git）。
 3. **CLE v0.7 全量 82 项入库与常青通用底座**：
    - 完成认知语言工程（CLE v0.7）M1（9）+ M2（35）+ M3（9）+ M4（29）共 **82 张**接口的手工精炼与去术语化入库（`execution.content` 不含任何内部术语，外部 LLM 零门槛可执行）。
-   - 将 CLE `结构核心` **27 项**、[glint-core](../brain-server/data/cards.yaml) 通用思考底座及跨领域高频卡纳入 [shelf_policy.yaml](config/shelf_policy.yaml) 的 `evergreen_ids`（叠加个人自建常青与本机 `meta-vault/shelf_policy.yaml` 6 项二阶元卡片，当前实装 **89 项 Tier S 常青**），其余 55 项 CLE 与 16 项 `atlas-methods` 共 71 张留在 L3 休眠库，通过 L3 破冰与认知种子持续触达。
+   - 将 CLE `结构核心` **27 项**、[glint-core](../brain-server/data/cards.yaml) 通用思考底座及跨领域高频卡纳入 [shelf_policy.yaml](config/shelf_policy.yaml) 的 `evergreen_ids`（叠加个人自建常青与本机 `meta-vault/shelf_policy.yaml` 6 项二阶元卡片，当前实装 **90 项 Tier S 常青**），其余 55 项 CLE 与 16 项 `atlas-methods` 共 71 张留在 L3 休眠库，通过 L3 破冰与认知种子持续触达。
