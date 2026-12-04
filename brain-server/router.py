@@ -105,7 +105,7 @@ class OllamaClient:
         except Exception:
             return False
 
-    async def warmup(self, system_prompt: str) -> None:
+    async def warmup(self, system_prompt: str, *, include_chat: bool = True) -> None:
         async def _warm_chat() -> None:
             await self._client.post(
                 "/api/chat",
@@ -134,8 +134,16 @@ class OllamaClient:
                 timeout=30.0,
             )
 
-        results = await asyncio.gather(_warm_chat(), _warm_embed(), return_exceptions=True)
-        for label, res in zip((self.model_name, self.embed_model), results):
+        tasks = []
+        labels = []
+        if include_chat:
+            tasks.append(_warm_chat())
+            labels.append(self.model_name)
+        tasks.append(_warm_embed())
+        labels.append(self.embed_model)
+
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        for label, res in zip(labels, results):
             if isinstance(res, Exception):
                 logger.warning("Warmup skipped or failed for '%s': %s", label, res)
             else:

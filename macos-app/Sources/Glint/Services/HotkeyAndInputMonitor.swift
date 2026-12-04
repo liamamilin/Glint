@@ -9,6 +9,7 @@ enum PopupKeyCommand: Sendable {
     case moveUp
     case moveDown
     case confirm(forceWrap: Bool)
+    case copySelected
     case cancel
     /// User kept typing in the host app: dismiss silently without swallowing the keystroke.
     case dismissAndPassThrough
@@ -74,6 +75,8 @@ enum GlintHotkeyPreset: String, CaseIterable, Identifiable, Sendable {
 final class HotkeyAndInputMonitor {
     var onTriggerHotkey: (@MainActor () -> Void)?
     var onPopupKeyCommand: (@MainActor (PopupKeyCommand) -> Void)?
+    /// Privacy-safe typing activity pulse (fires throttled timestamps only, never exposes keycodes/text).
+    var onTypingActivity: (@MainActor () -> Void)?
 
     // Default hotkey: Double Right Option (zero conflict across macOS apps).
     var preset: GlintHotkeyPreset = .doubleRightOption {
@@ -100,6 +103,9 @@ final class HotkeyAndInputMonitor {
     private var popupTapPort: CFMachPort?
     private var popupRunLoopSource: CFRunLoopSource?
     private var isPopupInterceptionEnabled = false
+    private var isLoadingOnlyInterception = false
+    private var lastTypingPulseUptime: TimeInterval = 0
+    private static let typingPulseThrottleWindow: TimeInterval = 0.25
 
     func start() -> Bool {
         guard AXIsProcessTrusted() else { return false }
@@ -172,8 +178,9 @@ final class HotkeyAndInputMonitor {
         hotkeyTapPort = nil
     }
 
-    func setPopupInterceptionActive(_ active: Bool) {
+    func setPopupInterceptionActive(_ active: Bool, loadingOnly: Bool = false) {
         isPopupInterceptionEnabled = active
+        isLoadingOnlyInterception = active && loadingOnly
         if let port = popupTapPort {
             CGEvent.tapEnable(tap: port, enable: active)
         }
@@ -184,6 +191,26 @@ final class HotkeyAndInputMonitor {
         otherKeyPressedDuringOption = false
         lastCleanOptionReleaseKeyCode = nil
         lastCleanOptionReleaseUptime = 0
+    }
+
+    private func notifyTypingActivityIfNeeded(event: CGEvent) {
+        guard !isPopupInterceptionEnabled else { return }
+        let mods = event.flags.intersection([.maskCommand, .maskControl])
+        guard mods.isEmpty else { return }
+        let keyCode = CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode))
+        // Ignore Escape and pure arrow/function navigation keys
+        let nonTypingKeyCodes: Set<CGKeyCode> = [
+            53, // Escape
+            123, 124, 125, 126, // Arrows
+            122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111 // F1-F12
+        ]
+        guard !nonTypingKeyCodes.contains(keyCode) else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastTypingPulseUptime >= Self.typingPulseThrottleWindow else { return }
+        lastTypingPulseUptime = now
+        DispatchQueue.main.async { [weak self] in
+            self?.onTypingActivity?()
+        }
     }
 
     private func handleHotkeyEvent(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
@@ -203,6 +230,7 @@ final class HotkeyAndInputMonitor {
                 }
                 lastCleanOptionReleaseUptime = 0
                 lastCleanOptionReleaseKeyCode = nil
+                notifyTypingActivityIfNeeded(event: event)
                 return Unmanaged.passUnretained(event)
             }
             if type == .flagsChanged {
@@ -254,6 +282,7 @@ final class HotkeyAndInputMonitor {
             // Swallow the hotkey so the host app does not receive a stray space/character.
             return nil
         }
+        notifyTypingActivityIfNeeded(event: event)
         return Unmanaged.passUnretained(event)
     }
 
@@ -270,6 +299,23 @@ final class HotkeyAndInputMonitor {
 
         let keyCode = CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode))
         let flags = event.flags.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift])
+
+        // While the lightweight loading spinner is visible, only swallow Escape to cancel;
+        // let any normal typing dismiss the spinner and pass straight through to the host app.
+        if isLoadingOnlyInterception {
+            if keyCode == 53 && flags.isEmpty {
+                DispatchQueue.main.async { [weak self] in
+                    self?.onPopupKeyCommand?(.cancel)
+                }
+                return nil
+            }
+            if flags.isEmpty || flags == .maskShift {
+                DispatchQueue.main.async { [weak self] in
+                    self?.onPopupKeyCommand?(.dismissAndPassThrough)
+                }
+            }
+            return Unmanaged.passUnretained(event)
+        }
 
         let command: PopupKeyCommand?
         switch keyCode {
@@ -293,6 +339,8 @@ final class HotkeyAndInputMonitor {
             } else {
                 command = nil
             }
+        case 8 where flags == .maskCommand: // Cmd + C -> copy selected card to clipboard
+            command = .copySelected
         case 53 where flags.isEmpty: // Escape
             command = .cancel
         default:

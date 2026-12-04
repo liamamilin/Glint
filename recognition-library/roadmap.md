@@ -27,14 +27,14 @@
 
 > 详细架构规范与策略定义见唯一权威来源 [design.md](design.md)；文档导航见 [docs/INDEX.md](../docs/INDEX.md)。
 
-- **五层库存与三维组织（`20261129_170012_6df8fe93`）**：
-  - **公开库基线（Git 追踪）**：L2 **480 张**（含 `prompt-taxonomy: 221`、`discovery-taxonomy: 106`、`cle-v0.7: 82`、`super-individual-toolbox: 36`、`atlas-methods: 16`、`glint-core: 9`、`manual-custom: 9`、`user-friction: 1`）。
-  - **本机完整运行态（含 `.gitignore` 隔离的私有 `meta-vault/` 6 张二阶卡）**：L3 总库存 **486 张**、L4 线上货架 **415 张**（**90 张 Tier S 常青** + **325 张 `on_shelf` 动态上架卡**）、L3 休眠待命 **71 张**（55 张 CLE 扩展接口 + 16 张 `atlas-methods`）、隔离区 **3 张**。
+- **五层库存与三维组织（`20261201_154831_2defe2d4`）**：
+  - **公开库基线（Git 追踪）**：L2 **481 张**（含 `prompt-taxonomy: 221`、`discovery-taxonomy: 106`、`cle-v0.7: 82`、`super-individual-toolbox: 36`、`atlas-methods: 16`、`manual-custom: 10`、`glint-core: 9`、`user-friction: 1`）。
+  - **本机完整运行态（含 `.gitignore` 隔离的私有 `meta-vault/` 6 张二阶卡）**：L3 总库存 **487 张**、L4 线上货架 **416 张**（**90 张 Tier S 常青** + **326 张 `on_shelf` 动态上架卡**）、L3 休眠待命 **71 张**（55 张 CLE 扩展接口 + 16 张 `atlas-methods`）、隔离区 **3 张**。
 - **双飞轮实机运行**：
   - **飞轮 A（主动语言召回）**：`brain-server`（`v2_hybrid_rerank`，`18765` 常驻）+ 10s 单调时钟热重载节流 + NEON 向量化召回（`2.4–7.9ms`）+ `/feedback` 后台线程落盘 + 保留全部口语按相关性前置 + `2-bucket` 分桶精排（`candidate_pool_size = 14`）+ 统一标度 Stage-2 评分与 L3 破冰门控 + 显式续接/语义工作流门控 + 前端 `ContextReader` 10ms 精细轮询、`⌥⇧↑` 精准选段、即时加载态浮窗与 `PerfLog` 明文性能打点（`/tmp/glint-app-perf.log`）；
   - **飞轮 B（被动认知种子）**：macOS 原生半透明 Ambient HUD（每 5 分钟概率抽样、背景/文字分离余光可读、零延迟内联中文提示、4.5s 防竞态撤销条、增强阅读卡就地填空与直达 ChatGPT/Claude/Gemini）+ 重点聚焦轮播（`pinned_ids`、`pinned_only`、`30%` 智能配额、自适应冷却、单卡/专题包一键 `📌` 钉入）+ 菜单栏 **5 种模式**自由切换。
 - **统一管理台与测试**：`http://127.0.0.1:18765/admin/`，由 `/Applications/Glint.app` 菜单栏 `Glint 管理…` 与 `⚡ 从剪贴板导入认知卡…` 一键直达；支持 `🕒 最新添加` 排序、单卡级专题包多选与重命名、本地打磨 Prompt（含 L4/L3 相似老卡与 `usage_logs` 30 天统计）、YAML 粘贴回填（原地更新 / 升级归档全链路持久化）与 `🔒 私库` 物理隔离；全量单测 **31/31** 通过（`brain-server` 17/17 + `recognition-library` 14/14）。
-- **实机评测成绩（`20261129_170012_6df8fe93`）**：
+- **实机评测成绩（最近一次双集完整实测，`pool=14` + `2-bucket`）**：
   - **Golden Eval（34 题）**：`Hit@1 = 97.1%`、**`Hit@3 = 100.0%`**、`Forbidden = 0.0%`、`Orthogonality = 100.0%`；
   - **`meta-vault` 二阶专项集（40 题）**：`Hit@1 = 92.5%`、**`Hit@3 = 100.0%`**、`Forbidden = 0.0%`、`Orthogonality = 100.0%`。
 - **本地模型分工与实机延迟（Apple M4 Pro）**：`bge-m3:latest`（Ollama 粗排，~25–42ms）+ `BAAI/bge-reranker-v2-m3`（`torch` MPS FP16 单线程 `2-bucket` 精排、`pool=14`，74 题离线 P50 **`378.6ms`** / P95 **`464.4ms`**，实机稳态服务端 ~431ms、端到端 ~484ms）；`qwen3.5:2b` 保留为 Stage 2B 降级兜底与 Phase 2 生成类微技能主力。
@@ -119,11 +119,28 @@ flowchart LR
 
 ---
 
+### Milestone 6：认知卡片图谱与多分支接力（Cognitive Card Graph · 🟡 规划中 / v2.6）
+
+> **核心目标**：将当前孤立卡片与 `prompt-taxonomy` 1→1 线性工作流升级为**可分叉、可演进的有向认知操作图谱**，完整架构规范见 [design.md](design.md) 第九节。
+
+* **任务 6.1（Phase 1 · 最小闭环，待启动）**：
+  * 定义独立双仓边表（`recognition-library/data/graph/edges.yaml` + `meta-vault/graph/edges.yaml`）与 `config/graph_policy.yaml`，由 `builder.py` 合并过滤并打包为 `dist/current/graph.json`；
+  * 迁移现有 19 条 `prompt-taxonomy` 线性工作流与 `cle-v0.7` M1→M2→M3 状态骨架边，手工补齐 Tier S 核心高频连招边（20–30 条）；
+  * 升级 `LensRouterSkill._workflow_sessions` 为记录 `last_selected_id` 并基于 `graph.json` 做语义感知的多分支精排接力；在管理台单卡详情页增加「`前置 ← [当前卡] → 下一步 / 互补`」局部邻域视图。
+* **任务 6.2（Phase 2 · 半自动离线编织与种子微连招，待启动）**：
+  * 新增离线编织脚本，仅面向 Tier S 常青底座、`meta-vault` 二阶卡与活跃专题包，结合 7 大原语流转矩阵生成 `candidate` 候选边及 `condition`，在管理台提供一键「采纳 / 驳回」；
+  * 在桌面 `SeedReaderPanel` 阅读卡底部挂载 `下一步 →` / `互补视角 ⇄` 跳转胶囊，支持由图谱沉淀有序 Playbook 路径与按 Tier S / 单专题包过滤渲染子图。
+* **任务 6.3（Phase 3 · 真实行为自生长，依赖 7 天自用数据门禁）**：
+  * 在 [evolution.py](pipeline/evolution.py) 新增 `usage_logs` 同 App 时间窗口（15–30 分钟）连续选卡序列挖掘（转移概率 + PMI 过滤偶然共现），自动提议将个人高频思考路径沉淀为 `usage_mined` 图谱边。
+
+---
+
 ## 四、当前 TODO 备忘与下一步（进入真实自用与后续演进）
 
 M1–M5.5 的双飞轮核心闭环、统一管理台、保真性能调优与开机自启（`Glint.app` + `com.glint.brain`）已全部就绪，后续 TODO 记录如下：
 
 - [ ] **7 天真实自用验证**：日常工作使用快捷键主动召回 + 桌面「认知种子」被动破盲，在 `usage.db` 与 `seed_state.json` 积累真实行为数据（CTR、`Esc` 逃逸、`custom_intent`、屏蔽/跳过/展开），一周后在管理台「使用回顾 / 进化飞轮」复盘调参。
+- [ ] **Milestone 6 · 认知卡片图谱（Phase 1 最小闭环）**：落地独立双仓 `edges.yaml` → `dist/current/graph.json`、迁移现有 19 条 workflow 与 CLE 骨架、升级 `lens_router.py` 多分支语义接力，并在管理台单卡详情页展示上下游邻域（详见 [design.md](design.md) 第九节）。
 - [ ] **新一代轻量多语言精排模型观望（可选，冲刺 `< 250ms`）**：M4 Pro 上同权重换引擎（MLX / ONNX / BF16）已证伪；若后续升级 `transformers >= 5.18`，可原生离线评测 `Alibaba-NLP/gte-multilingual-reranker-base`（306M / Apache 2.0），仅在 Golden 34 + Meta 40 零退化时考虑替换 `bge-reranker-v2-m3`。
 - [ ] **Apple MLX LoRA 本地微调（数据门禁）**：待 `usage.db` 攒满 ≥ 300 条真实正负反馈后，再决定是否通过管理台导出 SFT JSONL 手动启动本地 MLX 微调（不自动触发）。
 - [ ] **Phase 2+ OS 级微技能扩展（长期预留）**：按需点亮 `brain-server` 预留的 `instant_summary`（划词秒速摘要/报错日志排障）与 `local_lookup`（本地笔记/命令模糊唤醒）技能插槽。

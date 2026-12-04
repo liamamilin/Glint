@@ -1,0 +1,62 @@
+id: manual_875916
+title: 知识动态可视化
+tagline: 将任意抽象语言、概念、学科机制或认知模型转译为“用运动与状态说话”的可操控交互动画
+routing:
+  primitive: translate
+  goals:
+  - digest
+  - create
+  clarity_fit:
+  - vague
+  - concrete
+  domains:
+  - learning
+  - visual_thinking
+  - explainers
+  - interactive_design
+  app_affinity: []
+  pain_point: 抽象概念、语言微差、复杂机制或认知模型只靠文字和静态图很难建立直觉，想通过亲手操控视觉元素的运动轨迹与状态变化直接看懂底层差异
+  trigger_utterances:
+  - 动画讲清楚
+  - 用动画学这个
+  - 把这段抽象知识做成可交互的动画演示
+  - 别纯文字解释了，给我做个能动手操作的动态可视化模型
+  - 把这组概念或词汇的区别用直观动画演出来
+  - 想亲手调参数看这个机制是怎么一步步演化的
+  anti_triggers:
+  - 只要一张静态架构图、流程图或信息图（不需要交互动画）
+  - 写前端页面 UI 动效、CSS 过渡动画或做剪辑/视频特效
+  - 设计用于社媒传播裂变、让人截图发朋友圈的网页小游戏营销原型
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: |-
+    请不要用静态长文、平铺定义表或“文字淡入淡出”式的装饰性动效来解释我上面的内容。请将这段知识 / 概念 / 语言 / 认知模型，转译为一个可操控的动态可视化动画（在支持代码或网页预览的场景下，默认交付零外部依赖的单文件 HTML，使用原生 Canvas/SVG + CSS + JS；若当前为纯文本/笔记对话且未要求写代码，则先输出同等机制的分帧视觉分镜 + 状态变量变化表，或确认后再生成网页）：
+
+    1. 同一参考系 + 视觉通道一一映射：所有变化必须在同一个连贯参考系下发生，让用户通过施加扰动直接观测“状态差分”。动笔前先提炼最核心的 2–4 个变量或状态维度，且每个核心维度只绑定 1 个主视觉通道（位置、轨迹、形变、虚实/透明度、流向、外力、缓动节奏或顶部同步状态读数 HUD）。执行画布禁文红线：画布内只允许极简图形、数值与 ≤4 字短标签，严禁把整句解释画进画布，文字解说统一放画布外单行字幕区，确保不看文字仅凭运动与状态变化也能看懂差异。
+    2. 交互形态服从知识结构（不硬套单一模板）：
+       - 概念/语言微差类：共用同一视觉主体与状态读数栏，为每个概念或细分变体编码互不复用的物理隐喻动作（在轨迹、外力、缓动节奏或对象数量上至少有 1 项结构差异，严禁只靠换色改标签复用动画）。
+       - 机制/流程/算法类：提供步进控制（上一步/下一步/自动连播）与关键条件或异常开关，用先后触发的时序脉冲与上下游状态联动呈现因果传导。
+       - 规律/认知模型类：提供参数滑块或条件切换，实时驱动画面演化，并同屏并列或叠加“直觉预期 vs 真实演化”双轨迹/双状态对照。
+    3. 最小体验与按需巩固：必须内置单键重播、状态重置与画布外单行动态解说（可按需配轻量 Web Audio 音效或语音）。默认单屏聚焦；仅当对象属于易混淆概念群或明确用于记忆巩固时，按需附加“按因果顺序自动连播”或 3–5 道只考易混边界的情境辨析小测（禁止考字面定义默写）。
+    4. 适用边界处理：若材料属于无状态变化的纯事实罗列（如年份表、孤立参数清单），先说明不适合动画化并给出更匹配的结构；若核心节点超过 8–10 个，优先聚焦最关键的 1 组核心冲突或拆分为多幕切换，避免画布拥挤与动画同质化。
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_875916
+  source_hash: 1f76eba2beaa329d06e2dcf8bef7763f4404c6072650fa22348dae2cf6c5638b
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: A
+  category: general
+  subcategory: problem_solving
+  collections: []
+  base_weight: 0.92
+  confidence: 1.0
+  version: 2
+  created_at: 2026-12-03T22:24:35+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 通过 core_audit_card 与 core_calibrate_card 审计校准：补齐同一参考系状态差分机制与画布禁文红线，删除空泛形容词，修正 goals/domains/anti_triggers 防漏召回与防串台

@@ -97,6 +97,33 @@ struct GlintApp: App {
                     }
                 }
 
+                Button {
+                    coordinator.proactiveMonitor.isEnabled.toggle()
+                } label: {
+                    Text(
+                        coordinator.proactiveMonitor.isEnabled
+                            ? "✓ 实时上下文微光 (\(coordinator.proactiveMonitor.sensitivity.shortLabel) · 白名单)"
+                            : "开启实时上下文微光 (停顿 2s)"
+                    )
+                }
+
+                Menu("实时微光设置") {
+                    Menu("触发灵敏度：\(coordinator.proactiveMonitor.sensitivity.shortLabel)") {
+                        ForEach(ProactiveSensitivity.allCases) { level in
+                            Button {
+                                coordinator.proactiveMonitor.sensitivity = level
+                            } label: {
+                                Text(level == coordinator.proactiveMonitor.sensitivity ? "✓ \(level.label)" : level.label)
+                            }
+                        }
+                    }
+
+                    Divider()
+                    Text("生效范围：AI/开发 · 浏览器 · 笔记输入框")
+                    Text("纯只读 AX 检测 · 不抢焦点 · 点击先展开")
+                }
+                .disabled(!coordinator.proactiveMonitor.isEnabled)
+
                 Divider()
 
                 Button("Glint 管理…") {

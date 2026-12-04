@@ -21,6 +21,7 @@ stage2_rerank:
   base_weight_scale: 0.55
   cliff_score_floor: -4.2
   cliff_margin_below_top1: 3.5
+  timeout_seconds: 4.0
 
 # 多步工作流会话续接门控（避免跨主题误劫持）
 workflow:

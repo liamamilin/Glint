@@ -186,6 +186,47 @@
       flex-direction: column;
       gap: 8px;
     }
+    .autosync-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .autosync-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .autosync-time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .autosync-time-row.hidden { display: none; }
+    .autosync-time-input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      width: 82px;
+    }
+    .autosync-meta {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
     .switch-row {
       display: flex;
       align-items: center;
@@ -1023,6 +1064,17 @@
 
       <div class="sidebar-footer">
         <button class="btn sm" style="width:100%" id="btn-sync-quick" data-tip="重新为所有卡片与自定义口语建立本机语义索引（约 15 秒），使最新增改同步到快捷键浮窗" data-tip-pos="right">🔄 更新卡片库</button>
+        <div class="autosync-box" id="autosync-box" data-tip="每天到点自动检测是否有未同步改动并后台更新索引；若电脑当时休眠，唤醒后会自动补跑一次" data-tip-pos="right">
+          <label class="autosync-head">
+            <span>⏰ 定时自动同步</span>
+            <input type="checkbox" class="toggle" id="toggle-autosync" />
+          </label>
+          <div class="autosync-time-row" id="autosync-time-row">
+            <span>每天时间</span>
+            <input type="time" class="autosync-time-input" id="input-autosync-time" value="03:30" />
+          </div>
+          <div class="autosync-meta" id="autosync-meta">加载定时状态…</div>
+        </div>
         <label class="switch-row">
           <span>🌙 深色外观</span>
           <input type="checkbox" class="toggle" id="toggle-dark" />
@@ -4058,8 +4110,83 @@
     document.getElementById('f-primitive').addEventListener('change', loadLenses);
     document.getElementById('f-sort').addEventListener('change', loadLenses);
 
+    // Auto-Sync daily scheduler controls
+    let _autoSyncState = null;
+    function formatAutoSyncNext(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      const now = new Date();
+      const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+      const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      return (sameDay ? '今日 ' : '明日 ') + hhmm;
+    }
+    function renderAutoSync(st) {
+      _autoSyncState = st;
+      const toggle = document.getElementById('toggle-autosync');
+      const timeRow = document.getElementById('autosync-time-row');
+      const timeInput = document.getElementById('input-autosync-time');
+      const meta = document.getElementById('autosync-meta');
+      if (!toggle || !timeRow || !timeInput || !meta) return;
+      toggle.checked = !!st.enabled;
+      if (st.time) timeInput.value = st.time;
+      timeRow.classList.toggle('hidden', !st.enabled);
+      if (!st.enabled) {
+        meta.textContent = '已关闭（仅手动点击同步）';
+      } else {
+        const parts = [];
+        if (st.next_run_at) parts.push('下次：' + formatAutoSyncNext(st.next_run_at));
+        if (st.last_status === 'ok' && st.last_run_at) {
+          parts.push('上次已同步 ' + st.last_run_at.slice(5, 16).replace('T', ' '));
+        } else if (st.last_status === 'skipped' && st.last_run_at) {
+          parts.push('上次无改动已跳过');
+        } else if (st.last_status === 'error') {
+          parts.push('上次失败');
+        } else {
+          parts.push('有改动时自动同步');
+        }
+        meta.textContent = parts.join(' · ');
+      }
+      // Reflect server-detected unsynced edits in the pending banner even after page refresh
+      const box = document.getElementById('pending-box');
+      const msg = document.getElementById('pending-msg');
+      if (box && msg && st.has_pending_changes && !state.pendingChanges) {
+        const suffix = st.enabled && st.next_run_at ? `将在${formatAutoSyncNext(st.next_run_at)}自动同步，或点击下方立即生效。` : '点击下方按钮（约 15 秒）即可同步到快捷键浮窗。';
+        msg.textContent = `检测到有尚未同步的卡片调整，${suffix}`;
+        box.classList.add('show');
+      } else if (box && !st.has_pending_changes && !state.pendingChanges) {
+        box.classList.remove('show');
+      }
+    }
+    async function loadAutoSync() {
+      try {
+        const st = await api('api/auto-sync');
+        renderAutoSync(st);
+      } catch {}
+    }
+    async function saveAutoSync(patch) {
+      try {
+        const st = await api('api/auto-sync', { method: 'PUT', body: JSON.stringify(patch) });
+        renderAutoSync(st);
+        toast(st.enabled ? `已开启定时同步：每天 ${st.time}（有改动时自动生效）` : '已关闭定时自动同步');
+      } catch (e) {
+        toast('保存定时同步设置失败：' + e.message);
+        await loadAutoSync();
+      }
+    }
+    document.getElementById('toggle-autosync')?.addEventListener('change', e => {
+      saveAutoSync({ enabled: e.target.checked, time: document.getElementById('input-autosync-time').value || '03:30' });
+    });
+    document.getElementById('input-autosync-time')?.addEventListener('change', e => {
+      const val = (e.target.value || '').trim();
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(val)) {
+        saveAutoSync({ enabled: document.getElementById('toggle-autosync').checked, time: val });
+      }
+    });
+
     async function refreshAll() {
       await loadOverview();
+      await loadAutoSync();
       if (document.getElementById('view-library').classList.contains('active')) await loadLenses();
     }
 

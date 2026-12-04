@@ -29,18 +29,21 @@ final class GlintCoordinator: ObservableObject {
 
     private let brainClient = BrainClient()
     let seedController: SeedController
+    let proactiveMonitor: ProactiveMonitor
     private let contextReader = ContextReader()
     private let textInjector = TextInjector()
     private let inputMonitor = HotkeyAndInputMonitor()
     private let panel = FloatingPanel()
 
     private var seedChangeCancellable: AnyCancellable?
+    private var proactiveChangeCancellable: AnyCancellable?
 
     private var activeContext: CapturedContext?
     private var activeResponse: RouteResponse?
     private var readingCard: CardItem?
     private var selectedIndex: Int = 0
     private var isPopupVisible: Bool = false
+    private var isLoadingPopupVisible: Bool = false
     private var isEditingCustomIntent: Bool = false
     private var inFlightTask: Task<Void, Never>?
     private var routingGeneration: Int = 0
@@ -55,9 +58,13 @@ final class GlintCoordinator: ObservableObject {
         self.hotkeyPreset = resolvedPreset
         self.lastStatusMessage = "按 \(resolvedPreset.shortLabel) 在任意输入框呼出认知卡片"
         self.seedController = SeedController(brainClient: brainClient)
+        self.proactiveMonitor = ProactiveMonitor(brainClient: brainClient, contextReader: contextReader)
         inputMonitor.preset = resolvedPreset
 
         seedChangeCancellable = seedController.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+        proactiveChangeCancellable = proactiveMonitor.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
         }
 
@@ -67,6 +74,35 @@ final class GlintCoordinator: ObservableObject {
         inputMonitor.onPopupKeyCommand = { [weak self] command in
             self?.handlePopupKeyCommand(command)
         }
+        inputMonitor.onTypingActivity = { [weak self] in
+            self?.proactiveMonitor.handleTypingActivity()
+        }
+
+        proactiveMonitor.canProbeNow = { [weak self] in
+            guard let self else { return false }
+            return !self.isPopupVisible && !self.isLoadingPopupVisible && !self.isRouting && self.seedController.isEnabled
+        }
+        proactiveMonitor.isReaderOpen = { [weak self] in
+            self?.seedController.isReaderOpen ?? false
+        }
+        proactiveMonitor.onLiveGlintMatched = { [weak self] suggestion in
+            self?.seedController.presentLiveGlint(suggestion)
+        }
+        proactiveMonitor.onClearLiveGlint = { [weak self] in
+            self?.seedController.dismissLiveGlint(manual: false)
+        }
+        seedController.onLiveGlintTimeout = { [weak self] in
+            self?.proactiveMonitor.handleLiveGlintTimeout()
+        }
+        seedController.onLiveGlintEngaged = { [weak self] in
+            self?.proactiveMonitor.recordUserEngaged()
+        }
+        seedController.onLiveGlintDismissed = { [weak self] in
+            self?.proactiveMonitor.handleLiveGlintDismissed()
+        }
+        seedController.onInjectLiveGlint = { [weak self] suggestion, customPrompt in
+            self?.injectLiveGlintSuggestion(suggestion, customPrompt: customPrompt)
+        }
         start()
     }
 
@@ -75,6 +111,7 @@ final class GlintCoordinator: ObservableObject {
         Task { await refreshBackendHealth() }
         DispatchQueue.main.async { [weak self] in
             self?.seedController.start()
+            self?.proactiveMonitor.start()
         }
 
         permissionTimer?.invalidate()
@@ -102,6 +139,7 @@ final class GlintCoordinator: ObservableObject {
     }
 
     func stop() {
+        proactiveMonitor.stop()
         seedController.stop()
         permissionTimer?.invalidate()
         permissionTimer = nil
@@ -192,8 +230,14 @@ final class GlintCoordinator: ObservableObject {
             dismissPopup(recordNegativeFeedback: true)
             return
         }
+        if isLoadingPopupVisible {
+            cancelInFlightLoading()
+            return
+        }
 
         let t0 = CFAbsoluteTimeGetCurrent()
+        proactiveMonitor.cancelPending()
+        seedController.dismissLiveGlint(manual: false)
         inFlightTask?.cancel()
         inFlightTask = Task { [weak self] in
             guard let self else { return }
@@ -217,18 +261,45 @@ final class GlintCoordinator: ObservableObject {
                 return
             }
 
+            // 0ms instant hit if ProactiveMonitor already computed the exact Top-3 within 15s
+            if let cachedResponse = self.proactiveMonitor.consumeCachedRoute(
+                appName: context.appName,
+                inputText: context.inputText
+            ) {
+                self.activeContext = context
+                self.activeResponse = cachedResponse
+                self.selectedIndex = 0
+                self.lastLatencyMs = 0
+                self.lastStatusMessage = "已在 \(context.appName) 秒开缓存卡片 (0ms)"
+                self.showPopup()
+                let t3 = CFAbsoluteTimeGetCurrent()
+                PerfLog.record(String(
+                    format: "[PERF][e2e] app=%@ total=%.1fms (capture=%.1f cache_hit=true render=%.1f)",
+                    context.appName, (t3 - t0) * 1000.0, (t1 - t0) * 1000.0, (t3 - t1) * 1000.0
+                ))
+                return
+            }
+
             self.routingGeneration += 1
             let gen = self.routingGeneration
             self.isRouting = true
+            self.isLoadingPopupVisible = true
             self.panel.allowsKeyFocus = false
             self.panel.present(
                 rootView: CardLoadingPopupView(appName: context.appName),
                 anchorAXRect: context.anchorRect
             )
+            self.inputMonitor.setPopupInterceptionActive(true, loadingOnly: true)
+            self.installDismissMonitors()
             let tReqStart = CFAbsoluteTimeGetCurrent()
             defer {
                 if self.routingGeneration == gen {
                     self.isRouting = false
+                    if self.isLoadingPopupVisible {
+                        self.isLoadingPopupVisible = false
+                        self.removeDismissMonitors()
+                        self.inputMonitor.setPopupInterceptionActive(false)
+                    }
                 }
             }
 
@@ -281,13 +352,26 @@ final class GlintCoordinator: ObservableObject {
         }
     }
 
+    private func cancelInFlightLoading() {
+        inFlightTask?.cancel()
+        inFlightTask = nil
+        isRouting = false
+        isLoadingPopupVisible = false
+        removeDismissMonitors()
+        inputMonitor.setPopupInterceptionActive(false)
+        if !isPopupVisible {
+            panel.dismiss()
+        }
+    }
+
     private func showPopup() {
         guard let response = activeResponse, let context = activeContext else { return }
+        isLoadingPopupVisible = false
         isPopupVisible = true
         isEditingCustomIntent = false
         panel.allowsKeyFocus = false
         renderPopup(response: response, context: context)
-        inputMonitor.setPopupInterceptionActive(true)
+        inputMonitor.setPopupInterceptionActive(true, loadingOnly: false)
         installDismissMonitors()
     }
 
@@ -296,10 +380,14 @@ final class GlintCoordinator: ObservableObject {
 
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.isPopupVisible else { return }
+                guard let self, self.isPopupVisible || self.isLoadingPopupVisible else { return }
                 let clickPoint = NSEvent.mouseLocation
                 if !self.panel.frame.contains(clickPoint) {
-                    self.dismissPopup(recordNegativeFeedback: true)
+                    if self.isLoadingPopupVisible {
+                        self.cancelInFlightLoading()
+                    } else {
+                        self.dismissPopup(recordNegativeFeedback: true)
+                    }
                 }
             }
         }
@@ -311,12 +399,16 @@ final class GlintCoordinator: ObservableObject {
         ) { [weak self] notification in
             let activatedPID = (notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier
             Task { @MainActor [weak self] in
-                guard let self, self.isPopupVisible else { return }
+                guard let self, self.isPopupVisible || self.isLoadingPopupVisible else { return }
                 // Ignore activating Glint itself when entering the 4th option's inline text field.
                 if activatedPID == ProcessInfo.processInfo.processIdentifier {
                     return
                 }
-                self.dismissPopup(recordNegativeFeedback: true)
+                if self.isLoadingPopupVisible {
+                    self.cancelInFlightLoading()
+                } else {
+                    self.dismissPopup(recordNegativeFeedback: true)
+                }
             }
         }
     }
@@ -356,6 +448,15 @@ final class GlintCoordinator: ObservableObject {
     }
 
     private func handlePopupKeyCommand(_ command: PopupKeyCommand) {
+        if isLoadingPopupVisible {
+            switch command {
+            case .cancel, .dismissAndPassThrough:
+                cancelInFlightLoading()
+            default:
+                break
+            }
+            return
+        }
         guard isPopupVisible, !isEditingCustomIntent,
               let response = activeResponse, let context = activeContext else { return }
 
@@ -368,6 +469,8 @@ final class GlintCoordinator: ObservableObject {
                 } else {
                     copyReadingCard(card)
                 }
+            case .copySelected:
+                copyReadingCard(card)
             case .cancel, .dismissAndPassThrough:
                 dismissPopup(recordNegativeFeedback: false)
             default:
@@ -397,6 +500,10 @@ final class GlintCoordinator: ObservableObject {
                 enterCustomIntentMode()
             } else {
                 commitSelection(index: selectedIndex, forceWrap: forceWrap)
+            }
+        case .copySelected:
+            if selectedIndex < cardCount {
+                copySelection(index: selectedIndex)
             }
         case .cancel:
             dismissPopup(recordNegativeFeedback: true)
@@ -464,7 +571,8 @@ final class GlintCoordinator: ObservableObject {
         }
 
         let card = response.cards[index]
-        let effectiveMode: InjectMode = forceWrap ? .wrap : card.mode
+        // Unified predictable default: always append cleanly after user input unless Shift+Return forces wrap.
+        let effectiveMode: InjectMode = forceWrap ? .wrap : .append
 
         let feedback = FeedbackRequest(
             app_name: context.appName,
@@ -481,7 +589,7 @@ final class GlintCoordinator: ObservableObject {
         )
         Task { await brainClient.sendFeedback(feedback) }
 
-        // Multi-action protocol: show_checklist & open_resource open light reader without overwriting input
+        // Only open_resource opens light reader without overwriting input; show_checklist appends directly.
         if card.isReaderAction && !forceWrap {
             readingCard = card
             lastStatusMessage = "正在阅读「\(card.title)」(不覆盖输入框)"
@@ -512,6 +620,35 @@ final class GlintCoordinator: ObservableObject {
         }
     }
 
+    private func copySelection(index: Int) {
+        guard let response = activeResponse,
+              let context = activeContext,
+              index >= 0, index < response.cards.count else {
+            dismissPopup(recordNegativeFeedback: false)
+            return
+        }
+        let card = response.cards[index]
+        let feedback = FeedbackRequest(
+            app_name: context.appName,
+            skill_type: response.skill_type,
+            input_text: context.inputText,
+            recommended_ids: response.cards.map(\.id),
+            selected_id: card.id,
+            inject_mode: "copy",
+            latency_ms: response.latency_ms,
+            predicted_primitive: response.intent?.primitive,
+            predicted_goal: response.intent?.goal,
+            predicted_clarity: response.intent?.clarity,
+            release_version: response.release_version
+        )
+        Task { await brainClient.sendFeedback(feedback) }
+
+        dismissPopup(recordNegativeFeedback: false)
+        textInjector.copyToClipboard(card: card, context: context)
+        lastStatusMessage = "已复制「\(card.title)」到剪贴板"
+        panel.presentToast(message: "已复制「\(card.title)」", symbol: "doc.on.clipboard")
+    }
+
     private func copyReadingCard(_ card: CardItem) {
         let text = card.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         NSPasteboard.general.clearContents()
@@ -530,12 +667,56 @@ final class GlintCoordinator: ObservableObject {
         lastStatusMessage = "已追加注入「\(card.title)」"
     }
 
+    /// Conservative Live Glint adoption: re-activate target app after reader confirmation, then append safely.
+    private func injectLiveGlintSuggestion(_ suggestion: LiveGlintSuggestion, customPrompt: String?) {
+        let context = suggestion.context
+        let card = suggestion.card
+
+        if let hostApp = NSRunningApplication(processIdentifier: context.appPID),
+           NSWorkspace.shared.frontmostApplication?.processIdentifier != context.appPID {
+            hostApp.activate(options: [])
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+            guard let self else { return }
+            let outcome: InjectOutcome
+            if let customPrompt, !customPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                outcome = self.textInjector.injectRawAppend(customPrompt, context: context)
+            } else {
+                // Reuse battle-tested buildAppendText (deictic flipping + zero-friction var note)
+                outcome = self.textInjector.inject(card: card, mode: .append, context: context)
+            }
+            if outcome == .copiedToClipboard {
+                self.panel.presentToast(message: "已复制，可 ⌘V 粘贴", symbol: "doc.on.clipboard")
+                self.lastStatusMessage = "已复制实时微光卡「\(card.title)」"
+            } else {
+                self.lastStatusMessage = "已注入实时微光卡「\(card.title)」到 \(context.appName)"
+            }
+        }
+
+        let feedback = FeedbackRequest(
+            app_name: context.appName,
+            skill_type: "cognitive_cards",
+            input_text: context.inputText,
+            recommended_ids: suggestion.allCards.map(\.id),
+            selected_id: card.id,
+            inject_mode: InjectMode.append.rawValue,
+            latency_ms: suggestion.latencyMs,
+            predicted_primitive: suggestion.intent?.primitive,
+            predicted_goal: suggestion.intent?.goal,
+            predicted_clarity: suggestion.intent?.clarity,
+            release_version: suggestion.releaseVersion
+        )
+        Task { await brainClient.sendFeedback(feedback) }
+    }
+
     private func dismissPopup(recordNegativeFeedback: Bool) {
         let prevContext = activeContext
         let prevResponse = activeResponse
         let wasEditingCustom = isEditingCustomIntent
 
         isPopupVisible = false
+        isLoadingPopupVisible = false
         isEditingCustomIntent = false
         readingCard = nil
         removeDismissMonitors()

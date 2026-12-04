@@ -620,3 +620,171 @@ def test_redaction_rules_blank_validation_and_seed_backup(tmp_path: Path) -> Non
     st = store.get_state_snapshot()
     assert st["muted_ids"] == []
     assert list(tmp_path.glob("seed_state.json.corrupt.*.bak"))
+
+
+def test_reranker_timeout_and_busy_guard_skip_2b_cascade(tmp_path: Path) -> None:
+    import asyncio
+    import threading
+    import time
+
+    from reranker import LocalBgeReranker
+
+    # 1. LocalBgeReranker: timeout fuse + non-blocking busy guard prevent queue pile-up
+    release_worker = threading.Event()
+
+    class _SlowReranker(LocalBgeReranker):
+        def _score_sync(self, query: str, documents: list[str]) -> list[float] | None:
+            release_worker.wait(timeout=2.0)
+            return [1.0 for _ in documents]
+
+    slow = _SlowReranker(default_timeout_s=0.05)
+
+    async def _exercise_slow() -> tuple[list[float] | None, str | None, list[float] | None, str | None, float]:
+        r1 = await slow.score("q", ["doc1", "doc2"])
+        reason1 = slow.last_skip_reason
+        t0 = time.perf_counter()
+        r2 = await slow.score("q", ["doc1", "doc2"])
+        dt2 = time.perf_counter() - t0
+        reason2 = slow.last_skip_reason
+        release_worker.set()
+        await asyncio.sleep(0.05)
+        return r1, reason1, r2, reason2, dt2
+
+    r1, reason1, r2, reason2, dt2 = asyncio.run(_exercise_slow())
+    assert r1 is None and reason1 == "timeout"
+    assert r2 is None and reason2 == "busy"
+    assert dt2 < 0.05  # Must fail fast without queueing behind stalled worker
+
+    # After worker finishes, subsequent score succeeds cleanly
+    r3 = asyncio.run(slow.score("q", ["doc1", "doc2"], timeout_s=1.0))
+    assert r3 == [1.0, 1.0]
+    assert slow.last_skip_reason is None
+
+    # 2. LensRouterSkill: timeout/busy falls back straight to Hybrid RRF without calling slow 2B chat_json
+    dist_current = _build_mock_dist(tmp_path, "v1")
+
+    class _BusyStubReranker:
+        model_name = "stub-bge-reranker"
+        last_skip_reason = "busy"
+
+        async def score(self, query: str, documents: list[str], *, timeout_s: float | None = None) -> list[float] | None:
+            return None
+
+        async def warmup(self) -> None:
+            return None
+
+    class _FailIfChatCalled(FakeDualInferenceClient):
+        async def chat_json(self, **kwargs):  # type: ignore[override]
+            raise AssertionError("2B chat_json must NOT be called when reranker timed out / busy")
+
+    fake_inf = _FailIfChatCalled(chat_response="{}", embed_vec=[1.0, 0.0, 0.0, 0.0])
+    app = create_app(
+        Settings(dist_dir=dist_current, db_path=tmp_path / "u_busy.db", warmup_on_startup=False),
+        inference_client=fake_inf,
+        reranker_client=_BusyStubReranker(),
+    )
+    with TestClient(app) as client:
+        resp = client.post("/route", json={"app_name": "Cursor", "input_text": "拆解这个微服务架构"})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["used_fallback"] is True
+        assert body["model"] == "hybrid_rrf (busy)"
+        assert len(body["cards"]) == 3
+
+
+def test_v2_proactive_route_gates_and_payload(tmp_path: Path) -> None:
+    dist_current = _build_mock_dist(tmp_path, "v1")
+
+    class _CountingReranker(FakeReranker):
+        def __init__(self, score_by_substr: dict[str, float]) -> None:
+            super().__init__(score_by_substr)
+            self.calls = 0
+
+        async def score(self, query: str, documents: list[str]) -> list[float]:
+            self.calls += 1
+            return await super().score(query, documents)
+
+    reranker = _CountingReranker({"架构": 2.4})
+    fake_inf = FakeDualInferenceClient(chat_response="{}", embed_vec=[1.0, 0.0, 0.0, 0.0])
+    app = create_app(
+        Settings(dist_dir=dist_current, db_path=tmp_path / "u_proactive.db", warmup_on_startup=False),
+        inference_client=fake_inf,
+        reranker_client=reranker,
+    )
+    with TestClient(app) as client:
+        # 1. Too short -> rejected with zero reranker calls
+        r_short = client.post("/proactive", json={"app_name": "Cursor", "input_text": "帮我改改"}).json()
+        assert r_short["triggered"] is False
+        assert r_short["reason"] == "too_short"
+        assert reranker.calls == 0
+
+        # 2. Pure code / URL / JSON noise -> rejected with zero reranker calls
+        for noise in [
+            "https://github.com/liamamilin/Glint/blob/main/README.md",
+            "const [loading, setLoading] = useState(false);",
+            '{"host": "127.0.0.1", "port": 18765}',
+        ]:
+            rn = client.post("/proactive", json={"app_name": "Cursor", "input_text": noise}).json()
+            assert rn["triggered"] is False
+            assert rn["reason"] == "non_prose_noise"
+        assert reranker.calls == 0
+
+        # English prose starting with "Let me..." must NOT be misclassified as JS/Swift code noise
+        from skills.lens_router import _is_proactive_noise
+        assert _is_proactive_noise("Let me think about how to compare Rust vs Go for our backend") is False
+        assert _is_proactive_noise("let x: Int = 42") is True
+
+        # 3. High-confidence match -> triggered=True with top1 card, seed_item, and 3 cached cards
+        r_hit = client.post(
+            "/proactive",
+            json={
+                "app_name": "Cursor",
+                "input_text": "帮我拆解一下这个微服务架构的模块耦合问题",
+                "min_ce_logit": 0.5,
+            },
+        ).json()
+        assert r_hit["triggered"] is True
+        assert r_hit["reason"] == "matched"
+        assert r_hit["top1_ce"] == 2.4
+        assert r_hit["card"] is not None
+        assert r_hit["seed_item"] is not None
+        assert r_hit["seed_item"]["id"] == r_hit["card"]["id"]
+        assert r_hit["seed_item"]["reason_tag"] == "✦ 适配当前输入"
+        assert len(r_hit["cards"]) == 3
+        assert reranker.calls == 1
+
+        # 4. Stricter threshold above top1_ce -> below_ce_gate
+        r_strict = client.post(
+            "/proactive",
+            json={
+                "app_name": "Cursor",
+                "input_text": "帮我拆解一下这个微服务架构的模块耦合问题",
+                "min_ce_logit": 3.0,
+            },
+        ).json()
+        assert r_strict["triggered"] is False
+        assert r_strict["reason"] == "below_ce_gate"
+        assert r_strict["card"] is None
+        assert r_strict["cards"] == []
+
+    # 5. Stage-1 cosine/BM25 pre-filter skips reranker completely on low-similarity inputs
+    low_sim_reranker = _CountingReranker({"架构": 4.0})
+    low_sim_inf = FakeDualInferenceClient(chat_response="{}", embed_vec=[0.0, 0.0, 0.0, 1.0])
+    app_low = create_app(
+        Settings(dist_dir=dist_current, db_path=tmp_path / "u_proactive_low.db", warmup_on_startup=False),
+        inference_client=low_sim_inf,
+        reranker_client=low_sim_reranker,
+    )
+    with TestClient(app_low) as client:
+        r_low = client.post(
+            "/proactive",
+            json={
+                "app_name": "Notion",
+                "input_text": "今天晚上和朋友去西湖边吃了一顿非常不错的火锅",
+                "min_stage1_cosine": 0.50,
+                "min_stage1_bm25": 4.0,
+            },
+        ).json()
+        assert r_low["triggered"] is False
+        assert r_low["reason"] == "stage1_prefilter"
+        assert low_sim_reranker.calls == 0

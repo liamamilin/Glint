@@ -8,6 +8,7 @@ import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 import uvicorn
 from fastapi import FastAPI
@@ -19,6 +20,8 @@ from models import (
     FeedbackRequest,
     FeedbackResponse,
     HealthResponse,
+    ProactiveRequest,
+    ProactiveResponse,
     RouteRequest,
     RouteResponse,
     SeedConfigModel,
@@ -55,7 +58,10 @@ def create_app(
     inference = inference_client or OllamaClient(cfg)
     reranker: RerankerClient | None = reranker_client
     if reranker is None and cfg.enable_reranker and inference_client is None:
-        reranker = LocalBgeReranker(model_name=cfg.reranker_model)
+        reranker = LocalBgeReranker(
+            model_name=cfg.reranker_model,
+            default_timeout_s=cfg.reranker_timeout_s,
+        )
     usage_logger = UsageLogger(cfg.db_path)
     seed_store = SeedStore(cfg.seed_state_path)
 
@@ -91,15 +97,53 @@ def create_app(
         default_skill=cognitive_skill.name,
     )
 
+    async def _run_warmup() -> None:
+        # When MPS reranker is active, avoid pinning unused ~2GB qwen3.5:2b in RAM forever.
+        include_chat = reranker is None
+        try:
+            await inference.warmup(cognitive_skill.system_prompt, include_chat=include_chat)  # type: ignore[call-arg]
+        except TypeError:
+            await inference.warmup(cognitive_skill.system_prompt)
+        if reranker is not None:
+            await reranker.warmup()
+
+    admin_app_ref: dict[str, Any] = {"app": None}
+
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        keepwarm_task: asyncio.Task[None] | None = None
+        admin_auto_sync = getattr(getattr(admin_app_ref["app"], "state", None), "auto_sync", None)
         if cfg.warmup_on_startup:
-            await inference.warmup(cognitive_skill.system_prompt)
-            if reranker is not None:
-                await reranker.warmup()
+            await _run_warmup()
+            if admin_auto_sync is not None:
+                admin_auto_sync.start()
+            if (
+                reranker is not None
+                and cfg.keepwarm_interval_s > 0
+                and hasattr(reranker, "keep_warm")
+                and hasattr(reranker, "idle_seconds")
+            ):
+                interval = max(30.0, float(cfg.keepwarm_interval_s))
+                poll_step = min(60.0, interval / 2.0)
+
+                async def _keepwarm_loop() -> None:
+                    while True:
+                        await asyncio.sleep(poll_step)
+                        if getattr(reranker, "idle_seconds", 0.0) >= interval:
+                            await reranker.keep_warm()  # type: ignore[attr-defined]
+
+                keepwarm_task = asyncio.create_task(_keepwarm_loop(), name="glint-reranker-keepwarm")
         try:
             yield
         finally:
+            if admin_auto_sync is not None:
+                admin_auto_sync.stop()
+            if keepwarm_task is not None:
+                keepwarm_task.cancel()
+                try:
+                    await keepwarm_task
+                except asyncio.CancelledError:
+                    pass
             await inference.close()
 
     app = FastAPI(title="Glint Brain Server", version="0.2.0", lifespan=lifespan)
@@ -127,17 +171,22 @@ def create_app(
         reload_fn = getattr(cognitive_skill, "reload_if_changed", None)
         if reload_fn is not None:
             try:
-                reload_fn(force=True)
+                await asyncio.to_thread(reload_fn, force=True)
             except TypeError:
-                reload_fn()
-        await inference.warmup(cognitive_skill.system_prompt)
-        if reranker is not None:
-            await reranker.warmup()
+                await asyncio.to_thread(reload_fn)
+        await _run_warmup()
         return {"ok": True}
 
     @app.post("/route", response_model=RouteResponse)
     async def route(request: RouteRequest) -> RouteResponse:
         return await semantic_router.route(request)
+
+    @app.post("/proactive", response_model=ProactiveResponse)
+    async def proactive(request: ProactiveRequest) -> ProactiveResponse:
+        proactive_fn = getattr(cognitive_skill, "proactive_route", None)
+        if proactive_fn is not None:
+            return await proactive_fn(request)
+        return ProactiveResponse(triggered=False, reason="unsupported_skill")
 
     @app.post("/feedback", response_model=FeedbackResponse)
     async def feedback(request: FeedbackRequest) -> FeedbackResponse:
@@ -168,77 +217,89 @@ def create_app(
 
     @app.get("/seed/pool", response_model=SeedPoolResponse)
     async def seed_pool(mode: SeedPoolMode = "smart_mix") -> SeedPoolResponse:
-        l4_lenses, l3_lenses = _seed_layers()
-        recall_counts = usage_logger.get_recall_counts(days=30)
-        scored, muted_count, snoozed_count = seed_store.score_candidates(
-            l4_lenses=l4_lenses,
-            l3_lenses=l3_lenses,
-            recall_counts=recall_counts,
-            mode=mode,
-        )
-        return SeedPoolResponse(
-            items=[SeedItem(**s) for s in scored],
-            mode=mode,
-            total_l4=len(l4_lenses),
-            total_l3=len(l3_lenses),
-            muted_count=muted_count,
-            snoozed_count=snoozed_count,
-            pinned_count=len(seed_store.get_pinned_ids()),
-            release_version=getattr(cognitive_skill, "release_version", None),
-        )
+        def _compute() -> SeedPoolResponse:
+            l4_lenses, l3_lenses = _seed_layers()
+            recall_counts = usage_logger.get_recall_counts(days=30)
+            scored, muted_count, snoozed_count = seed_store.score_candidates(
+                l4_lenses=l4_lenses,
+                l3_lenses=l3_lenses,
+                recall_counts=recall_counts,
+                mode=mode,
+            )
+            return SeedPoolResponse(
+                items=[SeedItem(**s) for s in scored],
+                mode=mode,
+                total_l4=len(l4_lenses),
+                total_l3=len(l3_lenses),
+                muted_count=muted_count,
+                snoozed_count=snoozed_count,
+                pinned_count=len(seed_store.get_pinned_ids()),
+                release_version=getattr(cognitive_skill, "release_version", None),
+            )
+
+        return await asyncio.to_thread(_compute)
 
     @app.post("/seed/next", response_model=SeedDrawResponse)
     async def seed_next(request: SeedDrawRequest) -> SeedDrawResponse:
-        l4_lenses, l3_lenses = _seed_layers()
-        recall_counts = usage_logger.get_recall_counts(days=30)
-        picked, eligible_count, muted_count, snoozed_count = seed_store.draw_next(
-            l4_lenses=l4_lenses,
-            l3_lenses=l3_lenses,
-            recall_counts=recall_counts,
-            mode=request.mode,
-            exclude_ids=set(request.exclude_ids),
-        )
-        return SeedDrawResponse(
-            item=SeedItem(**picked) if picked is not None else None,
-            mode=request.mode,
-            eligible_count=eligible_count,
-            total_l4=len(l4_lenses),
-            total_l3=len(l3_lenses),
-            muted_count=muted_count,
-            snoozed_count=snoozed_count,
-            pinned_count=len(seed_store.get_pinned_ids()),
-            release_version=getattr(cognitive_skill, "release_version", None),
-        )
+        def _draw() -> SeedDrawResponse:
+            l4_lenses, l3_lenses = _seed_layers()
+            recall_counts = usage_logger.get_recall_counts(days=30)
+            picked, eligible_count, muted_count, snoozed_count = seed_store.draw_next(
+                l4_lenses=l4_lenses,
+                l3_lenses=l3_lenses,
+                recall_counts=recall_counts,
+                mode=request.mode,
+                exclude_ids=set(request.exclude_ids),
+            )
+            return SeedDrawResponse(
+                item=SeedItem(**picked) if picked is not None else None,
+                mode=request.mode,
+                eligible_count=eligible_count,
+                total_l4=len(l4_lenses),
+                total_l3=len(l3_lenses),
+                muted_count=muted_count,
+                snoozed_count=snoozed_count,
+                pinned_count=len(seed_store.get_pinned_ids()),
+                release_version=getattr(cognitive_skill, "release_version", None),
+            )
+
+        return await asyncio.to_thread(_draw)
 
     @app.post("/seed/feedback", response_model=SeedFeedbackResponse)
     async def seed_feedback(request: SeedFeedbackRequest) -> SeedFeedbackResponse:
-        muted_count, snoozed_count = seed_store.apply_action(
-            lens_id=request.id,
-            action=request.action,
-            snooze_days=request.snooze_days,
-            category=request.category,
-        )
-        return SeedFeedbackResponse(
-            ok=True,
-            muted_count=muted_count,
-            snoozed_count=snoozed_count,
-            pinned_count=len(seed_store.get_pinned_ids()),
-        )
+        def _apply() -> SeedFeedbackResponse:
+            muted_count, snoozed_count = seed_store.apply_action(
+                lens_id=request.id,
+                action=request.action,
+                snooze_days=request.snooze_days,
+                category=request.category,
+            )
+            return SeedFeedbackResponse(
+                ok=True,
+                muted_count=muted_count,
+                snoozed_count=snoozed_count,
+                pinned_count=len(seed_store.get_pinned_ids()),
+            )
+
+        return await asyncio.to_thread(_apply)
 
     @app.put("/seed/pinned", response_model=SeedPinnedUpdateResponse)
     async def seed_update_pinned(request: SeedPinnedUpdateRequest) -> SeedPinnedUpdateResponse:
-        updated = seed_store.set_pinned(request.ids, mode=request.mode)
+        updated = await asyncio.to_thread(seed_store.set_pinned, request.ids, mode=request.mode)
         return SeedPinnedUpdateResponse(ok=True, pinned_ids=updated, pinned_count=len(updated))
 
     @app.post("/seed/reset", response_model=SeedFeedbackResponse)
     async def seed_reset() -> SeedFeedbackResponse:
-        muted_count, snoozed_count = seed_store.reset_all()
-        return SeedFeedbackResponse(
-            ok=True,
-            muted_count=muted_count,
-            snoozed_count=snoozed_count,
-            pinned_count=len(seed_store.get_pinned_ids()),
-        )
+        def _reset() -> SeedFeedbackResponse:
+            muted_count, snoozed_count = seed_store.reset_all()
+            return SeedFeedbackResponse(
+                ok=True,
+                muted_count=muted_count,
+                snoozed_count=snoozed_count,
+                pinned_count=len(seed_store.get_pinned_ids()),
+            )
+
+        return await asyncio.to_thread(_reset)
 
     @app.get("/seed/state", response_model=SeedStateResponse)
     async def seed_state() -> SeedStateResponse:
@@ -322,7 +383,9 @@ def create_app(
         try:
             from admin.server import create_admin_app
 
-            app.mount("/admin", create_admin_app(router_skill=cognitive_skill))
+            admin_subapp = create_admin_app(router_skill=cognitive_skill)
+            admin_app_ref["app"] = admin_subapp
+            app.mount("/admin", admin_subapp)
             logger.info("Mounted unified Glint Management Console at /admin")
         except Exception as exc:
             logger.warning("Could not mount /admin console: %s", exc)

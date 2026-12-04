@@ -10,6 +10,7 @@ import SwiftUI
 @MainActor
 final class SeedController: ObservableObject {
     static let defaultIntervalSeconds: Double = 300.0 // 5 minutes
+    static let liveGlintDurationSeconds: Double = 20.0
     private static let maxHistoryCount: Int = 30
 
     private static let enabledKey = "glint.seed.enabled"
@@ -27,6 +28,9 @@ final class SeedController: ObservableObject {
                 }
             } else {
                 isHovering = false
+                liveGlint = nil
+                liveGlintElapsedSeconds = 0.0
+                liveGlintProgress = 0.0
                 closeReader()
                 seedPanel.hideAmbient()
             }
@@ -65,12 +69,20 @@ final class SeedController: ObservableObject {
     @Published private(set) var copyFeedbackText: String = "已复制"
     @Published private(set) var isLoading: Bool = false
     @Published private(set) var undoBanner: (item: SeedItem, label: String)?
+    @Published private(set) var liveGlint: LiveGlintSuggestion?
+    @Published private(set) var liveGlintProgress: Double = 0.0
+
+    var onLiveGlintTimeout: (@MainActor () -> Void)?
+    var onLiveGlintEngaged: (@MainActor () -> Void)?
+    var onLiveGlintDismissed: (@MainActor () -> Void)?
+    var onInjectLiveGlint: (@MainActor (LiveGlintSuggestion, String?) -> Void)?
 
     private let brainClient: BrainClient
     private let seedPanel = SeedPanel()
     private let readerPanel = SeedReaderPanel()
 
     private var elapsedSeconds: Double = 0.0
+    private var liveGlintElapsedSeconds: Double = 0.0
     private var drawGeneration: Int = 0
     private var hideActionTask: Task<Void, Never>?
     private var undoWorkItem: DispatchWorkItem?
@@ -84,6 +96,15 @@ final class SeedController: ObservableObject {
         return history[historyIndex]
     }
 
+    /// Active card rendered in the HUD & Reader: Live Glint takes temporary precedence over random Seed.
+    var displaySeed: SeedItem? {
+        liveGlint?.seedItem ?? currentSeed
+    }
+
+    var isLiveGlintActive: Bool {
+        liveGlint != nil
+    }
+
     var canGoPrev: Bool {
         historyIndex > 0
     }
@@ -93,6 +114,10 @@ final class SeedController: ObservableObject {
     }
 
     var remainingFormatted: String {
+        if liveGlint != nil {
+            let rem = max(0, Int(ceil(Self.liveGlintDurationSeconds - liveGlintElapsedSeconds)))
+            return "\(rem)s"
+        }
         let rem = max(0, Int(ceil(Self.defaultIntervalSeconds - elapsedSeconds)))
         let mins = rem / 60
         let secs = rem % 60
@@ -127,6 +152,9 @@ final class SeedController: ObservableObject {
 
     func stop() {
         isHovering = false
+        liveGlint = nil
+        liveGlintElapsedSeconds = 0.0
+        liveGlintProgress = 0.0
         hideActionTask?.cancel()
         hideActionTask = nil
         undoWorkItem?.cancel()
@@ -299,12 +327,51 @@ final class SeedController: ObservableObject {
         }
     }
 
+    func presentLiveGlint(_ suggestion: LiveGlintSuggestion) {
+        guard isEnabled else { return }
+        liveGlint = suggestion
+        liveGlintElapsedSeconds = 0.0
+        liveGlintProgress = 0.0
+        copiedFeedback = false
+        showIfReady()
+        syncHUDFrame()
+    }
+
+    func dismissLiveGlint(manual: Bool = false) {
+        guard liveGlint != nil else { return }
+        if isReaderOpen {
+            closeReader()
+        }
+        liveGlint = nil
+        liveGlintElapsedSeconds = 0.0
+        liveGlintProgress = 0.0
+        if manual {
+            onLiveGlintDismissed?()
+        }
+        syncHUDFrame()
+    }
+
+    func injectActiveLiveGlint(customPrompt: String?) {
+        guard let suggestion = liveGlint else { return }
+        closeReader()
+        liveGlint = nil
+        liveGlintElapsedSeconds = 0.0
+        liveGlintProgress = 0.0
+        syncHUDFrame()
+        onLiveGlintEngaged?()
+        onInjectLiveGlint?(suggestion, customPrompt)
+    }
+
     func openReader() {
-        guard let item = currentSeed else { return }
+        guard let item = displaySeed else { return }
         isReaderOpen = true
         copiedFeedback = false
         renderReader()
         installReaderOutsideClickMonitor()
+        if liveGlint != nil {
+            onLiveGlintEngaged?()
+            return
+        }
         // Record positive expand signal (boosts category affinity gently, clears skip penalty)
         Task {
             _ = await brainClient.sendSeedFeedback(
@@ -331,7 +398,7 @@ final class SeedController: ObservableObject {
     }
 
     func copyCurrentPrompt() {
-        guard let item = currentSeed else { return }
+        guard let item = displaySeed else { return }
         let cleaned = item.prompt
             .replacingOccurrences(of: "{{input}}", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -339,18 +406,22 @@ final class SeedController: ObservableObject {
     }
 
     func copyPromptText(_ text: String, feedbackLabel: String = "已复制") {
-        guard let item = currentSeed else { return }
+        guard let item = displaySeed else { return }
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(text.isEmpty ? item.title : text, forType: .string)
         copyFeedbackText = feedbackLabel
         copiedFeedback = true
-        Task {
-            _ = await brainClient.sendSeedFeedback(
-                id: item.id,
-                action: "copy",
-                category: item.category
-            )
+        if liveGlint != nil {
+            onLiveGlintEngaged?()
+        } else {
+            Task {
+                _ = await brainClient.sendSeedFeedback(
+                    id: item.id,
+                    action: "copy",
+                    category: item.category
+                )
+            }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
             self?.copiedFeedback = false
@@ -474,7 +545,21 @@ final class SeedController: ObservableObject {
     }
 
     private func tick() {
-        guard isEnabled, currentSeed != nil, !isHovering, !isReaderOpen else { return }
+        guard isEnabled, !isHovering, !isReaderOpen else { return }
+        if liveGlint != nil {
+            liveGlintElapsedSeconds += 1.0
+            if liveGlintElapsedSeconds >= Self.liveGlintDurationSeconds {
+                liveGlint = nil
+                liveGlintElapsedSeconds = 0.0
+                liveGlintProgress = 0.0
+                syncHUDFrame()
+                onLiveGlintTimeout?()
+            } else {
+                liveGlintProgress = min(1.0, liveGlintElapsedSeconds / Self.liveGlintDurationSeconds)
+            }
+            return
+        }
+        guard currentSeed != nil else { return }
         elapsedSeconds += 1.0
         if elapsedSeconds >= Self.defaultIntervalSeconds {
             next(manual: false)
@@ -493,7 +578,7 @@ final class SeedController: ObservableObject {
     }
 
     private func renderReader() {
-        guard currentSeed != nil else {
+        guard displaySeed != nil else {
             closeReader()
             return
         }

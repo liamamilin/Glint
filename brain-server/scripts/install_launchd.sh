@@ -17,7 +17,11 @@ fi
 
 mkdir -p "$HOME/Library/LaunchAgents"
 
-# Stop any manually running brain-server bound to port 18765 so launchd can take over cleanly.
+# Unload existing launchd job first so KeepAlive doesn't respawn while we replace the plist.
+launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+sleep 0.8
+
+# Stop any remaining manually running brain-server bound to port 18765.
 EXISTING_PIDS="$(lsof -ti :18765 2>/dev/null || true)"
 if [[ -n "$EXISTING_PIDS" ]]; then
   echo "[Glint] Stopping existing process(es) on port 18765: $EXISTING_PIDS"
@@ -26,13 +30,17 @@ if [[ -n "$EXISTING_PIDS" ]]; then
 fi
 
 BRAIN_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-PYTHON_BIN="${GLINT_PYTHON:-$(command -v python3 || true)}"
+if [[ -n "${GLINT_PYTHON:-}" ]]; then
+  PYTHON_BIN="$GLINT_PYTHON"
+else
+  # Resolve real Python binary (avoid pyenv bash shims which fail under launchd TCC on external volumes)
+  PYTHON_BIN="$(python3 -c 'import sys; print(sys.executable)' 2>/dev/null || command -v python3 || true)"
+fi
 if [[ -z "$PYTHON_BIN" ]]; then
   echo "[Glint] Error: python3 not found in PATH. Set GLINT_PYTHON=/path/to/python3 and retry." >&2
   exit 1
 fi
 
-launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
 cp "$PLIST_SRC" "$PLIST_DST"
 /usr/libexec/PlistBuddy -c "Set :ProgramArguments:0 $PYTHON_BIN" "$PLIST_DST"
 /usr/libexec/PlistBuddy -c "Set :WorkingDirectory $BRAIN_DIR" "$PLIST_DST"

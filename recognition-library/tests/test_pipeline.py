@@ -1471,3 +1471,104 @@ def test_inplace_overlay_fields_persist_in_l3_build_and_safe_upsert(tmp_path: Pa
             admin_srv.DIST_DIR,
             admin_srv.META_VAULT_DIR,
         ) = orig
+
+
+def test_auto_sync_scheduler_and_api(tmp_path: Path) -> None:
+    import os
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+
+    import admin.server as admin_srv
+
+    l2_dir = tmp_path / "l2_lenses"
+    (l2_dir / "deconstruct").mkdir(parents=True)
+    ov_path = tmp_path / "overrides.yaml"
+    ov_path.write_text("overrides: {}\n", encoding="utf-8")
+    dist_dir = tmp_path / "dist"
+    (dist_dir / "current").mkdir(parents=True)
+    manifest_path = dist_dir / "current" / "manifest.json"
+    state_path = tmp_path / "auto_sync_state.json"
+
+    orig = (
+        admin_srv.L2_DIR,
+        admin_srv.OVERLAY_PATH,
+        admin_srv.DIST_DIR,
+        admin_srv.META_VAULT_DIR,
+        admin_srv.AUTO_SYNC_STATE_PATH,
+        admin_srv.CONFIG_FILES,
+    )
+    try:
+        admin_srv.L2_DIR = l2_dir
+        admin_srv.OVERLAY_PATH = ov_path
+        admin_srv.DIST_DIR = dist_dir
+        admin_srv.META_VAULT_DIR = tmp_path / "no_vault"
+        admin_srv.AUTO_SYNC_STATE_PATH = state_path
+        admin_srv.CONFIG_FILES = {}
+
+        # Write manifest AFTER overlay so repo starts clean (no pending changes)
+        manifest_path.write_text('{"version": "v1"}', encoding="utf-8")
+        # Bump manifest mtime slightly into future vs overlay to avoid same-tick filesystem timestamp ties
+        future_ns = ov_path.stat().st_mtime_ns + 5_000_000_000
+        os.utime(manifest_path, ns=(future_ns, future_ns))
+
+        builds: list[int] = []
+
+        def _fake_build(*, blocking: bool = False):
+            builds.append(1)
+            return dist_dir / "current", SimpleNamespace(version=f"v{len(builds) + 1}", total_active_lenses=42)
+
+        mgr = admin_srv.AutoSyncManager(execute_build=_fake_build)
+        assert mgr.has_pending_changes() is False
+
+        # Before scheduled time (03:30): should not fire
+        t_before = datetime(2026, 12, 4, 3, 29, tzinfo=timezone.utc)
+        assert mgr.tick(now=t_before) is False
+        assert len(builds) == 0
+
+        # At 03:35 with no pending changes: claims day & records skipped without running build
+        t_clean = datetime(2026, 12, 4, 3, 35, tzinfo=timezone.utc)
+        assert mgr.tick(now=t_clean) is True
+        assert len(builds) == 0
+        st_clean = mgr.get_status(now=t_clean)
+        assert st_clean["last_status"] == "skipped"
+        # Same day later: never double-fires
+        assert mgr.tick(now=datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc)) is False
+
+        # Next day after an edit newer than manifest: catches up even if woken up late (09:15)
+        new_card = l2_dir / "deconstruct" / "c1.yaml"
+        new_card.write_text("id: c1\n", encoding="utf-8")
+        newer_ns = manifest_path.stat().st_mtime_ns + 5_000_000_000
+        os.utime(new_card, ns=(newer_ns, newer_ns))
+        assert mgr.has_pending_changes() is True
+
+        t_next_day = datetime(2026, 12, 5, 9, 15, tzinfo=timezone.utc)
+        assert mgr.tick(now=t_next_day) is True
+        assert len(builds) == 1
+        st_ok = mgr.get_status(now=t_next_day)
+        assert st_ok["last_status"] == "ok"
+        assert st_ok["last_release_version"] == "v2"
+
+        # REST API validation & persistence
+        client = TestClient(admin_srv.create_admin_app())
+        r_get = client.get("/api/auto-sync")
+        assert r_get.status_code == 200
+        assert r_get.json()["time"] == "03:30"
+
+        r_bad = client.put("/api/auto-sync", json={"time": "25:99"})
+        assert r_bad.status_code == 422
+
+        r_put = client.put("/api/auto-sync", json={"enabled": True, "time": "23:15"})
+        assert r_put.status_code == 200
+        assert r_put.json()["time"] == "23:15"
+        assert r_put.json()["enabled"] is True
+    finally:
+        (
+            admin_srv.L2_DIR,
+            admin_srv.OVERLAY_PATH,
+            admin_srv.DIST_DIR,
+            admin_srv.META_VAULT_DIR,
+            admin_srv.AUTO_SYNC_STATE_PATH,
+            admin_srv.CONFIG_FILES,
+        ) = orig

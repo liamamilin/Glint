@@ -67,18 +67,29 @@ struct SeedHUDView: View {
     @State private var isHoveringBody: Bool = false
 
     private var activeBackdropAlpha: Double {
-        (controller.isHovering || controller.isReaderOpen) ? 0.88 : controller.opacityPreset.backdropAlpha
+        if controller.isHovering || controller.isReaderOpen {
+            return 0.88
+        }
+        if controller.isLiveGlintActive {
+            return max(0.68, controller.opacityPreset.backdropAlpha)
+        }
+        return controller.opacityPreset.backdropAlpha
     }
 
     private var activeTextAlpha: Double {
-        (controller.isHovering || controller.isReaderOpen) ? 1.0 : controller.opacityPreset.textAlpha
+        (controller.isHovering || controller.isReaderOpen || controller.isLiveGlintActive)
+            ? 1.0
+            : controller.opacityPreset.textAlpha
     }
 
     var body: some View {
+        let isLive = controller.isLiveGlintActive
+        let liveAccent = Color(red: 0.34, green: 0.80, blue: 0.98)
+
         VStack(alignment: .leading, spacing: 0) {
-            if let seed = controller.currentSeed {
+            if let seed = controller.displaySeed {
                 VStack(alignment: .leading, spacing: 6) {
-                    // Header row: shows instant hover hint when pointing at any button, else category & tier
+                    // Header row: shows instant hover hint when pointing at any button, else Live Glint or Seed meta
                     HStack(spacing: 6) {
                         if let hint = hoveredHint {
                             Text(hint.text)
@@ -86,6 +97,24 @@ struct SeedHUDView: View {
                                 .foregroundStyle(hint.tint)
                                 .lineLimit(1)
                                 .transition(.opacity)
+                        } else if isLive {
+                            Circle()
+                                .fill(liveAccent)
+                                .frame(width: 6.5, height: 6.5)
+                                .shadow(color: liveAccent.opacity(0.75), radius: 3)
+
+                            Text(isHoveringBody ? "点击查看并注入 ↗" : "✦ 适配当前输入")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(liveAccent)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1.5)
+                                .background(liveAccent.opacity(0.16), in: Capsule())
+
+                            if seed.isL3Discovery {
+                                Text("L3")
+                                    .font(.system(size: 9, weight: .semibold))
+                                    .foregroundStyle(Color(red: 0.78, green: 0.62, blue: 0.98))
+                            }
                         } else {
                             Circle()
                                 .fill(seedPrimitiveColor(seed.primitive).opacity(0.92))
@@ -138,7 +167,34 @@ struct SeedHUDView: View {
 
                         Spacer(minLength: 4)
 
-                        if controller.isHovering || controller.isReaderOpen {
+                        if isLive {
+                            if controller.isHovering || controller.isReaderOpen {
+                                HStack(spacing: 2) {
+                                    SeedIconButton(
+                                        symbol: controller.isReaderOpen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                                        hint: controller.isReaderOpen ? "收起详情" : "展开查看 / 注入",
+                                        hoverTint: liveAccent,
+                                        onHoverHint: { hoveredHint = $0 }
+                                    ) {
+                                        controller.toggleReader()
+                                    }
+
+                                    SeedIconButton(
+                                        symbol: "xmark",
+                                        hint: "退回认知种子",
+                                        hoverTint: Color.primary,
+                                        onHoverHint: { hoveredHint = $0 }
+                                    ) {
+                                        controller.dismissLiveGlint(manual: true)
+                                    }
+                                }
+                                .transition(.opacity)
+                            } else {
+                                Text(controller.remainingFormatted)
+                                    .font(.system(size: 9.5, weight: .medium, design: .monospaced))
+                                    .foregroundStyle(liveAccent.opacity(0.85))
+                            }
+                        } else if controller.isHovering || controller.isReaderOpen {
                             HStack(spacing: 2) {
                                 SeedIconButton(
                                     symbol: "chevron.left",
@@ -263,18 +319,20 @@ struct SeedHUDView: View {
                     .transition(.opacity)
                 }
 
-                // Hairline 5-minute progress whisper
+                // Hairline progress whisper (20s live glint countdown or 5-minute seed countdown)
                 GeometryReader { geo in
+                    let pct = isLive ? (1.0 - controller.liveGlintProgress) : controller.progress
+                    let barColor = isLive ? liveAccent : seedPrimitiveColor(seed.primitive)
                     ZStack(alignment: .leading) {
                         Rectangle()
                             .fill(Color.primary.opacity(0.08))
                         Rectangle()
-                            .fill(seedPrimitiveColor(seed.primitive).opacity(controller.isHovering ? 0.78 : 0.55))
-                            .frame(width: max(0, geo.size.width * controller.progress))
-                            .animation(.linear(duration: 1.0), value: controller.progress)
+                            .fill(barColor.opacity(controller.isHovering || isLive ? 0.82 : 0.55))
+                            .frame(width: max(0, geo.size.width * pct))
+                            .animation(.linear(duration: 1.0), value: pct)
                     }
                 }
-                .frame(height: 1.5)
+                .frame(height: isLive ? 2.0 : 1.5)
             } else {
                 // Empty or connecting state
                 HStack(spacing: 8) {
@@ -309,11 +367,24 @@ struct SeedHUDView: View {
         .frame(width: 320)
         .background(GlintGlassBackground(cornerRadius: 14, tintOpacity: activeBackdropAlpha))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(GlintGlassBorder(cornerRadius: 14, emphasized: controller.isHovering || controller.isReaderOpen))
+        .overlay(
+            Group {
+                if isLive {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(
+                            liveAccent.opacity(controller.isHovering || controller.isReaderOpen ? 0.72 : 0.45),
+                            lineWidth: 1.1
+                        )
+                } else {
+                    GlintGlassBorder(cornerRadius: 14, emphasized: controller.isHovering || controller.isReaderOpen)
+                }
+            }
+        )
         .animation(.easeOut(duration: 0.16), value: controller.isHovering)
         .animation(.easeOut(duration: 0.16), value: controller.isReaderOpen)
         .animation(.easeOut(duration: 0.16), value: controller.opacityPreset)
-        .animation(.easeOut(duration: 0.18), value: controller.currentSeed?.id)
+        .animation(.easeOut(duration: 0.22), value: controller.isLiveGlintActive)
+        .animation(.easeOut(duration: 0.18), value: controller.displaySeed?.id)
         .onHover { hovering in
             controller.setHovering(hovering)
             if !hovering {
@@ -430,7 +501,8 @@ struct SeedReaderView: View {
     }
 
     var body: some View {
-        if let seed = controller.currentSeed {
+        if let seed = controller.displaySeed {
+            let live = controller.liveGlint
             let vars = extractSeedVariables(from: seed.prompt)
             let hasInputSlot = seed.prompt.contains("{{input}}")
             let hasFillers = !vars.isEmpty || hasInputSlot
@@ -439,17 +511,27 @@ struct SeedReaderView: View {
                 // Header + Title block (single-line clean meta + 10px breathing space + 17px bold headline)
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 6) {
-                        Circle()
-                            .fill(seedPrimitiveColor(seed.primitive))
-                            .frame(width: 7, height: 7)
+                        if let live {
+                            Circle()
+                                .fill(Color(red: 0.34, green: 0.80, blue: 0.98))
+                                .frame(width: 7, height: 7)
 
-                        Text("\(seedCategoryLabel(seed.category)) · \(seedTierFriendlyLabel(seed))")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(
-                                seed.isL3Discovery
-                                    ? Color(red: 0.78, green: 0.62, blue: 0.98)
-                                    : Color.primary.opacity(0.68)
-                            )
+                            Text("✦ 适配当前输入 · \(live.context.appName)")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Color(red: 0.34, green: 0.80, blue: 0.98))
+                        } else {
+                            Circle()
+                                .fill(seedPrimitiveColor(seed.primitive))
+                                .frame(width: 7, height: 7)
+
+                            Text("\(seedCategoryLabel(seed.category)) · \(seedTierFriendlyLabel(seed))")
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(
+                                    seed.isL3Discovery
+                                        ? Color(red: 0.78, green: 0.62, blue: 0.98)
+                                        : Color.primary.opacity(0.68)
+                                )
+                        }
 
                         Spacer()
 
@@ -538,6 +620,30 @@ struct SeedReaderView: View {
                             .font(.system(size: 10.5, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.68))
                         Spacer()
+                        if let live, live.context.isEditable, !live.card.isReaderAction {
+                            Button {
+                                let hasFilledVars = variableValues.values.contains {
+                                    !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                } || !quickInputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                let custom = hasFilledVars ? resolvedPrompt(for: seed) : nil
+                                controller.injectActiveLiveGlint(customPrompt: custom)
+                            } label: {
+                                HStack(spacing: 4.5) {
+                                    Image(systemName: "arrow.uturn.left.circle.fill")
+                                        .font(.system(size: 10.5, weight: .semibold))
+                                    Text("注入到 \(live.context.appName)")
+                                        .font(.system(size: 11, weight: .semibold))
+                                }
+                                .foregroundStyle(Color.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(
+                                    Color(red: 0.20, green: 0.66, blue: 0.92),
+                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
                         Button {
                             controller.copyPromptText(resolvedPrompt(for: seed), feedbackLabel: "已复制指令")
                         } label: {
@@ -667,50 +773,70 @@ struct SeedReaderView: View {
                 Divider().opacity(0.24)
 
                 // Footer actions
-                HStack(spacing: 12) {
-                    Button {
-                        controller.togglePinCurrent()
-                    } label: {
-                        Label(seed.isPinned ? "已钉精读" : "钉入精读", systemImage: seed.isPinned ? "pin.fill" : "pin")
-                            .font(.system(size: 11, weight: .medium))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(seed.isPinned ? Color.accentColor : Color.primary.opacity(0.76))
-
-                    Button {
-                        controller.snoozeCurrent(days: 7)
-                    } label: {
-                        Label("7 天不看", systemImage: "clock.arrow.circlepath")
-                            .font(.system(size: 11, weight: .medium))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color(red: 0.96, green: 0.74, blue: 0.32))
-
-                    Button {
-                        controller.muteCurrent()
-                    } label: {
-                        Label("不再轮播", systemImage: "eye.slash")
-                            .font(.system(size: 11, weight: .medium))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color(red: 0.96, green: 0.48, blue: 0.48))
-
-                    Spacer()
-
-                    Button {
-                        controller.next(manual: true)
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("下一张")
-                            Image(systemName: "arrow.right")
+                if live != nil {
+                    HStack(spacing: 10) {
+                        Text("提示：也可直接按快捷键 0ms 展开 3 张正交卡")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(Color.primary.opacity(0.55))
+                        Spacer()
+                        Button {
+                            controller.dismissLiveGlint(manual: true)
+                        } label: {
+                            Text("返回认知种子")
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(Color.primary.opacity(0.90))
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 5.5)
+                                .background(Color.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                         }
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Color.primary.opacity(0.92))
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 5.5)
-                        .background(Color.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                } else {
+                    HStack(spacing: 12) {
+                        Button {
+                            controller.togglePinCurrent()
+                        } label: {
+                            Label(seed.isPinned ? "已钉精读" : "钉入精读", systemImage: seed.isPinned ? "pin.fill" : "pin")
+                                .font(.system(size: 11, weight: .medium))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(seed.isPinned ? Color.accentColor : Color.primary.opacity(0.76))
+
+                        Button {
+                            controller.snoozeCurrent(days: 7)
+                        } label: {
+                            Label("7 天不看", systemImage: "clock.arrow.circlepath")
+                                .font(.system(size: 11, weight: .medium))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color(red: 0.96, green: 0.74, blue: 0.32))
+
+                        Button {
+                            controller.muteCurrent()
+                        } label: {
+                            Label("不再轮播", systemImage: "eye.slash")
+                                .font(.system(size: 11, weight: .medium))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color(red: 0.96, green: 0.48, blue: 0.48))
+
+                        Spacer()
+
+                        Button {
+                            controller.next(manual: true)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("下一张")
+                                Image(systemName: "arrow.right")
+                            }
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.primary.opacity(0.92))
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 5.5)
+                            .background(Color.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(.horizontal, 18)

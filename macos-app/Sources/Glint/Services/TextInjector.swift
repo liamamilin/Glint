@@ -87,17 +87,80 @@ final class TextInjector {
         return .pasted
     }
 
+    /// Converts any card prompt (including wrap-authored templates with `{{input}}`) into clean,
+    /// natural append text placed after the user's original input.
+    func buildAppendText(for card: CardItem) -> String {
+        var body = card.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        if body.contains("{{input}}") {
+            let lines = body.components(separatedBy: "\n")
+            var removedStandaloneInput = false
+            var processed: [String] = []
+            for line in lines {
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                if trimmed == "{{input}}" || trimmed == "【{{input}}】" || trimmed == "[{{input}}]" {
+                    removedStandaloneInput = true
+                    continue
+                }
+                if line.contains("{{input}}") {
+                    processed.append(line.replacingOccurrences(of: "{{input}}", with: "我上面的内容"))
+                } else {
+                    processed.append(line)
+                }
+            }
+            body = processed.joined(separator: "\n")
+                .replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if removedStandaloneInput {
+                // Trim a dangling colon left right before a stripped trailing {{input}} line.
+                if body.hasSuffix("：") || body.hasSuffix(":") {
+                    body.removeLast()
+                }
+                // Flip forward-pointing deictics ("以下/下面") since the user's input sits above.
+                let flips: [(String, String)] = [
+                    ("以下内容", "上面内容"),
+                    ("以下代码", "上面代码"),
+                    ("以下材料", "上面材料"),
+                    ("以下原始材料", "上面原始材料"),
+                    ("以下方案", "上面方案"),
+                    ("以下面试记录", "上面面试记录"),
+                    ("以下故事梗概", "上面故事梗概"),
+                    ("以下界面字符串", "上面界面字符串"),
+                    ("以下卡住的内容", "上面卡住的内容"),
+                    ("以下双语材料", "上面双语材料"),
+                    ("以下录音", "上面录音"),
+                    ("以下课程材料", "上面课程材料"),
+                    ("以下分镜", "上面分镜"),
+                    ("以下研究资料", "上面研究资料"),
+                    ("下面是一份", "上面是一份"),
+                    ("下面是一张", "上面是一张"),
+                ]
+                for (from, to) in flips {
+                    body = body.replacingOccurrences(of: from, with: to)
+                }
+            }
+        }
+        return "\n\n" + body
+    }
+
+    /// Assembles the full prompt (user input + card instruction) and places it directly on the clipboard.
+    func copyToClipboard(card: CardItem, context: CapturedContext) {
+        let trimmedInput = context.inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let combined: String
+        if trimmedInput.isEmpty {
+            combined = card.prompt
+                .replacingOccurrences(of: "{{input}}", with: "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        } else {
+            combined = trimmedInput + buildAppendText(for: card)
+        }
+        copyPlainToClipboard(combined)
+    }
+
     @discardableResult
     func inject(card: CardItem, mode: InjectMode, context: CapturedContext) -> InjectOutcome {
         // Read-only surface (web article, PDF, terminal output): assemble full prompt and copy to clipboard.
         if !context.isEditable {
-            let combined: String
-            if card.prompt.contains("{{input}}") {
-                combined = card.prompt.replacingOccurrences(of: "{{input}}", with: context.inputText)
-            } else {
-                combined = context.inputText + card.prompt
-            }
-            copyPlainToClipboard(combined)
+            copyToClipboard(card: card, context: context)
             return .copiedToClipboard
         }
 
@@ -106,7 +169,7 @@ final class TextInjector {
 
         switch mode {
         case .append:
-            textToInsert = card.prompt.replacingOccurrences(of: "{{input}}", with: "")
+            textToInsert = buildAppendText(for: card)
             // If the user originally highlighted text, collapse selection to the end before appending.
             if context.captureScope == .selection {
                 postKey(virtualKey: 124, flags: []) // Right arrow

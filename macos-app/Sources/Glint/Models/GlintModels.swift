@@ -31,7 +31,9 @@ struct CardItem: Codable, Identifiable, Equatable, Sendable {
     let is_l3_breakthrough: Bool?
 
     var isReaderAction: Bool {
-        action_type == "show_checklist" || action_type == "open_resource"
+        // Only open_resource (pure tool/reminder references) opens the reader overlay by default;
+        // show_checklist cards now append directly into editable inputs just like inject_prompt.
+        action_type == "open_resource"
     }
 }
 
@@ -250,6 +252,105 @@ struct SeedDrawResponse: Codable, Sendable {
     let snoozed_count: Int
     let pinned_count: Int?
     let release_version: String?
+}
+
+// MARK: - Proactive Live Glint (Real-time Context Whisper)
+
+enum ProactiveSensitivity: String, CaseIterable, Identifiable, Codable, Sendable {
+    case strict = "strict"
+    case balanced = "balanced"
+    case sensitive = "sensitive"
+
+    var id: String { rawValue }
+
+    var minCELogit: Double {
+        switch self {
+        case .strict: return 1.0
+        case .balanced: return 0.5
+        case .sensitive: return 0.0
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .strict: return "克制 (极低打扰 · CE ≥ 1.0)"
+        case .balanced: return "均衡 (推荐 · CE ≥ 0.5)"
+        case .sensitive: return "灵敏 (高覆盖 · CE ≥ 0.0)"
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .strict: return "克制"
+        case .balanced: return "均衡"
+        case .sensitive: return "灵敏"
+        }
+    }
+}
+
+struct ProactiveRequest: Codable, Sendable {
+    let input_text: String
+    let app_name: String
+    let min_ce_logit: Double
+    let min_chars: Int
+    let min_stage1_cosine: Double
+    let min_stage1_bm25: Double
+
+    init(
+        inputText: String,
+        appName: String,
+        minCELogit: Double = 0.5,
+        minChars: Int = 10,
+        minStage1Cosine: Double = 0.50,
+        minStage1BM25: Double = 4.0
+    ) {
+        self.input_text = inputText
+        self.app_name = appName
+        self.min_ce_logit = minCELogit
+        self.min_chars = minChars
+        self.min_stage1_cosine = minStage1Cosine
+        self.min_stage1_bm25 = minStage1BM25
+    }
+}
+
+struct ProactiveResponse: Codable, Sendable {
+    let triggered: Bool
+    let reason: String
+    let card: CardItem?
+    let seed_item: SeedItem?
+    let cards: [CardItem]
+    let top1_ce: Double?
+    let top1_cosine: Double?
+    let top1_bm25: Double?
+    let latency_ms: Double
+    let model: String
+    let intent: IntentPrediction?
+    let release_version: String?
+}
+
+struct LiveGlintSuggestion: Sendable {
+    let seedItem: SeedItem
+    let card: CardItem
+    let allCards: [CardItem]
+    let context: CapturedContext
+    let top1CE: Double?
+    let latencyMs: Double
+    let model: String
+    let intent: IntentPrediction?
+    let releaseVersion: String?
+    let createdAt: Date
+
+    var asRouteResponse: RouteResponse {
+        RouteResponse(
+            skill_type: "cognitive_cards",
+            cards: allCards,
+            latency_ms: latencyMs,
+            model: model,
+            used_fallback: false,
+            intent: intent,
+            release_version: releaseVersion
+        )
+    }
 }
 
 struct SeedFeedbackRequest: Codable, Sendable {

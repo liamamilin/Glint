@@ -8,8 +8,8 @@ final class BrainClient: Sendable {
     init(baseURL: URL = URL(string: "http://127.0.0.1:18765")!) {
         self.baseURL = baseURL
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 12.0
-        config.timeoutIntervalForResource = 20.0
+        config.timeoutIntervalForRequest = 8.0
+        config.timeoutIntervalForResource = 12.0
         self.session = URLSession(configuration: config)
     }
 
@@ -24,12 +24,18 @@ final class BrainClient: Sendable {
         do {
             return try await routeOnce(inputText: inputText, appName: appName)
         } catch {
-            // Never retry a cancelled task.
-            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+            // Never retry cancelled tasks or request timeouts (retrying on timeout piles up
+            // duplicate requests behind an already busy single-thread MPS reranker).
+            if Task.isCancelled || error is CancellationError {
                 throw error
             }
-            // Silent single retry (250ms) absorbs launchd startup / brief loopback hiccups.
-            PerfLog.record("[PERF][http] route failed (\(error.localizedDescription)), retrying after 250ms")
+            guard let urlErr = error as? URLError,
+                  [.cannotConnectToHost, .networkConnectionLost, .cannotFindHost, .notConnectedToInternet].contains(urlErr.code)
+            else {
+                throw error
+            }
+            // Silent single retry (250ms) absorbs launchd startup / brief loopback connection drops.
+            PerfLog.record("[PERF][http] transient connect error (\(urlErr.localizedDescription)), retrying after 250ms")
             try await Task.sleep(nanoseconds: 250_000_000)
             return try await routeOnce(inputText: inputText, appName: appName)
         }
@@ -47,6 +53,22 @@ final class BrainClient: Sendable {
         let (data, response) = try await session.data(for: request)
         try validateHTTP(response)
         return try JSONDecoder().decode(RouteResponse.self, from: data)
+    }
+
+    /// Lightweight, non-retrying proactive probe for Ambient Seed HUD live glint.
+    func proactive(inputText: String, appName: String, minCELogit: Double) async throws -> ProactiveResponse {
+        let url = baseURL.appendingPathComponent("proactive")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 4.0
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(
+            ProactiveRequest(inputText: inputText, appName: appName, minCELogit: minCELogit)
+        )
+
+        let (data, response) = try await session.data(for: request)
+        try validateHTTP(response)
+        return try JSONDecoder().decode(ProactiveResponse.self, from: data)
     }
 
     func warmup() async {

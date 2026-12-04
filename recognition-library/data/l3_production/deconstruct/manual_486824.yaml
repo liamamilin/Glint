@@ -37,7 +37,8 @@ meta:
   tier: S
   category: general
   subcategory: problem_solving
-  collections: []
+  collections:
+  - col_item_3c3742f184
   base_weight: 1.0
   confidence: 1.0
   version: 1

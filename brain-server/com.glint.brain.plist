@@ -36,6 +36,15 @@
     <key>KeepAlive</key>
     <true/>
 
+    <key>ProcessType</key>
+    <string>Interactive</string>
+
+    <key>LowPriorityIO</key>
+    <false/>
+
+    <key>LowPriorityBackgroundIO</key>
+    <false/>
+
     <key>StandardOutPath</key>
     <string>/tmp/com.glint.brain.out.log</string>
 

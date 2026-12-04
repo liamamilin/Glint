@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -13,6 +14,8 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger("glint.admin")
 
 import numpy as np
 import uvicorn
@@ -200,8 +203,233 @@ class CognitiveGapUpdateRequest(BaseModel):
 
 
 GAPS_PATH = LIB_ROOT / "data" / "overlays" / "cognitive_gaps.yaml"
+AUTO_SYNC_STATE_PATH = LIB_ROOT.parent / "brain-server" / "data" / "auto_sync_state.json"
 _CONFIG_LOCK = threading.RLock()
 _BUILD_LOCK = threading.Lock()
+
+
+class AutoSyncConfigRequest(BaseModel):
+    enabled: bool | None = None
+    time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    only_if_dirty: bool | None = None
+
+
+class AutoSyncManager:
+    """Lightweight daily background auto-sync scheduler with sleep catch-up and dirty detection."""
+
+    def __init__(self, *, execute_build: Any, poll_interval_s: float = 30.0) -> None:
+        self._execute_build = execute_build
+        self._poll_interval_s = max(1.0, float(poll_interval_s))
+        self._lock = threading.Lock()
+        self._stop_event = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    @staticmethod
+    def _default_state() -> dict[str, Any]:
+        return {
+            "enabled": True,
+            "time": "03:30",
+            "only_if_dirty": True,
+            "last_run_date": None,
+            "last_run_at": None,
+            "last_status": None,
+            "last_message": None,
+            "last_release_version": None,
+        }
+
+    def _load_unlocked(self) -> dict[str, Any]:
+        state = self._default_state()
+        path = AUTO_SYNC_STATE_PATH
+        if not path.exists():
+            return state
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                state.update(raw)
+        except Exception:
+            return state
+        if not isinstance(state.get("time"), str) or not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", state["time"]):
+            state["time"] = "03:30"
+        state["enabled"] = bool(state.get("enabled", True))
+        state["only_if_dirty"] = bool(state.get("only_if_dirty", True))
+        return state
+
+    def _save_unlocked(self, state: dict[str, Any]) -> None:
+        _atomic_write_text(AUTO_SYNC_STATE_PATH, json.dumps(state, ensure_ascii=False, indent=2))
+
+    @staticmethod
+    def _local_now(now: datetime | None = None) -> datetime:
+        if now is not None:
+            return now
+        return datetime.now().astimezone()
+
+    @staticmethod
+    def _scheduled_dt(base_dt: datetime, hhmm: str) -> datetime:
+        hh, mm = (int(p) for p in hhmm.split(":"))
+        return base_dt.replace(hour=hh, minute=mm, second=0, microsecond=0)
+
+    def has_pending_changes(self) -> bool:
+        manifest_path = DIST_DIR / "current" / "manifest.json"
+        if not manifest_path.exists():
+            return True
+        try:
+            built_mtime = manifest_path.stat().st_mtime_ns
+        except OSError:
+            return True
+
+        watch_files: list[Path] = [OVERLAY_PATH, *CONFIG_FILES.values()]
+        watch_dirs: list[Path] = [L2_DIR]
+        vault_dir = _get_vault_dir()
+        if vault_dir is not None and vault_dir.exists():
+            watch_files.extend([vault_dir / "overrides.yaml", vault_dir / "shelf_policy.yaml"])
+            watch_dirs.append(vault_dir / "l2_lenses")
+
+        for fp in watch_files:
+            try:
+                if fp.exists() and fp.stat().st_mtime_ns > built_mtime:
+                    return True
+            except OSError:
+                continue
+        for dp in watch_dirs:
+            if not dp.exists():
+                continue
+            try:
+                for fp in dp.rglob("*.yaml"):
+                    if fp.stat().st_mtime_ns > built_mtime:
+                        return True
+            except OSError:
+                continue
+        return False
+
+    def _compute_next_run_at(self, state: dict[str, Any], now: datetime) -> str | None:
+        if not state.get("enabled"):
+            return None
+        sched = self._scheduled_dt(now, state["time"])
+        today_str = now.strftime("%Y-%m-%d")
+        if now >= sched or state.get("last_run_date") == today_str:
+            sched = sched + timedelta(days=1)
+        return sched.isoformat(timespec="minutes")
+
+    def get_status(self, now: datetime | None = None) -> dict[str, Any]:
+        cur = self._local_now(now)
+        with self._lock:
+            state = self._load_unlocked()
+        return {
+            **state,
+            "has_pending_changes": self.has_pending_changes(),
+            "next_run_at": self._compute_next_run_at(state, cur),
+        }
+
+    def update_config(
+        self,
+        *,
+        enabled: bool | None = None,
+        sync_time: str | None = None,
+        only_if_dirty: bool | None = None,
+        now: datetime | None = None,
+    ) -> dict[str, Any]:
+        cur = self._local_now(now)
+        today_str = cur.strftime("%Y-%m-%d")
+        with self._lock:
+            state = self._load_unlocked()
+            prev_enabled = state["enabled"]
+            prev_time = state["time"]
+            if enabled is not None:
+                state["enabled"] = bool(enabled)
+            if sync_time is not None:
+                state["time"] = sync_time
+            if only_if_dirty is not None:
+                state["only_if_dirty"] = bool(only_if_dirty)
+
+            if state["enabled"] and (state["time"] != prev_time or not prev_enabled):
+                sched_today = self._scheduled_dt(cur, state["time"])
+                if cur >= sched_today:
+                    # Target time already passed today: wait cleanly for tomorrow instead of firing unexpectedly.
+                    state["last_run_date"] = today_str
+                elif state.get("last_run_date") == today_str:
+                    # Rescheduled to a later time today: allow it to fire at the new time today.
+                    state["last_run_date"] = None
+            self._save_unlocked(state)
+        return {
+            **state,
+            "has_pending_changes": self.has_pending_changes(),
+            "next_run_at": self._compute_next_run_at(state, cur),
+        }
+
+    def tick(self, now: datetime | None = None) -> bool:
+        cur = self._local_now(now)
+        today_str = cur.strftime("%Y-%m-%d")
+        with self._lock:
+            state = self._load_unlocked()
+            if not state["enabled"]:
+                return False
+            sched_today = self._scheduled_dt(cur, state["time"])
+            if cur < sched_today or state.get("last_run_date") == today_str:
+                return False
+            only_if_dirty = bool(state.get("only_if_dirty", True))
+            # Claim today's slot before releasing lock so concurrent ticks cannot double-fire.
+            state["last_run_date"] = today_str
+            state["last_run_at"] = cur.isoformat(timespec="seconds")
+            self._save_unlocked(state)
+
+        status: str
+        message: str
+        release_ver: str | None = None
+        if only_if_dirty and not self.has_pending_changes():
+            status = "skipped"
+            message = "无未同步改动，已跳过"
+            logger.info("[AutoSync] %s (%s)", message, today_str)
+        else:
+            try:
+                _, manifest = self._execute_build(blocking=True)
+                status = "ok"
+                release_ver = str(manifest.version)
+                message = f"已自动同步 {manifest.total_active_lenses} 张在架卡片"
+                logger.info("[AutoSync] Success: %s (release=%s)", message, release_ver)
+            except Exception as exc:
+                status = "error"
+                message = f"自动同步失败：{exc}"[:180]
+                logger.warning("[AutoSync] Failed: %s", exc)
+
+        with self._lock:
+            state = self._load_unlocked()
+            state["last_run_date"] = today_str
+            state["last_run_at"] = cur.isoformat(timespec="seconds")
+            state["last_status"] = status
+            state["last_message"] = message
+            if release_ver is not None:
+                state["last_release_version"] = release_ver
+            self._save_unlocked(state)
+        return True
+
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._stop_event.clear()
+
+        def _loop() -> None:
+            while not self._stop_event.wait(self._poll_interval_s):
+                try:
+                    self.tick()
+                except Exception as exc:
+                    logger.warning("[AutoSync] Scheduler tick error: %s", exc)
+
+        self._thread = threading.Thread(target=_loop, name="glint-auto-sync", daemon=True)
+        self._thread.start()
+        st = self.get_status()
+        logger.info(
+            "[AutoSync] Scheduler started (enabled=%s, time=%s, only_if_dirty=%s, next=%s)",
+            st["enabled"],
+            st["time"],
+            st["only_if_dirty"],
+            st["next_run_at"],
+        )
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        if self._thread is not None:
+            self._thread.join(timeout=2.0)
+            self._thread = None
 
 
 def _load_gaps() -> list[dict[str, Any]]:
@@ -1423,6 +1651,21 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
         finally:
             _BUILD_LOCK.release()
 
+    auto_sync = AutoSyncManager(execute_build=_execute_build)
+    app.state.auto_sync = auto_sync
+
+    @app.get("/api/auto-sync")
+    def api_get_auto_sync() -> dict[str, Any]:
+        return auto_sync.get_status()
+
+    @app.put("/api/auto-sync")
+    def api_put_auto_sync(req: AutoSyncConfigRequest) -> dict[str, Any]:
+        return auto_sync.update_config(
+            enabled=req.enabled,
+            sync_time=req.time,
+            only_if_dirty=req.only_if_dirty,
+        )
+
     @app.post("/api/build")
     def trigger_build() -> dict[str, Any]:
         try:
@@ -1725,7 +1968,14 @@ app = create_admin_app()
 
 
 def run_admin_server(host: str = "127.0.0.1", port: int = 18770) -> None:
-    uvicorn.run(app, host=host, port=port, log_level="info")
+    auto_sync = getattr(app.state, "auto_sync", None)
+    if auto_sync is not None:
+        auto_sync.start()
+    try:
+        uvicorn.run(app, host=host, port=port, log_level="info")
+    finally:
+        if auto_sync is not None:
+            auto_sync.stop()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,68 @@
+id: manual_282161
+title: 能力边界与最优解审计
+tagline: 先划清能力可行域，再按边际收益裁决该停手还是继续投
+routing:
+  primitive: critique
+  goals:
+  - evaluate
+  - optimize
+  clarity_fit:
+  - conflicted
+  - concrete
+  domains:
+  - general
+  - project_management
+  - decision
+  - product_strategy
+  app_affinity: []
+  pain_point: 做项目容易陷入自我感动、能力误判或无限打磨完美主义，拿不准这件事当前能力兜不兜得住、以及现有成果是否已达约束下的合理最优、该不该停手
+  trigger_utterances:
+  - 足够好了吗
+  - 做到最好了吗
+  - 能力够吗
+  - 这个项目还有必要继续优化吗
+  - 目前是不是在能力范围内做到最好了
+  - 是不是已经达到当前条件下的最优解
+  - 帮我判断是否应该停止投入
+  anti_triggers:
+  - 纯技术代码审查或单点 Bug 排障（不涉及项目投入产出与停手决策）
+  - 只是列一张常规上线前检查清单，不需要评估能力边界与机会成本
+  - 从零 brainstorm 项目点子或做多方案选型对比
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: '请对我上面提到的项目/成果执行「能力可行域 × 执行边际最优」双重审计（若我的时间、资金、能力边界或验收标准未交代清楚，先列出关键假设或简短反问 1–2 个决定性约束，不凭空脑补）：
+
+    1) 能力可行域审计：拆解交付目标、核心任务、所需能力与外部依赖，明确划出四类边界——独立可完成 / 借工具或短学可完成 / 必须外部协作 / 当前约束下不可行。给出明确结论：能力是否可行。
+
+    2) 边际最优度审计：对照验收标准核查实际成果、实质缺陷与替代方案，把“继续改进的预期增量收益”与“时间、资金及机会成本”放在同一刻度比较。给出明确结论：执行是否已达约束下合理最优。
+
+    3) 硬裁决与下一步：只能从以下结论中明确拍板——「建议停手交付（剩余改进边际价值过低）」「只补 1–2 个最高杠杆缺口（附证据、原因与最小改进动作）」或「超出当前能力域（需外协或明确重定目标）」。
+
+    护栏与例外：
+
+    - 严禁把努力等同于成果，严禁把“还能更好”等同于“值得继续投”，也严禁悄悄降低目标来掩盖能力缺口。
+
+    - 若项目仍处 0→1 探索期且尚未形成清晰验收标准，直接指出应先做最小验证而非最优解审计。'
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_282161
+  source_hash: 7d9097695008f3f6e4b0991d1b9c735235d0fe21dbb7b96e7f255298f8d3fdd5
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: A
+  category: general
+  subcategory: problem_solving
+  collections:
+  - col_item_3c3742f184
+  - col_vibe_codeing
+  base_weight: 1.0
+  confidence: 1.0
+  version: 2
+  created_at: 2026-12-01T15:48:02+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 清除正文碎换行，补齐缺资源/能力信息先声明假设或反问、强制三选一停手/补刀裁决与 0→1 探索期例外出口，并校准 goals/clarity_fit 与防串台边界

@@ -6,12 +6,12 @@
 
 ## 一、核心定位与人机协作范式
 
-* **产品定位**：Glint（微光）是人与个人电脑之间的**常驻认知路由器（OS-level Cognitive Router / 外接大脑）**。它不替代强 LLM 干重活，也不做静态知识库，而是利用本地常驻 2B 小模型的毫秒级响应，在用户产生想法的那一秒，将最趁手的认知能力（Lens）推到光标旁。
+* **产品定位**：Glint（微光）是人与个人电脑之间的**常驻认知路由器（OS-level Cognitive Router / 外接大脑）**。它不替代强 LLM 干重活，也不做静态知识库，而是利用本地常驻的混合检索与 Cross-Encoder 精排引擎（`BM25 + bge-m3 + MPS bge-reranker-v2-m3`，`qwen3.5:2b` 作为降级兜底与 Phase 2 生成引擎），在用户产生想法的那一秒，将最趁手的认知能力（Lens）推到光标旁。
 * **阶段边界**：
   * **Phase 1（当前唯一聚焦）**：**认知提词（写出去）**——在任意 App 输入碎片想法，秒出 3 张认知透镜卡片。
   * **Phase 2+（架构预留）**：**信息降噪（读进来）**（划词秒速摘要/日志排障）与**本地资产路由（找出来）**（模糊意图唤醒笔记/命令/密码库）。
 * **极简人机分工**：
-  $$\text{人类（低负担三元信号）} \xrightarrow{\text{毫秒级路由}} \text{Glint（本地 2B 路由器 + 认知透镜）} \xrightarrow{\text{高杠杆执行}} \text{强 LLM（深度思考）}$$
+  $$\text{人类（低负担三元信号）} \xrightarrow{\text{本地混合召回 + MPS 精排}} \text{Glint（常驻认知路由器 + 认知透镜）} \xrightarrow{\text{高杠杆执行}} \text{强 LLM（深度思考）}$$
 
 ### 统一双层输入模型（已解决输入断层）
 将“人类认知减负”与“机器精准路由”解耦为上下两层映射：
@@ -67,12 +67,14 @@
 | **L3 生产透镜库存 (Inventory)** | 经确定性清洗、人称/占位符规范、跨源查重与校验后的**合格可用库存**（可无限扩充，不直接上架） | **货架调度器 & 管理台** | **Gate 2–3（L2 $\rightarrow$ L3 确定性清洗）**：枚举/词表归一化、人称语境清洗、占位符修复、可调阈值查重（零 LLM 成本，秒级全量重跑） |
 | **L4 生产上架透镜 (On-Shelf / `dist/current`)** | 真正上架供 `brain-server` 实时路由消费的精选货架（含向量索引与原子回滚） | **Glint 实时路由器** | **Gate 4（上下架调度 + 原子发布）**：**常青通用货架（`universal` 永不下架）+ 动态垂直货架（`domain_specific` 按热度/场景动态上下架）**，持续扩充 L3 库存绝不污染线上体验 |
 
-### 2. 现有 4 大 L1 资产的接入定位
+### 2. 核心 L1 资产与底座接入定位
 Glint 不替代原有仓库的策展，只做下游编译器与实时路由器（每个异构仓库配极薄的标准化提取适配器，避免把 YAML 写成复杂 DSL）：
-* **Prompt-taxonomy**（224 模板 / 16 任务 / 19 工作流）：主力执行与转译层，在 `concrete`（具体态）下优先路由。
-* **DISCOVERY-TAXONOMY**（18 张破盲卡 / 认知透镜）：元认知与破局层，在 `vague`（模糊态）与探索位优先路由。
-* **ATLAS-METHODS**（多批次标准化方法论/技能库）：方法论底座，同时复用其清洗标准化经验。
-* **SUPER-INDIVIDUAL-TOOLBOX**（9 岗位 / 36 兵器）：角色与杠杆工具索引层，通过资源唤起/清单形态提供支持。
+* **Prompt-taxonomy**（原始 224 模板，清洗入库 **221 张** / 19 工作流）：主力执行与转译层，在 `concrete`（具体态）下优先路由。
+* **DISCOVERY-TAXONOMY**（已入库 **106 张**破盲卡 / 认知透镜）：元认知与破局层，在 `vague`（模糊态）与探索位优先路由。
+* **CLE v0.7**（手工精炼全量 **82 张**去术语化认知接口）：认知底座层，其中 27 项结构核心入常青货架，55 项扩展接口驻留 L3 休眠待命。
+* **SUPER-INDIVIDUAL-TOOLBOX**（9 岗位 / **36 张**兵器）：角色与杠杆工具索引层，通过资源唤起/清单形态提供支持。
+* **ATLAS-METHODS**（当前精选 **16 张**入 L3 休眠库）：多批次标准化方法论储备池，按需通过 L3 破冰或手工上架触达。
+* **自有核心与私库**：`glint-core`（公开 9 张）+ 个人自建 `manual-custom` / `user-friction` + `.gitignore` 隔离的私有 `meta-vault/`（6 张二阶元认知卡片）。实时准确计数以 [roadmap.md](roadmap.md) 基线盘点与 `dist/current/manifest.json` 为唯一权威来源。
 
 ### 3. 新领域 10 分钟冷启动（Glint Forge）
 解决个人跨界学习与对外产品化的“大而全”难题：
@@ -155,7 +157,7 @@ Glint 不替代原有仓库的策展，只做下游编译器与实时路由器�
 * **本地模型分工与索引选型**：
   * **Phase 1 选卡主力**：`bge-m3:latest`（Ollama 粗排）+ `BAAI/bge-reranker-v2-m3`（`torch` MPS 进程内精排，绕开当前 Ollama 暂不支持 `/api/rerank` 的限制）。34 条 Golden Eval 达成 **`Hit@1 = 97.1%`、`Hit@3 = 100.0%`、`Forbidden = 0.0%`、`Orthogonality = 100.0%`**。
   * **`qwen3.5:2b` 定位**：Phase 1 作为 Stage 2B 降级兜底；Phase 2 承担需要文本生成的微技能（划词秒速摘要 `instant_summary`、超长日志压缩、动态改写）。
-  * 零重型向量库：L4 上架透镜在百卡量级下向量总大小不足 2 MB，构建阶段预计算并打包为轻量静态索引，服务启动时全量常驻内存做矩阵点积（耗时 < 0.5 ms）。
+  * 零重型向量库：L4 上架透镜在百卡量级下向量总大小不足 2 MB，构建阶段预计算并打包为轻量静态索引，服务启动时全量常驻内存通过 NEON 向量化执行混合召回（BM25 + 余弦精算约 `2.4–7.9 ms`，叠加 Ollama `bge-m3` 查询编码整体 Stage 1 约 `25–45 ms`）。
 
 ### 2. L2 认知材料（Lens）统一 Schema 规范
 
@@ -268,3 +270,42 @@ meta:
 3. **CLE v0.7 全量 82 项入库与常青通用底座**：
    - 完成认知语言工程（CLE v0.7）M1（9）+ M2（35）+ M3（9）+ M4（29）共 **82 张**接口的手工精炼与去术语化入库（`execution.content` 不含任何内部术语，外部 LLM 零门槛可执行）。
    - 将 CLE `结构核心` **27 项**、[glint-core](../brain-server/data/cards.yaml) 通用思考底座及跨领域高频卡纳入 [shelf_policy.yaml](config/shelf_policy.yaml) 的 `evergreen_ids`（叠加个人自建常青与本机 `meta-vault/shelf_policy.yaml` 6 项二阶元卡片，当前实装 **90 项 Tier S 常青**），其余 55 项 CLE 与 16 项 `atlas-methods` 共 71 张留在 L3 休眠库，通过 L3 破冰与认知种子持续触达。
+
+---
+
+## 九、认知卡片图谱架构（Cognitive Card Graph · v2.6 演进规划，待落地）
+
+> **状态声明**：本节为已确立的下一阶段架构蓝图（对应 [roadmap.md](roadmap.md) Milestone 6），**尚未进入代码实现**。
+
+### 1. 设计动机：突破“单链写死”与“相似 ≠ 顺承”的局限
+当前卡片间仅存在三块碎片关系：`execution.workflow`（仅覆盖 `prompt-taxonomy` 19 条 1→1 线性单链，无法分叉，未连通 CLE / `glint-core` / `meta-vault`）、`meta.supersedes`（单卡纵向版本血缘）以及 `bge-m3` 语义相似度（找“长得像的竞争卡”，而非“用完 A 适合接着用的正交推进卡”）。引入轻量级有向图谱层，可将孤立卡片织成可分叉、可演进的认知操作网络。
+
+### 2. 关系本体（4+1 精简有向边）
+每条边为带权重、来源与适用条件的有向记录，严格控制边类型数量以保持高信噪比：
+
+| 关系类型 (`rel`) | 语义定义 | 典型示例 | 核心用途 |
+| :--- | :--- | :--- | :--- |
+| **`next_step`** | **顺承推进**（用完 A 接着用 B，支持 1 对多分叉） | `先反问澄清` → `MECE 拆解` / `前提假设审计` | 主动路由多分支语义接力、Playbook 有序路径 |
+| **`prerequisite`** | **前置补漏**（使用 A 卡壳时退回补齐前提 B） | `权重决策矩阵` ← `显性化评估标准` | 防止模糊前提下硬执行/硬决策 |
+| **`complement`** | **正交互补**（同阶段换视角协同/对抗） | `第一性原理拆解` ↔ `二阶后果推演` | 三卡正交补位、认知种子微连招 |
+| **`contrast`** | **边界辨析**（近义易混卡的适用边界区分） | `降噪压缩` vs `解构建模` | 卡片打磨辨析、辅助精排防串台 |
+| **`supersedes`** | **演进血缘**（复用现有 `meta.supersedes` / `superseded_by` 映射入图） | 新版卡 → 归档旧卡 | 在统一图谱视图中追溯卡片演进史 |
+
+### 3. 四源融合与置信度分层（避免纯手工维护负担）
+1. **确定性资产直转（零成本冷启动）**：将现有 19 条 `prompt-taxonomy` 线性工作流转为 `next_step` 边；依据 `cle-v0.7` 的 `M1 表征 → M2 认知（对象/关系/问题/假设/目标/评估/决策/计划）→ M3 交互` 状态递进自动生成结构骨架边；直接映射已有 `supersedes` 血缘。
+2. **宏观原语流转矩阵（全局先验）**：复用 [ontology.yaml](config/ontology.yaml) 的 7 大原语与 `clarity_fit` 建立宏观认知跃迁先验（如 `vague`: `metacognize → deconstruct/diverge`；`conflicted`: `diverge → critique → converge`；`concrete`: `deconstruct → critique → translate`；`digest`: `compress → deconstruct/critique`），用于约束离线候选筛选与冷启动兜底。
+3. **离线 LLM 辅助编织（聚焦核心子集）**：只面向 **Tier S 常青底座 + `meta-vault` 二阶卡 + 活跃专题包** 跑离线编织，为每张核心卡提炼 2–3 条高价值 `next_step` / `complement` 候选边及一句话触发条件 `condition`，进入 `candidate` 状态供管理台一键「采纳 / 驳回」。
+4. **真实行为自生长（`usage.db` 进化飞轮）**：在 [evolution.py](pipeline/evolution.py) 中统计 `usage_logs` 同 `app_name` 在短时间窗口（如 15–30 分钟）内连续选中的卡片对 `(A → B)`，通过转移概率与 PMI（点互信息）过滤通用卡偶然共现，将高频个人习惯组合提议固化为 `usage_mined` 边。
+
+### 4. 存储与编译隔离规范（独立边表 + 沿用双仓隔离）
+图谱边**不硬写入单张 L2 YAML**，而以独立边表存放，确保删卡无脏引用、公开/私有物理隔离与自动挖掘互不干扰：
+* **公开边表**：`recognition-library/data/graph/edges.yaml`（人工维护与已采纳边）+ `recognition-library/config/graph_policy.yaml`（原语流转先验与路由提权阈值）。
+* **私有边表**：`meta-vault/graph/edges.yaml`（受 `.gitignore` 严格隔离，支持私有卡互连或私有卡指向公开卡）。
+* **单边 Schema**：`{ src, dst, rel, condition, weight, origin, status }`，其中 `origin ∈ {manual, workflow_import, cle_backbone, llm_curated, usage_mined}`，`status ∈ {active, candidate, rejected}`。
+* **编译产物与热加载**：`builder.py` 合并公开与私有 `active` 边，自动过滤 `deprecated` / 悬空节点，输出预索引邻接表 **`dist/current/graph.json`**，`brain-server` 沿用既有 `reload_if_changed` 机制零额外开销热加载。
+
+### 5. 双飞轮与管理台消费路径
+* **飞轮 A（语义感知多分支接力）**：将 `LensRouterSkill._workflow_sessions` 从单目标 `next_lens_id` 升级为记录 `last_selected_id`；TTL 内再次呼出时从 `graph.json` 拉取 Top 3–4 条 `next_step` 出边注入 Stage-2 精排池并叠加温和 `graph_next_boost`，由 `bge-reranker-v2-m3` 结合用户当前新输入动态决定走哪条分支，换话题则被精排门槛拦截不误劫持。
+* **飞轮 B（认知种子微连招）**：桌面 `SeedReaderPanel` 阅读卡底部挂载 1–2 个轻量跳转胶囊（`下一步 →` / `互补视角 ⇄`），把碎片认知串成微闭环。
+* **Playbook 有序路径**：在无序 `collections`（专题包）之外，支持从图谱固化高频有序组合拳（Path / Recipe）。
+* **管理台 `/admin/` 局部邻域优先**：优先在单卡详情页提供「`前置 ← [当前卡] → 下一步 / 互补`」交互卡片与候选边审核；全局可视化仅按 Tier S 核心骨架或单专题包/Playbook 过滤渲染子图，避免全库节点堆叠失焦。

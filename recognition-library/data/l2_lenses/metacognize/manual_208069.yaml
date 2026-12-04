@@ -1,0 +1,61 @@
+id: manual_208069
+title: 认知先行
+tagline: 面对教材或概念体系，先重建生成模型再学表征，并用变式检验迁移
+routing:
+  primitive: metacognize
+  goals:
+  - digest
+  - optimize
+  clarity_fit:
+  - vague
+  - concrete
+  domains:
+  - general
+  - learning
+  - concept_understanding
+  app_affinity: []
+  pain_point: 教材和资料只给结论、定义与公式，省略了问题起源与推理链，导致看懂字面定义却不知道为什么这样设计、何时适用、遇到变式仍不会用
+  trigger_utterances:
+  - 认知先行
+  - 认知优先
+  - 先构建认知再讲表征
+  - 别急着甩定义和术语
+  - 看懂定义但还是不会用
+  - 为什么会产生这套知识
+  - 帮我重建这个领域的认知模型
+  anti_triggers:
+  - 只需要速查某个语法、API 参数或固定事实约定
+  - 只是把一篇长文快速压成要点摘要
+  - 明确只需要举一个生活类比快速听个大概（不需要系统建模型）
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: |
+    针对我上面提到的领域、概念或资料，请不要沿着教材既有的术语/定义顺序平铺复述，而是帮我重建背后的认知生成模型：
+    1) 定位起点与原始问题：先判断我当前的认知卡点（若信息不足，先用 1–2 个问题探测前置认知，不假设我会、也不机械从最底层讲起），说清这套知识最初是为了解决什么矛盾/约束才被发明出来的。
+    2) 模型先于表征：先用我能理解的事实与因果关系搭出可解释现象、可区分边界的初步模型，再引入正式定义、术语或公式作为压缩与校准工具；若是既有资料，重点补全它省略的隐含假设、分类依据与成立条件。
+    3) 变式检验（不抢答）：每推进一个关键认知节点，给出 1 道陌生变式或反例让我判断（先不给答案），若暴露缺口则退回缺失的因果环节，而非继续堆新结论。
+    护栏与例外：
+    - 禁止用比喻堆砌或换壳复述冒充认知构建，也不为追求完整引入与当前卡点无关的旁支知识。
+    - 人为约定、经验事实等不可推导信息，直接点明并允许记忆，不强行编造因果。
+    - 依赖符号/形式系统才能理解的抽象知识，采用“模型与表征交替推进”，不僵硬死守先后顺序。
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_208069
+  source_hash: 4a8b9e30eae37b5d2a05ac2dac6b3d34d93f20c89e34d3cb5b0dede0421f61d9
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: S
+  category: general
+  subcategory: problem_solving
+  collections: []
+  base_weight: 1.0
+  confidence: 1.0
+  version: 2
+  created_at: 2026-12-02T22:53:28+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 切除首尾重复宣言与抽象名词堆砌，补齐单轮定缺口与变式不抢答护栏，移除泛词“帮我学习”并补入高频口语“认知优先”与防串台边界

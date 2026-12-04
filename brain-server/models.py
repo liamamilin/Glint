@@ -127,6 +127,37 @@ class SeedItem(BaseModel):
     is_pinned: bool = False
 
 
+class ProactiveRequest(BaseModel):
+    input_text: str = Field(..., min_length=1, description="Current read-only input snippet")
+    app_name: str = Field(default="Unknown", description="Frontmost macOS application name")
+    min_ce_logit: float = Field(default=0.5, ge=-5.0, le=10.0, description="Minimum raw CE logit gate")
+    min_chars: int = Field(default=10, ge=4, le=100, description="Minimum non-whitespace characters")
+    min_stage1_cosine: float = Field(default=0.50, ge=0.0, le=1.0, description="Stage-1 cosine pre-filter")
+    min_stage1_bm25: float = Field(default=4.0, ge=0.0, le=50.0, description="Stage-1 BM25 pre-filter")
+
+    @field_validator("input_text")
+    @classmethod
+    def _validate_non_blank_proactive_input(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("input_text must not be empty or whitespace-only")
+        return value
+
+
+class ProactiveResponse(BaseModel):
+    triggered: bool = False
+    reason: str = "below_threshold"
+    card: CardItem | None = None
+    seed_item: SeedItem | None = None
+    cards: list[CardItem] = Field(default_factory=list)
+    top1_ce: float | None = None
+    top1_cosine: float | None = None
+    top1_bm25: float | None = None
+    latency_ms: float = 0.0
+    model: str = ""
+    intent: IntentPrediction | None = None
+    release_version: str | None = None
+
+
 class SeedPoolResponse(BaseModel):
     items: list[SeedItem]
     mode: SeedPoolMode = "smart_mix"

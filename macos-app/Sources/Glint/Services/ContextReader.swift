@@ -29,6 +29,24 @@ final class ContextReader {
         "1password", "bitwarden", "keepass", "keychain", "钥匙串", "passwords", "密码", "loginwindow"
     ]
 
+    /// Scene whitelist for real-time proactive Glint (AI/Dev tools, Browsers, Note/Writing apps).
+    static let proactiveWhitelistKeywords: [String] = [
+        // AI & Dev workspaces
+        "cursor", "code", "antigravity", "claude", "chatgpt", "codex", "zed", "xcode",
+        // Browsers (ChatGPT / Claude / Gemini / Notion / Feishu Docs web)
+        "chrome", "safari", "arc", "dia", "edge", "firefox", "brave", "zen", "vivaldi", "opera",
+        // Note-taking & thinking spaces
+        "notion", "obsidian", "craft", "bear", "notes", "备忘录", "typora", "logseq"
+    ]
+
+    static func isProactiveWhitelistedApp(_ appName: String) -> Bool {
+        let lower = appName.lowercased()
+        if silentAvoidAppKeywords.contains(where: { lower.contains($0) }) {
+            return false
+        }
+        return proactiveWhitelistKeywords.contains(where: { lower.contains($0) })
+    }
+
     private var primedAppPIDs: Set<pid_t> = []
 
     func captureContext() async -> ContextCaptureOutcome {
@@ -182,6 +200,79 @@ final class ContextReader {
         }
 
         logTier("empty", chars: 0)
+        return .emptyText
+    }
+
+    /// Strict zero-side-effect AX-only capture for background proactive live glint.
+    /// Never touches the clipboard and never dispatches synthetic keystrokes.
+    func captureContextReadOnly() async -> ContextCaptureOutcome {
+        guard let frontApp = NSWorkspace.shared.frontmostApplication else { return .silentIgnore }
+        let pid = frontApp.processIdentifier
+        if pid == ProcessInfo.processInfo.processIdentifier {
+            return .silentIgnore
+        }
+        let appName = frontApp.localizedName ?? "Unknown"
+        guard Self.isProactiveWhitelistedApp(appName) else {
+            return .silentIgnore
+        }
+
+        let didPrime = primeAccessibilityIfNeeded(for: pid)
+        if didPrime {
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            guard !Task.isCancelled else { return .silentIgnore }
+        }
+        guard let focusedElement = focusedAXElement() else { return .emptyText }
+
+        if isElementSecure(focusedElement) {
+            return .blockedSecureField
+        }
+        guard isElementEditable(focusedElement) else {
+            return .silentIgnore
+        }
+
+        let anchorRect = resolveCaretOrElementRect(focusedElement)
+
+        // Pure AX selected text (zero side effects)
+        if let selected = stringAttribute(kAXSelectedTextAttribute as CFString, of: focusedElement),
+           !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return .captured(CapturedContext(
+                appName: appName,
+                appPID: pid,
+                inputText: selected,
+                captureScope: .selection,
+                anchorRect: anchorRect,
+                isEditable: true
+            ))
+        }
+
+        // Pure AX value (paragraph around caret for conservative apps, full field otherwise)
+        if let fullValue = stringAttribute(kAXValueAttribute as CFString, of: focusedElement),
+           !fullValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if isConservativeApp(appName) {
+                let (paragraph, wrapPrefix) = extractParagraphAroundCaret(in: fullValue, element: focusedElement)
+                if !paragraph.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    return .captured(CapturedContext(
+                        appName: appName,
+                        appPID: pid,
+                        inputText: paragraph,
+                        captureScope: .paragraph,
+                        anchorRect: anchorRect,
+                        isEditable: true,
+                        wrapParagraphPrefix: wrapPrefix
+                    ))
+                }
+            } else {
+                return .captured(CapturedContext(
+                    appName: appName,
+                    appPID: pid,
+                    inputText: fullValue,
+                    captureScope: .fullField,
+                    anchorRect: anchorRect,
+                    isEditable: true
+                ))
+            }
+        }
+
         return .emptyText
     }
 

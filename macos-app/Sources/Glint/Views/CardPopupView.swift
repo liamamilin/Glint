@@ -110,7 +110,7 @@ struct CardPopupView: View {
                 if isEditingCustomIntent {
                     Text("↵ 记录并追加 · ⇧↵ 仅记录")
                 } else {
-                    Text("↵ 默认 · ⇧↵ 包裹 · 继续打字自动收起")
+                    Text("↵ 插入 · ⌘C 复制 · ⇧↵ 包裹 · 打字收起")
                 }
                 Spacer()
                 Button("Esc", action: onDismiss)
@@ -161,12 +161,10 @@ private struct CardRow: View {
         if card.is_l3_breakthrough == true {
             return "✦ L3 发现"
         }
-        switch card.action_type {
-        case "show_checklist": return "清单·阅读"
-        case "open_resource": return "兵器·阅读"
-        case "workflow_entry": return "工作流"
-        default: return card.mode == .wrap ? "包裹" : "追加"
+        if card.isReaderAction {
+            return "预览"
         }
+        return "插入"
     }
 
     var body: some View {
@@ -195,7 +193,7 @@ private struct CardRow: View {
 
                     Spacer()
 
-                    if isSelected || card.is_workflow_next == true || card.is_l3_breakthrough == true {
+                    if isSelected || card.isReaderAction || card.is_workflow_next == true || card.is_l3_breakthrough == true {
                         Text(card.is_exploration == true ? "✦ \(actionBadgeText)" : actionBadgeText)
                             .font(.system(size: 9.5, weight: .medium))
                             .foregroundStyle(

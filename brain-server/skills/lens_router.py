@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import math
@@ -16,7 +17,15 @@ from typing import Any
 import numpy as np
 import yaml
 
-from models import CardItem, IntentPrediction, RouteRequest, RouteResponse
+from models import (
+    CardItem,
+    IntentPrediction,
+    ProactiveRequest,
+    ProactiveResponse,
+    RouteRequest,
+    RouteResponse,
+    SeedItem,
+)
 from reranker import RerankerClient
 from router import InferenceClient
 from skills import BaseSkill
@@ -117,6 +126,38 @@ VAGUE_EXPLICIT_RE = re.compile(
 VAGUE_DEICTIC_RE = re.compile(
     r"^(?:帮我|请)?(?:看看|改改|分析一下|总结一下|写个方案|给点建议|给我点建议|这个怎么用|这个合理吗|接下来怎么办|有点不对劲|帮我看看这个|这个是什么)[？?。！!….\s]*$"
 )
+
+# Fast zero-GPU noise filter for proactive background probes (URLs, paths, JSON, pure code/SQL/CLI lines)
+PROACTIVE_URL_OR_PATH_RE = re.compile(
+    r"^(?:https?://\S+|file://\S+|~?/[\w./\-@+\u4e00-\u9fff]+)$",
+    re.IGNORECASE,
+)
+PROACTIVE_CODE_PREFIX_RE = re.compile(
+    r"^(?:func\s+\w+|class\s+\w+|struct\s+\w+|enum\s+\w+|protocol\s+\w+|import\s+[\w.{*]|from\s+\S+\s+import\s+|"
+    r"def\s+\w+\s*\(|async\s+def\s+\w+\s*\(|(?:const|let|var)\s+[\w{\[]+.*(?:=|:\s*\w)|function\s+\w*\s*\(|export\s+(?:default\s+|const\s+|function\s+|class\s+)|return\s+[\w(\[{\"'!]|"
+    r"for\s*\(|for\s+\w+\s+in\s+|while\s*\(|if\s*\(|SELECT\s+.+\s+FROM\s+|INSERT\s+INTO\s+|UPDATE\s+\w+\s+SET\s+|DELETE\s+FROM\s+|"
+    r"git\s+\w+|docker\s+\w+|kubectl\s+\w+|npm\s+\w+|pnpm\s+\w+|pip\s+\w+|python3?\s+\S|uvicorn\s+\S|curl\s+-|cd\s+\S|ls\s+-)",
+    re.IGNORECASE,
+)
+
+
+def _is_proactive_noise(text: str) -> bool:
+    """Reject obvious non-prose fragments before invoking embedding/reranker."""
+    s = text.strip()
+    if not s:
+        return True
+    if PROACTIVE_URL_OR_PATH_RE.match(s):
+        return True
+    if (s.startswith("{") and s.endswith("}")) or (s.startswith("[") and s.endswith("]")):
+        return True
+    if PROACTIVE_CODE_PREFIX_RE.match(s):
+        return True
+    # High density of code punctuation with almost no Chinese prose characters
+    zh_chars = len(re.findall(r"[\u4e00-\u9fff]", s))
+    code_syms = len(re.findall(r"[{}\[\]();=<>|`$]", s))
+    if zh_chars <= 2 and code_syms >= 3:
+        return True
+    return False
 HALF_TYPED_TAIL_RE = re.compile(r"(?:\.{2,}|…+|感觉|主要是|但是大家|不过|其实|总感觉|总觉得)[，,、\s]*$")
 WORKFLOW_CONTINUE_RE = re.compile(
     r"(?:继续|下一步|下步|接着|接下来|然后呢|再来|按这个|展开说说|next|continue)",
@@ -316,6 +357,7 @@ class LensRouterSkill(BaseSkill):
             "base_weight_scale": float(s2.get("base_weight_scale", 0.55)),
             "cliff_score_floor": float(s2.get("cliff_score_floor", -4.2)),
             "cliff_margin_below_top1": float(s2.get("cliff_margin_below_top1", 3.5)),
+            "rerank_timeout_seconds": float(s2.get("timeout_seconds", 4.0)),
             "workflow_ttl_seconds": float(wf.get("ttl_seconds", self._workflow_ttl_s)),
             "workflow_min_rerank_logit": float(wf.get("min_rerank_logit", -1.2)),
             "workflow_min_cosine": float(wf.get("min_cosine", 0.45)),
@@ -491,7 +533,8 @@ class LensRouterSkill(BaseSkill):
 
     async def execute(self, request: RouteRequest) -> RouteResponse:
         start = time.perf_counter()
-        self.reload_if_changed()
+        if not self._lenses or (time.monotonic() - self._last_reload_check) >= self._reload_check_interval_s:
+            await asyncio.to_thread(self.reload_if_changed)
         t_after_reload = time.perf_counter()
         s2_params = self._stage2_params()
 
@@ -543,7 +586,14 @@ class LensRouterSkill(BaseSkill):
                 + [_rerank_doc_text(lens, query=retrieval_text) for lens in extra_pinned_for_rerank]
             )
             ce_batch_size = len(all_docs)
-            rerank_scores = await self._reranker.score(retrieval_text, all_docs)
+            if hasattr(self._reranker, "last_skip_reason"):
+                rerank_scores = await self._reranker.score(
+                    retrieval_text,
+                    all_docs,
+                    timeout_s=s2_params["rerank_timeout_seconds"],
+                )
+            else:
+                rerank_scores = await self._reranker.score(retrieval_text, all_docs)
         t_after_rerank = time.perf_counter()
 
         pinned_ce_score: float | None = None
@@ -590,19 +640,28 @@ class LensRouterSkill(BaseSkill):
                 used_embed=used_embed,
             )
         else:
-            # Stage 2B (Fallback): 2B LLM Rerank over top-12 candidates
-            rerank_res = await self._rerank_with_2b(
-                app_name=request.app_name,
-                input_text=trimmed_text,
-                candidates=candidates[:12],
-            )
-            t_after_rerank = time.perf_counter()
-            if rerank_res is None:
+            rerank_skip_reason = getattr(self._reranker, "last_skip_reason", None)
+            if rerank_skip_reason in ("timeout", "busy"):
+                # Fast Hybrid RRF fallback: never cascade into a slow 2B LLM call when MPS reranker
+                # is already paging in from swap or busy with an in-flight call.
                 used_fallback = True
+                model_label = f"hybrid_rrf ({rerank_skip_reason})"
                 prim, goal, clarity = self._heuristic_intent(request.app_name, trimmed_text)
-                picked_indices: list[int] = []
+                picked_indices = []
             else:
-                picked_indices, prim, goal, clarity = rerank_res
+                # Stage 2B (Fallback): 2B LLM Rerank over top-12 candidates
+                rerank_res = await self._rerank_with_2b(
+                    app_name=request.app_name,
+                    input_text=trimmed_text,
+                    candidates=candidates[:12],
+                )
+                t_after_rerank = time.perf_counter()
+                if rerank_res is None:
+                    used_fallback = True
+                    prim, goal, clarity = self._heuristic_intent(request.app_name, trimmed_text)
+                    picked_indices = []
+                else:
+                    picked_indices, prim, goal, clarity = rerank_res
             cards = self._finalize_three_cards(
                 candidates=candidates[:12],
                 picked_indices=picked_indices,
@@ -653,6 +712,243 @@ class LensRouterSkill(BaseSkill):
             used_fallback=used_fallback,
             intent=intent,
             release_version=self._release_version,
+        )
+
+    async def proactive_route(self, request: ProactiveRequest) -> ProactiveResponse:
+        """Stateless, high-precision proactive probe for Ambient Seed HUD live glint.
+
+        Enforces strict silence unless:
+        1. Input passes fast zero-GPU prose/length pre-filter;
+        2. Stage-1 (bge-m3 / BM25) exceeds fast pre-filter (saves MPS GPU on noise);
+        3. MPS Cross-Encoder raw Top-1 logit >= request.min_ce_logit (default 0.5).
+        Never mutates workflow sessions and never falls back to slow 2B LLM generation.
+        """
+        start = time.perf_counter()
+        trimmed_text = request.input_text.strip()
+        if len(trimmed_text) < request.min_chars:
+            return ProactiveResponse(
+                triggered=False,
+                reason="too_short",
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                release_version=self._release_version,
+            )
+        if len(trimmed_text) > 600:
+            return ProactiveResponse(
+                triggered=False,
+                reason="too_long",
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                release_version=self._release_version,
+            )
+        if _is_proactive_noise(trimmed_text):
+            return ProactiveResponse(
+                triggered=False,
+                reason="non_prose_noise",
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                release_version=self._release_version,
+            )
+
+        self.reload_if_changed()
+        if self._reranker is None or not self._lenses:
+            return ProactiveResponse(
+                triggered=False,
+                reason="reranker_unavailable",
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                release_version=self._release_version,
+            )
+
+        retrieval_text = _strip_style_modifiers(trimmed_text)
+        vague_signal = _vague_signal_score(trimmed_text)
+
+        q_vec = await self._embed_query(retrieval_text)
+        used_embed = q_vec is not None
+        sim_map: dict[str, float] = {}
+        max_cos: float | None = None
+        if q_vec is not None and self._embed_matrix is not None and len(self._embed_ids) > 0:
+            sims = np.sum(self._embed_matrix * q_vec, axis=1)
+            sim_map = {cid: float(sims[idx]) for idx, cid in enumerate(self._embed_ids)}
+            max_cos = float(np.max(sims))
+
+        bm25_scores = (
+            self._bm25.score_all(_tokenize_zh_en(retrieval_text))
+            if self._bm25 is not None
+            else [0.0] * len(self._lenses)
+        )
+        max_bm25 = max(bm25_scores) if bm25_scores else 0.0
+
+        # Fast Stage-1 pre-filter: skip ~380ms MPS reranker on obvious low-relevance inputs
+        if sim_map and max_cos is not None and max_cos < request.min_stage1_cosine and max_bm25 < request.min_stage1_bm25:
+            return ProactiveResponse(
+                triggered=False,
+                reason="stage1_prefilter",
+                top1_cosine=round(max_cos, 4),
+                top1_bm25=round(max_bm25, 2),
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                model=self._reranker.model_name,
+                release_version=self._release_version,
+            )
+
+        candidates = self._hybrid_recall_candidates(
+            input_text=retrieval_text,
+            app_name=request.app_name,
+            sim_map=sim_map,
+            vague_signal=vague_signal,
+        )
+        bt_cfg = self._policy.get("l3_breakthrough") or {}
+        shadow_candidates = self._shadow_recall_candidates(
+            input_text=retrieval_text,
+            q_vec=q_vec,
+            bt_cfg=bt_cfg,
+        )
+        if not candidates:
+            return ProactiveResponse(
+                triggered=False,
+                reason="no_candidates",
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                release_version=self._release_version,
+            )
+
+        s2_params = self._stage2_params()
+        all_docs = (
+            [_rerank_doc_text(lens, query=retrieval_text) for _, lens in candidates]
+            + [_rerank_doc_text(lens, query=retrieval_text) for _, lens in shadow_candidates]
+        )
+        if hasattr(self._reranker, "last_skip_reason"):
+            rerank_scores = await self._reranker.score(
+                retrieval_text,
+                all_docs,
+                timeout_s=min(2.5, s2_params["rerank_timeout_seconds"]),
+            )
+        else:
+            rerank_scores = await self._reranker.score(retrieval_text, all_docs)
+
+        if rerank_scores is None or len(rerank_scores) != len(all_docs):
+            skip_reason = getattr(self._reranker, "last_skip_reason", None) or "rerank_failed"
+            return ProactiveResponse(
+                triggered=False,
+                reason=f"rerank_{skip_reason}",
+                top1_cosine=round(max_cos, 4) if max_cos is not None else None,
+                top1_bm25=round(max_bm25, 2),
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                model=self._reranker.model_name,
+                release_version=self._release_version,
+            )
+
+        n_l4 = len(candidates)
+        l4_scores = rerank_scores[:n_l4]
+        shadow_scores = rerank_scores[n_l4:]
+        cards, l4_raw_ce_by_id, low_conf_deficit = self._select_from_reranker(
+            candidates=candidates,
+            rerank_scores=l4_scores,
+            app_name=request.app_name,
+            vague_signal=vague_signal,
+        )
+        shadow_raw_ce_by_id = {
+            lens["id"]: float(sc)
+            for (_, lens), sc in zip(shadow_candidates, shadow_scores)
+        }
+        if shadow_candidates and shadow_scores:
+            cards = self._apply_l3_breakthrough(
+                l4_cards=cards,
+                l4_raw_ce_by_id=l4_raw_ce_by_id,
+                shadow_candidates=shadow_candidates,
+                shadow_scores=shadow_scores,
+                bt_cfg=bt_cfg,
+                app_name=request.app_name,
+                vague_signal=vague_signal,
+                low_conf_deficit=low_conf_deficit,
+            )
+
+        if not cards:
+            return ProactiveResponse(
+                triggered=False,
+                reason="empty_cards",
+                latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                model=self._reranker.model_name,
+                release_version=self._release_version,
+            )
+
+        top1 = cards[0]
+        top1_ce = (
+            shadow_raw_ce_by_id.get(top1.id)
+            if top1.is_l3_breakthrough
+            else l4_raw_ce_by_id.get(top1.id)
+        )
+        bm25_by_id = {self._lenses[i]["id"]: bm25_scores[i] for i in range(len(self._lenses))}
+        top1_cos = sim_map.get(top1.id, max_cos or 0.0)
+        top1_bm = bm25_by_id.get(top1.id, 0.0)
+        latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
+
+        if top1_ce is None or top1_ce < request.min_ce_logit:
+            return ProactiveResponse(
+                triggered=False,
+                reason="below_ce_gate",
+                top1_ce=round(top1_ce, 3) if top1_ce is not None else None,
+                top1_cosine=round(top1_cos, 4),
+                top1_bm25=round(top1_bm, 2),
+                latency_ms=latency_ms,
+                model=self._reranker.model_name,
+                release_version=self._release_version,
+            )
+
+        # Build rich SeedItem payload for Ambient HUD & conservative SeedReaderView
+        lens_obj = self._lenses_by_id.get(top1.id)
+        if lens_obj is None:
+            for sh in self._shadow_lenses:
+                if sh.get("id") == top1.id:
+                    lens_obj = sh
+                    break
+        seed_item = self._to_seed_item(lens_obj, top1) if lens_obj is not None else None
+
+        h_prim, h_goal, h_clarity = self._heuristic_intent(request.app_name, trimmed_text)
+        intent = IntentPrediction(
+            primitive=top1.primitive or h_prim,
+            goal=h_goal,
+            clarity=h_clarity,
+            used_embed=used_embed,
+        )
+        logger.info(
+            "[PERF][proactive] TRIGGERED app=%s chars=%d card=%s ce=%.2f cos=%.3f latency=%.1fms",
+            request.app_name,
+            len(trimmed_text),
+            top1.id,
+            top1_ce,
+            top1_cos,
+            latency_ms,
+        )
+        return ProactiveResponse(
+            triggered=True,
+            reason="matched",
+            card=top1,
+            seed_item=seed_item,
+            cards=cards,
+            top1_ce=round(top1_ce, 3),
+            top1_cosine=round(top1_cos, 4),
+            top1_bm25=round(top1_bm, 2),
+            latency_ms=latency_ms,
+            model=self._reranker.model_name,
+            intent=intent,
+            release_version=self._release_version,
+        )
+
+    @staticmethod
+    def _to_seed_item(lens: dict[str, Any], card: CardItem) -> SeedItem:
+        routing = lens.get("routing", {})
+        execution = lens.get("execution", {})
+        meta = lens.get("meta", {})
+        return SeedItem(
+            id=str(lens["id"]),
+            title=str(lens.get("title") or card.title),
+            tagline=str(lens.get("tagline") or card.intent or ""),
+            pain_point=str(routing.get("pain_point") or lens.get("tagline") or ""),
+            prompt=str(execution.get("content") or card.prompt).strip(),
+            primitive=str(routing.get("primitive") or card.primitive or "metacognize"),
+            category=str(meta.get("category") or "general"),
+            tier=str(meta.get("tier") or "B"),
+            layer="L3" if card.is_l3_breakthrough else "L4",
+            source=str(meta.get("source") or card.source or ""),
+            trigger_utterances=[str(u) for u in (routing.get("trigger_utterances") or [])[:5]],
+            reason_tag="✦ 适配当前输入",
+            is_pinned=False,
         )
 
     def _hybrid_recall_candidates(
@@ -1351,7 +1647,8 @@ class LensRouterSkill(BaseSkill):
         variables = [str(v) for v in (execution.get("variables") or [])]
 
         prompt_text = content
-        if action_type == "inject_prompt" and variables:
+        has_bracket_vars = bool(re.search(r"\[[^\]\n]{2,24}\]|【[^】\n]{2,24}】|\{\{[^}\n]{1,32}\}\}", content.replace("{{input}}", "")))
+        if action_type in ("inject_prompt", "show_checklist") and (variables or has_bracket_vars):
             prompt_text = content + ZERO_FRICTION_VAR_NOTE
         if mode == "append" and prompt_text and not prompt_text.startswith("\n"):
             prompt_text = "\n\n" + prompt_text

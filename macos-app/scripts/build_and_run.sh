@@ -66,11 +66,13 @@ if [[ "${1:-}" != "--local" ]] && [[ -w "/Applications" ]]; then
   INSTALL_TARGET="/Applications/$APP_NAME.app"
   echo "[Glint] Installing to $INSTALL_TARGET (pass --local to skip)..."
   pkill -x "$APP_NAME" 2>/dev/null || true
+  sleep 0.4
   rm -rf "$INSTALL_TARGET"
   ditto "$APP_BUNDLE" "$INSTALL_TARGET"
   LAUNCH_TARGET="$INSTALL_TARGET"
 else
   pkill -x "$APP_NAME" 2>/dev/null || true
+  sleep 0.4
 fi
 
 echo "[Glint] Launching $LAUNCH_TARGET..."

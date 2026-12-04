@@ -30,6 +30,8 @@ class Settings:
     embed_model: str = os.getenv("GLINT_EMBED_MODEL", "bge-m3:latest")
     reranker_model: str = os.getenv("GLINT_RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
     enable_reranker: bool = _env_bool("GLINT_ENABLE_RERANKER", True)
+    reranker_timeout_s: float = float(os.getenv("GLINT_RERANKER_TIMEOUT", "4.0"))
+    keepwarm_interval_s: float = float(os.getenv("GLINT_KEEPWARM_INTERVAL", "180.0"))
     keep_alive: int | str = -1
     enable_thinking: bool = _env_bool("GLINT_ENABLE_THINKING", False)
     ollama_timeout_s: float = float(os.getenv("GLINT_OLLAMA_TIMEOUT", "10.0"))
