@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T08:43:23+0800",
-  "total_l2_input": 483,
-  "total_l3_active": 483,
+  "generated_at": "2026-12-06T11:07:17+0800",
+  "total_l2_input": 484,
+  "total_l3_active": 484,
   "total_l3_deprecated": 0,
   "total_quarantined_rules": 0,
   "total_quarantined_dedup": 0,
@@ -9,7 +9,7 @@
     "applied_overlay": 42,
     "attached_workflow_step": 89,
     "cleaned_triggers": 1,
-    "normalized_domains": 22,
+    "normalized_domains": 23,
     "normalized_person_context": 8,
     "stripped_append_input_placeholder": 14,
     "synced_variables": 96
