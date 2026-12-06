@@ -2,10 +2,11 @@ import AppKit
 import Foundation
 
 /// Drives low-interference, read-only real-time proactive probing ("Live Glint"):
-/// - Only runs inside scene-whitelisted apps (AI/Dev, Browsers, Note/Writing)
+/// - Only runs in editors and note apps that expose AX text
 /// - Debounces typing activity (2.0s pause) without reading raw keystrokes
-/// - Enforces strict dedup, per-card 10-minute cooldown, and adaptive backoff on ignores
-/// - Caches the full Top-3 result for 15s so pressing the hotkey renders in 0ms
+/// - Dedups a snippet for 90s only after a finished verdict; timeouts and a busy reranker can retry
+/// - Continued typing hides the glint and does not count as an ignore
+/// - Caches Top-3 for 15s, and a hotkey waits for an in-flight probe instead of cancelling it
 @MainActor
 final class ProactiveMonitor: ObservableObject {
     private static let enabledKey = "glint.proactive.enabled"
@@ -19,9 +20,9 @@ final class ProactiveMonitor: ObservableObject {
     @Published var isEnabled: Bool {
         didSet {
             UserDefaults.standard.set(isEnabled, forKey: Self.enabledKey)
-            if !isEnabled {
+                if !isEnabled {
                 cancelPending()
-                clearLiveGlint(countedAsIgnore: false)
+                clearLiveGlint()
             }
         }
     }
@@ -41,9 +42,22 @@ final class ProactiveMonitor: ObservableObject {
     private let brainClient: BrainClient
     private let contextReader: ContextReader
 
+    private struct InFlightProbe {
+        let text: String
+        let appName: String
+        let task: Task<ProactiveResponse?, Never>
+    }
+
     private var debounceWorkItem: DispatchWorkItem?
+    private var runTask: Task<Void, Never>?
     private var probeTask: Task<Void, Never>?
+    private var inFlightProbe: InFlightProbe?
     private var appSwitchObserver: NSObjectProtocol?
+    private var probeGeneration: Int = 0
+    private var scheduleToken: Int = 0
+    private var isCapturingForProbe = false
+    /// >0 while a hotkey capture/route is in progress. Overlapping probes must not raise the HUD.
+    private var hotkeyClaimDepth: Int = 0
 
     private var lastProbedText: String = ""
     private var lastProbedAt: Date = .distantPast
@@ -83,7 +97,7 @@ final class ProactiveMonitor: ObservableObject {
                 }
                 self.cancelPending()
                 if self.isReaderOpen?() != true {
-                    self.clearLiveGlint(countedAsIgnore: false)
+                    self.clearLiveGlint()
                 }
             }
         }
@@ -111,10 +125,10 @@ final class ProactiveMonitor: ObservableObject {
             return
         }
 
-        // If user kept typing while a Live Glint was showing (and reader isn't open),
-        // gracefully revert HUD back to normal Seed and reschedule for the next pause.
+        // Resuming a sentence hides the glint. That is the default writing motion,
+        // so it must not feed the ignore backoff.
         if hasUnactedLiveGlint && isReaderOpen?() != true {
-            clearLiveGlint(countedAsIgnore: true)
+            clearLiveGlint()
         }
 
         scheduleDebouncedProbe()
@@ -162,14 +176,70 @@ final class ProactiveMonitor: ObservableObject {
         return cached.asRouteResponse
     }
 
+    /// Drops a not-yet-fired debounce, but keeps an in-flight `/proactive` so the hotkey can reuse it.
+    func beginHotkeyClaim() {
+        debounceWorkItem?.cancel()
+        debounceWorkItem = nil
+        hotkeyClaimDepth += 1
+        if hasUnactedLiveGlint {
+            recordUserEngaged()
+        }
+    }
+
+    func endHotkeyClaim() {
+        hotkeyClaimDepth = max(0, hotkeyClaimDepth - 1)
+    }
+
+    /// Waits out a probe already reading or scoring this snippet, then returns its cards when the text matches.
+    /// A different snippet, a miss, or a transport failure returns nil so the caller can `/route` after the lock is free.
+    func awaitInFlightRoute(appName: String, inputText: String) async -> RouteResponse? {
+        if inFlightProbe == nil && isCapturingForProbe {
+            let deadline = Date().addingTimeInterval(1.0)
+            while inFlightProbe == nil && isCapturingForProbe && Date() < deadline {
+                if Task.isCancelled { return nil }
+                try? await Task.sleep(nanoseconds: 40_000_000)
+            }
+        }
+        guard let probe = inFlightProbe else { return nil }
+        let normalized = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let sameText = probe.appName == appName && probe.text == normalized
+        let response = await probe.task.value
+        guard sameText, let response, response.triggered, let card = response.card else { return nil }
+        let cards = response.cards.isEmpty ? [card] : response.cards
+        guard !cards.isEmpty else { return nil }
+        recordUserEngaged()
+        return RouteResponse(
+            skill_type: "cognitive_cards",
+            cards: cards,
+            latency_ms: response.latency_ms,
+            model: response.model,
+            used_fallback: false,
+            intent: response.intent,
+            release_version: response.release_version
+        )
+    }
+
     func cancelPending() {
         debounceWorkItem?.cancel()
         debounceWorkItem = nil
-        probeTask?.cancel()
-        probeTask = nil
+        runTask?.cancel()
+        runTask = nil
+        invalidateInFlightProbe()
+        isCapturingForProbe = false
     }
 
     // MARK: - Private
+
+    /// Verdicts that describe the text itself. Transport failures and a busy reranker stay retryable.
+    private static func isDefinitiveProbeReason(_ reason: String) -> Bool {
+        switch reason {
+        case "matched", "too_short", "too_long", "non_prose_noise", "stage1_prefilter",
+             "no_candidates", "empty_cards", "below_ce_gate":
+            return true
+        default:
+            return false
+        }
+    }
 
     private var minProbeIntervalSeconds: TimeInterval {
         if consecutiveIgnoredCount >= 5 { return 60.0 }
@@ -177,26 +247,48 @@ final class ProactiveMonitor: ObservableObject {
         return 6.0
     }
 
-    private func scheduleDebouncedProbe() {
-        debounceWorkItem?.cancel()
+    private func invalidateInFlightProbe() {
+        probeGeneration += 1
+        inFlightProbe?.task.cancel()
+        inFlightProbe = nil
         probeTask?.cancel()
         probeTask = nil
+    }
+
+    private func scheduleDebouncedProbe() {
+        debounceWorkItem?.cancel()
+        runTask?.cancel()
+        runTask = nil
+        invalidateInFlightProbe()
+        scheduleToken += 1
+        let token = scheduleToken
 
         let work = DispatchWorkItem { [weak self] in
             Task { @MainActor [weak self] in
-                await self?.runProbe()
+                guard let self, self.scheduleToken == token else { return }
+                let task = Task { @MainActor [weak self] in
+                    guard let self, self.scheduleToken == token else { return }
+                    await self.runProbe()
+                }
+                guard self.scheduleToken == token else {
+                    task.cancel()
+                    return
+                }
+                self.runTask = task
             }
         }
         debounceWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.pauseDelaySeconds, execute: work)
     }
 
-    private func clearLiveGlint(countedAsIgnore: Bool) {
-        if countedAsIgnore && hasUnactedLiveGlint {
-            consecutiveIgnoredCount = min(6, consecutiveIgnoredCount + 1)
-        }
+    private func clearLiveGlint() {
         hasUnactedLiveGlint = false
         onClearLiveGlint?()
+    }
+
+    private func markProbed(_ text: String) {
+        lastProbedText = text
+        lastProbedAt = Date()
     }
 
     private func runProbe() async {
@@ -209,78 +301,102 @@ final class ProactiveMonitor: ObservableObject {
             return
         }
 
-        probeTask?.cancel()
-        probeTask = Task { [weak self] in
-            guard let self else { return }
-            let outcome = await self.contextReader.captureContextReadOnly()
-            guard !Task.isCancelled else { return }
+        let generation = probeGeneration
+        isCapturingForProbe = true
+        defer { isCapturingForProbe = false }
 
-            guard case .captured(let context) = outcome else { return }
-            let trimmed = context.inputText.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard trimmed.count >= 10 && trimmed.count <= 600 else { return }
+        let outcome = await contextReader.captureContextReadOnly()
+        guard generation == probeGeneration, !Task.isCancelled else { return }
+        guard case .captured(let context) = outcome else { return }
+        let trimmed = context.inputText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 10 && trimmed.count <= 600 else { return }
+        guard generation == probeGeneration else { return }
 
-            let probeNow = Date()
-            if trimmed == self.lastProbedText && probeNow.timeIntervalSince(self.lastProbedAt) < Self.sameTextDedupSeconds {
-                return
-            }
+        let probeNow = Date()
+        if trimmed == lastProbedText && probeNow.timeIntervalSince(lastProbedAt) < Self.sameTextDedupSeconds {
+            return
+        }
+        guard isEnabled, canProbeNow?() ?? true, isReaderOpen?() != true else { return }
 
-            self.lastProbeAttemptAt = probeNow
-            self.lastProbedText = trimmed
-            self.lastProbedAt = probeNow
-
+        lastProbeAttemptAt = probeNow
+        let minCE = sensitivity.minCELogit
+        let appName = context.appName
+        let requestTask = Task { [brainClient] () -> ProactiveResponse? in
             do {
-                let res = try await self.brainClient.proactive(
+                return try await brainClient.proactive(
                     inputText: trimmed,
-                    appName: context.appName,
-                    minCELogit: self.sensitivity.minCELogit
+                    appName: appName,
+                    minCELogit: minCE
                 )
-                guard !Task.isCancelled else { return }
-                guard res.triggered,
-                      let card = res.card,
-                      let seedItem = res.seed_item
-                else {
-                    return
-                }
-
-                // Per-card cooldown so the same card doesn't flash repeatedly
-                let hitNow = Date()
-                if let prevShown = self.cardShownAt[card.id],
-                   hitNow.timeIntervalSince(prevShown) < Self.sameCardCooldownSeconds {
-                    return
-                }
-
-                // Make sure the user didn't switch apps or open the popup while the request was in flight
-                guard self.canProbeNow?() ?? true,
-                      self.isReaderOpen?() != true,
-                      NSWorkspace.shared.frontmostApplication?.processIdentifier == context.appPID
-                else {
-                    return
-                }
-
-                self.cardShownAt[card.id] = hitNow
-                let suggestion = LiveGlintSuggestion(
-                    seedItem: seedItem,
-                    card: card,
-                    allCards: res.cards.isEmpty ? [card] : res.cards,
-                    context: context,
-                    top1CE: res.top1_ce,
-                    latencyMs: res.latency_ms,
-                    model: res.model,
-                    intent: res.intent,
-                    releaseVersion: res.release_version,
-                    createdAt: hitNow
-                )
-                self.cachedSuggestion = suggestion
-                self.hasUnactedLiveGlint = true
-                PerfLog.record(String(
-                    format: "[PERF][proactive] app=%@ card=%@ ce=%.2f ms=%.1f",
-                    context.appName, card.id, res.top1_ce ?? 0.0, res.latency_ms
-                ))
-                self.onLiveGlintMatched?(suggestion)
             } catch {
-                // Proactive failures are strictly silent and never show toasts or alerts.
-                return
+                return nil
             }
         }
+        inFlightProbe = InFlightProbe(text: trimmed, appName: appName, task: requestTask)
+        probeTask = Task { [weak self] in
+            let response = await requestTask.value
+            self?.finishProbe(generation: generation, response: response, context: context, text: trimmed)
+        }
+    }
+
+    private func finishProbe(
+        generation: Int,
+        response: ProactiveResponse?,
+        context: CapturedContext,
+        text: String
+    ) {
+        guard generation == probeGeneration else { return }
+        inFlightProbe = nil
+        guard let response else { return }
+
+        let definitive = Self.isDefinitiveProbeReason(response.reason)
+        guard response.triggered, let card = response.card, let seedItem = response.seed_item else {
+            if definitive { markProbed(text) }
+            return
+        }
+
+        let hitNow = Date()
+        let suggestion = LiveGlintSuggestion(
+            seedItem: seedItem,
+            card: card,
+            allCards: response.cards.isEmpty ? [card] : response.cards,
+            context: context,
+            top1CE: response.top1_ce,
+            latencyMs: response.latency_ms,
+            model: response.model,
+            intent: response.intent,
+            releaseVersion: response.release_version,
+            createdAt: hitNow
+        )
+
+        if hotkeyClaimDepth > 0 {
+            if definitive { markProbed(text) }
+            cachedSuggestion = suggestion
+            return
+        }
+
+        if let prevShown = cardShownAt[card.id],
+           hitNow.timeIntervalSince(prevShown) < Self.sameCardCooldownSeconds {
+            if definitive { markProbed(text) }
+            return
+        }
+
+        // Focus left this field while the request was in flight: leave the snippet retryable.
+        guard canProbeNow?() ?? true,
+              isReaderOpen?() != true,
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == context.appPID
+        else {
+            return
+        }
+
+        if definitive { markProbed(text) }
+        cardShownAt[card.id] = hitNow
+        cachedSuggestion = suggestion
+        hasUnactedLiveGlint = true
+        PerfLog.record(String(
+            format: "[PERF][proactive] app=%@ card=%@ ce=%.2f ms=%.1f",
+            context.appName, card.id, response.top1_ce ?? 0.0, response.latency_ms
+        ))
+        onLiveGlintMatched?(suggestion)
     }
 }

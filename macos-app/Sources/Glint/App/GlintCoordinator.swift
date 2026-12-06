@@ -236,10 +236,13 @@ final class GlintCoordinator: ObservableObject {
         }
 
         let t0 = CFAbsoluteTimeGetCurrent()
-        proactiveMonitor.cancelPending()
+        // Keep an in-flight /proactive alive so the hotkey can reuse it instead of
+        // colliding with the single MPS reranker.
+        proactiveMonitor.beginHotkeyClaim()
         seedController.dismissLiveGlint(manual: false)
         inFlightTask?.cancel()
         inFlightTask = Task { [weak self] in
+            defer { self?.proactiveMonitor.endHotkeyClaim() }
             guard let self else { return }
             let outcome = await self.contextReader.captureContext()
             let t1 = CFAbsoluteTimeGetCurrent()
@@ -301,6 +304,28 @@ final class GlintCoordinator: ObservableObject {
                         self.inputMonitor.setPopupInterceptionActive(false)
                     }
                 }
+            }
+
+            if let awaited = await self.proactiveMonitor.awaitInFlightRoute(
+                appName: context.appName,
+                inputText: context.inputText
+            ) {
+                guard !Task.isCancelled, !awaited.cards.isEmpty else {
+                    if !self.isPopupVisible { self.panel.dismiss() }
+                    return
+                }
+                self.activeContext = context
+                self.activeResponse = awaited
+                self.selectedIndex = 0
+                self.lastLatencyMs = awaited.latency_ms
+                self.lastStatusMessage = "已在 \(context.appName) 接上实时探测 (\(Int(awaited.latency_ms))ms)"
+                self.showPopup()
+                let t3 = CFAbsoluteTimeGetCurrent()
+                PerfLog.record(String(
+                    format: "[PERF][e2e] app=%@ total=%.1fms (capture=%.1f in_flight=true render=%.1f)",
+                    context.appName, (t3 - t0) * 1000.0, (t1 - t0) * 1000.0, (t3 - t1) * 1000.0
+                ))
+                return
             }
 
             do {

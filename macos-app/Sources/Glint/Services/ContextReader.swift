@@ -29,20 +29,21 @@ final class ContextReader {
         "1password", "bitwarden", "keepass", "keychain", "钥匙串", "passwords", "密码", "loginwindow"
     ]
 
-    /// Scene whitelist for real-time proactive Glint (AI/Dev tools, Browsers, Note/Writing apps).
+    /// Editors and note apps whose focused field exposes AX text.
+    /// Browsers and web AI chats stay on the hotkey path: background probing never
+    /// synthesizes keystrokes or touches the clipboard, so those composers cannot be read.
     static let proactiveWhitelistKeywords: [String] = [
-        // AI & Dev workspaces
-        "cursor", "code", "antigravity", "claude", "chatgpt", "codex", "zed", "xcode",
-        // Browsers (ChatGPT / Claude / Gemini / Notion / Feishu Docs web)
-        "chrome", "safari", "arc", "dia", "edge", "firefox", "brave", "zen", "vivaldi", "opera",
-        // Note-taking & thinking spaces
-        "notion", "obsidian", "craft", "bear", "notes", "备忘录", "typora", "logseq"
+        "cursor", "xcode", "obsidian", "typora", "notes", "备忘录"
     ]
 
     static func isProactiveWhitelistedApp(_ appName: String) -> Bool {
         let lower = appName.lowercased()
         if silentAvoidAppKeywords.contains(where: { lower.contains($0) }) {
             return false
+        }
+        // VS Code's localized name is "Code". Match the whole word so Codex / Barcode stay out.
+        if lower == "code" || lower.hasPrefix("code ") || lower.contains("visual studio code") {
+            return true
         }
         return proactiveWhitelistKeywords.contains(where: { lower.contains($0) })
     }

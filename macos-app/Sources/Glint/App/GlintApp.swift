@@ -102,7 +102,7 @@ struct GlintApp: App {
                 } label: {
                     Text(
                         coordinator.proactiveMonitor.isEnabled
-                            ? "✓ 实时上下文微光 (\(coordinator.proactiveMonitor.sensitivity.shortLabel) · 白名单)"
+                            ? "✓ 实时上下文微光 (\(coordinator.proactiveMonitor.sensitivity.shortLabel) · 编辑器与笔记)"
                             : "开启实时上下文微光 (停顿 2s)"
                     )
                 }
@@ -119,7 +119,7 @@ struct GlintApp: App {
                     }
 
                     Divider()
-                    Text("生效范围：AI/开发 · 浏览器 · 笔记输入框")
+                    Text("生效范围：Cursor、VS Code、Xcode、备忘录、Obsidian、Typora")
                     Text("纯只读 AX 检测 · 不抢焦点 · 点击先展开")
                 }
                 .disabled(!coordinator.proactiveMonitor.isEnabled)
