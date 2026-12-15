@@ -161,9 +161,6 @@ private struct CardRow: View {
         if card.is_l3_breakthrough == true {
             return "✦ L3 发现"
         }
-        if card.isReaderAction {
-            return "预览"
-        }
         return "插入"
     }
 
@@ -193,7 +190,7 @@ private struct CardRow: View {
 
                     Spacer()
 
-                    if isSelected || card.isReaderAction || card.is_workflow_next == true || card.is_l3_breakthrough == true {
+                    if isSelected || card.is_workflow_next == true || card.is_l3_breakthrough == true {
                         Text(card.is_exploration == true ? "✦ \(actionBadgeText)" : actionBadgeText)
                             .font(.system(size: 9.5, weight: .medium))
                             .foregroundStyle(
@@ -345,91 +342,6 @@ private struct CustomIntentTextField: NSViewRepresentable {
             }
             return false
         }
-    }
-}
-
-struct LensReaderView: View {
-    let card: CardItem
-    let onCopy: () -> Void
-    let onInject: () -> Void
-    let onClose: () -> Void
-
-    private var cleanBody: String {
-        card.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private var kindLabel: String {
-        card.action_type == "open_resource" ? "兵器机制" : "破盲清单"
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text(kindLabel)
-                    .font(.system(size: 10, weight: .semibold))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.accentColor.opacity(0.16), in: Capsule())
-                    .foregroundStyle(Color.accentColor)
-
-                Text(card.title)
-                    .font(.system(size: 13.5, weight: .semibold))
-                    .lineLimit(1)
-
-                Spacer()
-
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Color.primary.opacity(0.45))
-                }
-                .buttonStyle(.plain)
-            }
-
-            if !card.preview.isEmpty {
-                Text(card.preview)
-                    .font(.system(size: 11.5))
-                    .foregroundStyle(Color.primary.opacity(0.76))
-            }
-
-            Divider().opacity(0.28)
-
-            ScrollView {
-                Text(cleanBody)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color.primary.opacity(0.94))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxHeight: 260)
-
-            Divider().opacity(0.28)
-
-            HStack(spacing: 10) {
-                Button("↵ 复制到剪贴板", action: onCopy)
-                    .buttonStyle(.plain)
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
-
-                Button("⇧↵ 仍要注入", action: onInject)
-                    .buttonStyle(.plain)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Color.primary.opacity(0.76))
-
-                Spacer()
-
-                Button("Esc 关闭", action: onClose)
-                    .buttonStyle(.plain)
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(Color.primary.opacity(0.62))
-            }
-        }
-        .padding(12)
-        .frame(width: 420)
-        .background(GlintGlassBackground(cornerRadius: 14))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(GlintGlassBorder(cornerRadius: 14, emphasized: true))
     }
 }
 

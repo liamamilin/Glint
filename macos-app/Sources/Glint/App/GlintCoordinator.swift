@@ -40,7 +40,6 @@ final class GlintCoordinator: ObservableObject {
 
     private var activeContext: CapturedContext?
     private var activeResponse: RouteResponse?
-    private var readingCard: CardItem?
     private var selectedIndex: Int = 0
     private var isPopupVisible: Bool = false
     private var isLoadingPopupVisible: Bool = false
@@ -485,25 +484,6 @@ final class GlintCoordinator: ObservableObject {
         guard isPopupVisible, !isEditingCustomIntent,
               let response = activeResponse, let context = activeContext else { return }
 
-        // Reader overlay mode for show_checklist / open_resource (never overwrites user input)
-        if let card = readingCard {
-            switch command {
-            case .confirm(let forceWrap):
-                if forceWrap {
-                    injectReadingCard(card, context: context)
-                } else {
-                    copyReadingCard(card)
-                }
-            case .copySelected:
-                copyReadingCard(card)
-            case .cancel, .dismissAndPassThrough:
-                dismissPopup(recordNegativeFeedback: false)
-            default:
-                break
-            }
-            return
-        }
-
         let cardCount = response.cards.count
         let totalOptions = cardCount + 1 // 3 cards + 4th custom intent option
         guard cardCount > 0 else { return }
@@ -605,7 +585,7 @@ final class GlintCoordinator: ObservableObject {
             input_text: context.inputText,
             recommended_ids: response.cards.map(\.id),
             selected_id: card.id,
-            inject_mode: card.isReaderAction && !forceWrap ? nil : effectiveMode.rawValue,
+            inject_mode: effectiveMode.rawValue,
             latency_ms: response.latency_ms,
             predicted_primitive: response.intent?.primitive,
             predicted_goal: response.intent?.goal,
@@ -613,26 +593,6 @@ final class GlintCoordinator: ObservableObject {
             release_version: response.release_version
         )
         Task { await brainClient.sendFeedback(feedback) }
-
-        // Only open_resource opens light reader without overwriting input; show_checklist appends directly.
-        if card.isReaderAction && !forceWrap {
-            readingCard = card
-            lastStatusMessage = "正在阅读「\(card.title)」(不覆盖输入框)"
-            let readerView = LensReaderView(
-                card: card,
-                onCopy: { [weak self] in
-                    self?.copyReadingCard(card)
-                },
-                onInject: { [weak self] in
-                    self?.injectReadingCard(card, context: context)
-                },
-                onClose: { [weak self] in
-                    self?.dismissPopup(recordNegativeFeedback: false)
-                }
-            )
-            panel.present(rootView: readerView, anchorAXRect: context.anchorRect)
-            return
-        }
 
         // Close popup and release key interception before injecting text.
         dismissPopup(recordNegativeFeedback: false)
@@ -672,24 +632,6 @@ final class GlintCoordinator: ObservableObject {
         textInjector.copyToClipboard(card: card, context: context)
         lastStatusMessage = "已复制「\(card.title)」到剪贴板"
         panel.presentToast(message: "已复制「\(card.title)」", symbol: "doc.on.clipboard")
-    }
-
-    private func copyReadingCard(_ card: CardItem) {
-        let text = card.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-        dismissPopup(recordNegativeFeedback: false)
-        lastStatusMessage = "已复制「\(card.title)」到剪贴板"
-        panel.presentToast(message: "已复制「\(card.title)」", symbol: "doc.on.clipboard")
-    }
-
-    private func injectReadingCard(_ card: CardItem, context: CapturedContext) {
-        dismissPopup(recordNegativeFeedback: false)
-        let outcome = textInjector.inject(card: card, mode: .append, context: context)
-        if outcome == .copiedToClipboard {
-            panel.presentToast(message: "已复制，可 ⌘V 粘贴", symbol: "doc.on.clipboard")
-        }
-        lastStatusMessage = "已追加注入「\(card.title)」"
     }
 
     /// Conservative Live Glint adoption: re-activate target app after reader confirmation, then append safely.
@@ -743,7 +685,6 @@ final class GlintCoordinator: ObservableObject {
         isPopupVisible = false
         isLoadingPopupVisible = false
         isEditingCustomIntent = false
-        readingCard = nil
         removeDismissMonitors()
         inputMonitor.setPopupInterceptionActive(false)
         panel.dismiss()

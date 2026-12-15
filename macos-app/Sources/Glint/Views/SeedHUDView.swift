@@ -620,7 +620,7 @@ struct SeedReaderView: View {
                             .font(.system(size: 10.5, weight: .semibold))
                             .foregroundStyle(Color.primary.opacity(0.68))
                         Spacer()
-                        if let live, live.context.isEditable, !live.card.isReaderAction {
+                        if let live, live.context.isEditable {
                             Button {
                                 let hasFilledVars = variableValues.values.contains {
                                     !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

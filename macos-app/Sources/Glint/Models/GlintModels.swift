@@ -29,12 +29,6 @@ struct CardItem: Codable, Identifiable, Equatable, Sendable {
     let workflow_step: Int?
     let is_workflow_next: Bool?
     let is_l3_breakthrough: Bool?
-
-    var isReaderAction: Bool {
-        // Only open_resource (pure tool/reminder references) opens the reader overlay by default;
-        // show_checklist cards now append directly into editable inputs just like inject_prompt.
-        action_type == "open_resource"
-    }
 }
 
 struct RouteRequest: Codable, Sendable {
