@@ -1,0 +1,4827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glint · 外部认知资源素材库（L0 灵感目录）</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182032;
+      --border: #253047;
+      --border-hover: #3b4c6e;
+      --text: #e6ecf5;
+      --text-muted: #93a2bc;
+      --text-dim: #64748b;
+      --accent: #7c9cff;
+      --accent-soft: rgba(124, 156, 255, 0.14);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.13);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.13);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.13);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --controls-bg: rgba(11, 15, 23, 0.88);
+      --invitation-bg: rgba(124, 156, 255, 0.08);
+      --invitation-text: #dbe6ff;
+      --code-bg: #0a0e16;
+      --code-text: #cbd5e1;
+      --subtle-bg: rgba(255, 255, 255, 0.06);
+      --avoid-detail: #fda4af;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --green: #15803d;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #be123c;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --purple: #7e22ce;
+      --purple-soft: rgba(147, 51, 234, 0.1);
+      --cyan: #0369a1;
+      --cyan-soft: rgba(2, 132, 199, 0.1);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --controls-bg: rgba(246, 247, 251, 0.92);
+      --invitation-bg: rgba(79, 70, 229, 0.06);
+      --invitation-text: #1e293b;
+      --code-bg: #f8fafc;
+      --code-text: #1e293b;
+      --subtle-bg: rgba(15, 23, 42, 0.05);
+      --avoid-detail: #be123c;
+    }
+    [data-theme="light"] .btn-primary { color: #ffffff; }
+    [data-theme="light"] .btn-primary:hover { background: #4338ca; border-color: #4338ca; }
+    [data-embed="1"] .container { padding: 12px 16px 60px; max-width: 100%; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+
+    /* Header */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+    .hero-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(124, 156, 255, 0.25);
+    }
+    .hero-sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 760px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .stat-pill strong {
+      color: var(--text);
+      font-size: 16px;
+      margin-right: 4px;
+    }
+
+    /* Sources strip */
+    .sources-section {
+      margin-bottom: 22px;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+      gap: 8px;
+    }
+    .source-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .source-chip:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+    }
+    .source-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .source-chip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .source-chip-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.06);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .source-chip-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--controls-bg);
+      backdrop-filter: blur(12px);
+      padding: 12px 0 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .filter-select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0f17;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #93aeff;
+      border-color: #93aeff;
+    }
+    .btn-active {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .scene-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-pill:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+    .tab-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      position: relative;
+    }
+    .card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card-title-wrap {
+      min-width: 0;
+    }
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin: 0 0 2px;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .card-en {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .star-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 15px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .star-btn:hover { border-color: var(--amber); color: var(--amber); }
+    .star-btn.starred {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .done-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-dim);
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .done-btn:hover { border-color: var(--green); color: var(--green); }
+    .done-btn.done {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .card.is-done {
+      opacity: 0.72;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+    .card-actions-top {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .badge-source { background: rgba(255,255,255,0.06); color: var(--text-muted); border-color: var(--border); }
+    .badge-primitive { background: var(--purple-soft); color: var(--purple); }
+    .badge-scene { background: var(--cyan-soft); color: var(--cyan); }
+
+    .invitation {
+      background: var(--invitation-bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--invitation-text);
+      font-weight: 500;
+    }
+
+    .kv-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+    .kv-row {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .kv-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .lbl-when { background: var(--green-soft); color: var(--green); }
+    .lbl-avoid { background: var(--rose-soft); color: var(--rose); }
+    .kv-text { color: var(--text-muted); }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: 16px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--border-hover); }
+    .detail-section h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .detail-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+    .detail-list li { margin-bottom: 4px; }
+    .prompt-preview {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--code-text);
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      box-shadow: var(--shadow);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <h1 class="hero-title">
+          <span>✨ 外部认知资源素材库</span>
+          <span class="hero-badge">L0 灵感目录 · 按需制卡</span>
+        </h1>
+        <p class="hero-sub">
+          精选整理自 8 个外部认知/AI 工程项目、5 大经典认知矿脉与 AI-Native 开发生产力范式，去重、去群体化后保留 142 个高杠杆思维工具与行为协议。
+          不批量灌库、不污染 L4 路由——遇到真实卡点时来逛一逛，看中哪条点「复制 Glint 制卡 Prompt」，生成 YAML 后走菜单栏「⚡ 从剪贴板导入认知卡…」即可入库。
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong id="stat-total">142</strong>精选素材</div>
+        <div class="stat-pill"><strong id="stat-shown">142</strong>当前展示</div>
+        <div class="stat-pill"><strong id="stat-starred">0</strong>待制卡</div>
+        <div class="stat-pill"><strong id="stat-done">0</strong>已入库</div>
+      </div>
+    </header>
+
+    <section class="sources-section">
+      <div class="section-label">
+        <span>14 大外部来源与认知矿脉（点击按来源筛选）</span>
+        <span id="source-link-hint" style="font-weight:400; text-transform:none;"></span>
+      </div>
+      <div class="sources-grid" id="sources-grid"></div>
+    </section>
+
+    <section class="controls">
+      <div class="controls-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" type="text" placeholder="搜索名称、核心发问、适用场景、卡点关键词（如 悖论 / 拖延 / 逻辑 / 决策 / 复盘）..." />
+        </div>
+        <select id="primitive-filter" class="filter-select">
+          <option value="all">全部 Glint 元操作</option>
+          <option value="converge">converge · 收敛决策</option>
+          <option value="deconstruct">deconstruct · 解构建模</option>
+          <option value="critique">critique · 批判排雷</option>
+          <option value="metacognize">metacognize · 元认知追问</option>
+          <option value="diverge">diverge · 发散联想</option>
+          <option value="compress">compress · 降噪压缩</option>
+          <option value="translate">translate · 转译重构</option>
+        </select>
+        <button id="starred-only-btn" class="btn" type="button">☆ 只看待制卡</button>
+        <button id="hide-done-btn" class="btn" type="button">隐藏已入库</button>
+        <button id="reset-btn" class="btn" type="button">重置筛选</button>
+      </div>
+      <div class="scene-tabs" id="scene-tabs"></div>
+    </section>
+
+    <main id="cards-grid" class="grid"></main>
+    <div id="empty-state" class="empty" style="display:none;">
+      没有匹配的外部认知素材。可以尝试清空搜索词或点击「重置筛选」。
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SOURCES = [
+      { id: "all", name: "全部来源", desc: "跨 8 个项目综合浏览", url: "" },
+      { id: "liberating-structures", name: "Liberating Structures", desc: "33 解放性微结构", url: "https://www.liberatingstructures.com/ls-menu-1" },
+      { id: "thinking-toolkit", name: "thinking-toolkit", desc: "31 模型 + /logic 审计", url: "https://github.com/ponomr/thinking-toolkit" },
+      { id: "untools", name: "Untools", desc: "反学术实操思维工具", url: "https://untools.co/" },
+      { id: "fabric", name: "Fabric", desc: "240+ 管道化认知模板", url: "https://github.com/danielmiessler/Fabric" },
+      { id: "lifeos", name: "LifeOS", desc: "One Loop + 高杠杆算子", url: "https://github.com/danielmiessler/LifeOS" },
+      { id: "superpowers", name: "superpowers", desc: "行为工程与反合理化", url: "https://github.com/obra/superpowers" },
+      { id: "bmad-method", name: "BMAD-METHOD", desc: "敏捷引导与多视角碰撞", url: "https://github.com/bmad-code-org/BMAD-METHOD" },
+      { id: "prompt-patterns", name: "prompt-patterns", desc: "200 原子提示词护栏", url: "https://github.com/aeron100/prompt-patterns" },
+      { id: "cfar-rationality", name: "CFAR / 理性校准", desc: "基准率与反认知偏见", url: "https://www.rationality.org/resources/updates/2016/cfar-handbook" },
+      { id: "product-strategy", name: "产品战略画布", desc: "PRFAQ / JTBD / Wardley", url: "" },
+      { id: "negotiation-comms", name: "高阶谈判与对话", desc: "FBI 谈判术 / 关键对话", url: "" },
+      { id: "intelligence-research", name: "情报分析与研究", desc: "CIA ACH / 常青笔记", url: "" },
+      { id: "cbt-stoic", name: "情绪纠偏与抗压", desc: "Fear-Setting / CBT / 斯多葛", url: "" },
+      { id: "ai-dev-productivity", name: "AI 开发与生产力", desc: "Context Eng / SDD / Ralph", url: "" }
+    ];
+
+    const SCENES = [
+      { id: "all", label: "全部场景" },
+      { id: "decision", label: "⚖️ 决策与权衡" },
+      { id: "unstuck", label: "⚡ 破僵局与行动" },
+      { id: "diagnose", label: "🧭 诊断与系统思考" },
+      { id: "critique", label: "🛡️ 批判与论证审计" },
+      { id: "comms", label: "✍️ 提炼、写作与沟通" },
+      { id: "engineering", label: "⚙️ 二阶重构与 AI 工程" }
+    ];
+
+    const PRIMITIVE_LABELS = {
+      compress: "compress · 降噪压缩",
+      deconstruct: "deconstruct · 解构建模",
+      critique: "critique · 批判排雷",
+      diverge: "diverge · 发散联想",
+      converge: "converge · 收敛决策",
+      translate: "translate · 转译重构",
+      metacognize: "metacognize · 元认知追问"
+    };
+
+    const RESOURCES = [
+      // ==================== 1. 决策与权衡 ====================
+      {
+        id: "cynefin-framework",
+        title: "Cynefin 复杂度分级框架",
+        en: "Cynefin Framework",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "这件事的因果关系目前是“显而易见、可分析、只能试错涌现，还是已经失控混乱”？",
+        when: "不确定该直接套最佳实践、请专家分析、做小步实验，还是先止血稳住局面；或大问题里不同子模块确定性差异极大。",
+        avoid: "把框架当成给团队贴的永久标签；窄范围已知解法的计算题；或紧急线上故障时因过度分类拖延止血。",
+        steps: [
+          "框定局势，把行为特征不同的子部分拆开，不要把整个问题笼统标成“复杂”。",
+          "将各子部分临时归入五域：清晰（直接套规范）、繁杂（分析/专家解）、复杂（小步安全探针实验）、混乱（先行动止血）、困惑（拆解补信息）。",
+          "为每个子部分匹配对应动作模式与护栏，并写下“什么新证据会让我改变分类”。"
+        ],
+        pitfalls: [
+          "把“复杂（Complex，只能试错）”当成“很繁杂（Complicated，靠分析能算清）”。",
+          "恢复稳定后仍停留在混乱模式，或把临时分类当成客观事实。"
+        ],
+        pairs: ["Issue Trees（先拆解困惑）", "OODA Loop（域内快速迭代）", "Connection Circles（深挖复杂域反馈环）"]
+      },
+      {
+        id: "hard-choice-model",
+        title: "艰难决策投入校准",
+        en: "Hard Choice Model",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "这个决定到底值不值得我花一周深思，还是应该抛硬币/快速选一个就走？",
+        when: "纠结该在一个决定上投入多少分析时间，陷入小事过度纠结或大事草率拍板。",
+        avoid: "选项和后果已经完全清晰且无需权衡的事务。",
+        steps: [
+          "评估两个维度：决策影响（大 vs 小）与选项可比性（容易比 vs 价值观/维度不可通约）。",
+          "归入四类：No-brainer（影响小且易比，秒选）、Apples vs Oranges（影响小难比，限时拍板）、Big Choice（影响大易比，上加权矩阵）、Hard Choice（影响大且难比，需要明确个人核心价值承诺）。",
+          "按类别匹配对应的分析深度与截止时间，防止分析瘫痪。"
+        ],
+        pitfalls: [
+          "把不可通约的价值选择（Hard Choice）强行塞进打分表制造虚假精确。",
+          "在低影响可逆决定上浪费高昂决策精力。"
+        ],
+        pairs: ["Decision Matrix（Big Choice 时接力）", "Second-Order Thinking（检验长期后果）"]
+      },
+      {
+        id: "second-order-thinking",
+        title: "二阶后果推演",
+        en: "Second-Order Thinking",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "如果按这个方案做，眼前确实爽了——但“然后呢？”三个月、一年后会引发什么连锁反应？",
+        when: "短期收益很诱人，但担心埋下长期技术债、激励扭曲或系统反噬。",
+        avoid: "极低风险、随时可零成本撤回的小试验。",
+        steps: [
+          "写下待评估的决定与它预期带来的一阶直接结果（当下/短期）。",
+          "对每个一阶结果连续追问“然后呢？（And then what?）”，展开二阶（中期）与三阶（长期）后果，特别关注相关方的激励变化与博弈反应。",
+          "标注哪些二阶后果不可逆或成本高于一阶收益，据此修正方案或补加护栏。"
+        ],
+        pitfalls: [
+          "只推演自己希望发生的好结果，忽略对手/用户/团队的适应性博弈。",
+          "把遥远且低概率的臆测当成确定未来，导致不敢行动。"
+        ],
+        pairs: ["Inversion（逆向找死因）", "Decision Matrix（把二阶风险纳入长期维度）"]
+      },
+      {
+        id: "decision-matrix",
+        title: "多准则加权决策矩阵",
+        en: "Decision Matrix",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把所有候选方案和真正在乎的评判标准摊在桌面上，哪项在关键权重上真正胜出？",
+        when: "有 3 个以上可比候选方案，且涉及成本、速度、风险、体验等多个维度权衡。",
+        avoid: "候选方案和评判标准还没稳定之前就急着打分；或本质是不可通约的价值观冲突。",
+        steps: [
+          "明确候选选项与 4–7 条互不重叠的评判标准（防重复计分），先定权重再看选项。",
+          "为每个选项在各标准下打分并写明依据（未知项标为区间而非编造精确点值）。",
+          "做敏感性检查：微调最主观的 1–2 个权重后，第一名是否会翻转？"
+        ],
+        pitfalls: [
+          "先有心里偏爱的答案，再倒推权重来合理化自己的偏见。",
+          "把同一件事拆成两条相似标准（重复计分），或把猜测写成虚假精确小数。"
+        ],
+        pairs: ["Hard Choice Model（先定是否适用矩阵）", "Fermi Estimation（带入有界区间）", "Inversion（压测胜出方案）"]
+      },
+      {
+        id: "confidence-speed-quality",
+        title: "信心驱动的速度-质量权衡",
+        en: "Confidence Determines Speed vs. Quality",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "optimize",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "我对这个方向/假设到底有多大把握？是该先粗暴上线验证，还是该精雕细琢？",
+        when: "产品开发、架构设计或内容创作中，团队在“先快点上线”和“必须做好看/写完美”之间拉扯。",
+        avoid: "涉及安全、合规、不可逆数据损坏的红线功能（不能因低信心牺牲安全底线）。",
+        steps: [
+          "诚实评估当前对“问题真实存在”和“解法有效”的证据信心等级（低 / 中 / 高）。",
+          "低信心 → 追求极致速度，做最小可抛弃原型换真反馈；高信心 → 投入高工程质量与体验打磨，避免欠债。",
+          "定义把信心从低拉到高所需的最小验证信号与止损点。"
+        ],
+        pitfalls: [
+          "在毫无用户证据的低信心想法上精雕细琢两周。",
+          "在已经验证成功的核心路径上长期维持“草台班子速度”不还债。"
+        ],
+        pairs: ["15% Solutions（低信心时的最小验证步）", "Min Specs（划清不可妥协的质量底线）"]
+      },
+      {
+        id: "backcasting",
+        title: "终局倒推规划",
+        en: "Backcasting",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "decision",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "假设 1 年后这件事已经大获成功——站在终点回头看，前一步必须完成了什么？",
+        when: "中长期目标宏大、从现状正向外推总被眼前限制困住，需要跳出现状找突破路径。",
+        avoid: "高度动态、连理想终点都无法定义的探索期任务。",
+        steps: [
+          "清晰刻画远期理想终局的可观测标志（而非空泛愿景词）。",
+          "从终点逐级往回倒推关键里程碑与前置条件，直到连回今天的状态。",
+          "圈出链条中最脆弱的 1–2 个前提假设，拆解最近一个里程碑的本周动作。"
+        ],
+        pitfalls: [
+          "终局描述太虚无，导致倒推出来的全是口号。",
+          "倒推后不校验量级可行性（忽略资源与时间硬约束）。"
+        ],
+        pairs: ["Fermi Estimation（校验里程碑量级）", "Issue Trees（拆解最近里程碑）", "Inversion（压测最弱环节）"]
+      },
+      {
+        id: "critical-uncertainties",
+        title: "关键不确定性 2×2 情景压测",
+        en: "Critical Uncertainties",
+        source: "liberating-structures",
+        also: [],
+        scene: "decision",
+        primitive: "diverge",
+        goal: "evaluate",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "未来最不可控、但一旦变化就彻底改写游戏规则的两个变量是什么？在 4 种世界里我的策略都能活吗？",
+        when: "面对高度不确定的技术/市场/职业环境，需要制定抗脆弱策略而非赌单一预测。",
+        avoid: "环境高度稳定、只需按既定路线执行的短期排期。",
+        steps: [
+          "列出影响未来的所有不确定因素，挑出“最不确定 × 影响最大”的 2 个正交变量作为 X/Y 轴。",
+          "为 4 个象限分别起名，具体描绘每种未来世界长什么样。",
+          "分别写出应对策略：区分“4 种世界都稳赚的鲁棒动作（Robust）”和“只针对某一世界的应急对冲（Hedging）”。"
+        ],
+        pitfalls: [
+          "挑出的两个轴其实是同一件事（不独立），导致 4 个象限退化成好/坏两端。",
+          "只停留在写科幻故事，没有提炼出跨象限的鲁棒行动。"
+        ],
+        pairs: ["Wicked Questions（提炼核心张力）", "15% Solutions（落到今天的鲁棒动作）"]
+      },
+
+      // ==================== 2. 破僵局与行动 ====================
+      {
+        id: "wicked-questions",
+        title: "邪恶问题（悖论张力显化）",
+        en: "Wicked Questions",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "metacognize",
+        goal: "create",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "我们如何才能同时做到 [X]，并且与此同时做到看似矛盾的 [Y]？",
+        when: "团队或自己陷入非此即彼的虚假二分（如“快速迭代 vs 系统稳定”“个人自由 vs 深度聚焦”），争论不休。",
+        avoid: "本身就是简单的二选一取舍，没有同时兼顾的必要。",
+        steps: [
+          "列出当前卡点中看似互相打架、但其实都真实存在的两个核心需求 X 和 Y。",
+          "用固定句式重写问题：“我们如何同时实现 [X] 并且 [Y]？”——禁止用“或者”，必须用“并且”。",
+          "围绕这个悖论生成能同时容纳两端的第三条设计思路，而非妥协折中。"
+        ],
+        pitfalls: [
+          "把问题写成伪悖论（其中一方根本不重要或只是抱怨）。",
+          "提出悖论后直接陷入哲学感叹，没有衔接具体的结构调整或行动。"
+        ],
+        pairs: ["Conflict Resolution Diagram（深挖隐藏假设）", "15% Solutions（从悖论直接跳到第一步）"]
+      },
+      {
+        id: "15-percent-solutions",
+        title: "15% 即刻可行解",
+        en: "15% Solutions",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "converge",
+        goal: "optimize",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "不靠任何人审批、不靠额外资源——凭借你此刻拥有的 15% 自主权，现在立刻就能做的第一步是什么？",
+        when: "面对宏大目标感到无力、完美主义拖延、或总在等外部条件成熟才肯动手。",
+        avoid: "需要顶层架构拍板或不可逆高风险操作（此时不能靠零碎微调蒙混过关）。",
+        steps: [
+          "明确当前受困的局面，把“我控制不了的 85% 外部阻力”先全部划到一边。",
+          "聚焦自己此刻完全掌控的 15% 自由度：列出 3–5 个今天就能独立完成、无需等待他人的微行动。",
+          "选出杠杆最高的一条，定下具体到分钟的执行触发点（何时、何地、做完什么算完）。"
+        ],
+        pitfalls: [
+          "列出的“第一步”依然暗含前置依赖（如“先等老板批预算”）。",
+          "只当成心理安慰，没有选出能撬动反馈环的真动作。"
+        ],
+        pairs: ["TRIZ（先停自毁再做 15%）", "W³（复盘后用 15% 收尾）"]
+      },
+      {
+        id: "ls-triz",
+        title: "TRIZ 逆向停止自毁",
+        en: "TRIZ (Creative Destruction)",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "如果要保证把这件事彻底搞砸，该怎么做？——现在对照清单，我们正在干哪些一模一样的事？",
+        when: "团队或个人陷入低效惯性、积习难改，直接问“怎么改进”只会得到敷衍套话，需要安全地打破神圣不可侵犯的旧习惯。",
+        avoid: "刚起步的新项目（还没有形成历史包袱与坏习惯，用 Inversion 事前验尸更合适）。",
+        steps: [
+          "第一步：列出所有能 100% 保证达成“最糟糕结果”的做法（越具体、越荒谬越好）。",
+          "第二步：残酷诚实地逐条对照——我们目前正在做的流程、习惯或产品设计里，有哪些与清单高度相似？",
+          "第三步：针对命中的每一条，决定“从今天起彻底停止做什么”，为真正有价值的事腾出空间。"
+        ],
+        pitfalls: [
+          "停留在第一步吐槽发泄，不敢在第二步诚实认领自己正在干的蠢事。",
+          "光说“以后多注意”，没有明确具体的停止动作。"
+        ],
+        pairs: ["15% Solutions（立刻停止的第一步）", "Ecocycle Planning（识别僵化陷阱）"]
+      },
+      {
+        id: "min-specs",
+        title: "Min Specs 最小必要规范",
+        en: "Minimum Specifications",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "compress",
+        goal: "create",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把所有“必做”和“禁做”全列出来，然后疯狂删——直到删掉任何一条都会让目标彻底失败，剩下的就是底线。",
+        when: "PRD、架构规范、团队规则或个人计划越写越臃肿，执行成本高到没人遵守。",
+        avoid: "强监管/法律合规类文档（必须保留完整法定条文）。",
+        steps: [
+          "先穷尽写出达成目标的所有“必须做（Must-do）”和“绝不能做（Must-not-do）”清单（Max Specs）。",
+          "逐条拷问：“如果把这条删掉，我们还有可能达成核心目标吗？”——只要回答“有可能”，立刻删掉！",
+          "最终收敛出 2–5 条真正不可妥协的铁律（Min Specs），其余全部释放自由发挥空间。"
+        ],
+        pitfalls: [
+          "舍不得删，把“锦上添花的好习惯”伪装成“生死底线”。",
+          "把核心目标本身也删模糊了，导致缺少判断删留的标尺。"
+        ],
+        pairs: ["First Principles（回到核心约束）", "Simplify（删代码/流程死物）"]
+      },
+      {
+        id: "nine-whys",
+        title: "Nine Whys 深层意图挖掘",
+        en: "Nine Whys",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "metacognize",
+        goal: "create",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "你现在忙着做的这件事，为什么对你如此重要？（连续追问直到触及不可再问的底层意义）",
+        when: "忙得很累却失去方向感、需求背景含糊、或在做新项目前不确定自己真正想达成什么（区别于 Five Whys 查故障根因）。",
+        avoid: "排查具体技术 Bug 或线上事故（那是因果链问题，用 Five Whys）。",
+        steps: [
+          "写下你正在做或打算做的一件具体事情。",
+          "连续追问“为什么这件事对你/用户重要？”（不一定要满 9 次，通常 4–7 次就会触底），每次基于上一个回答继续下潜。",
+          "用触底后的深层目的反观最初的动作：现在这个做法真的是实现该目的的最佳路径吗？"
+        ],
+        pitfalls: [
+          "把“为什么重要（价值动机）”问偏成了“为什么会发生（客观原因）”。",
+          "停在表面正确但空洞的词（如“为了增长”），没有继续追问下去。"
+        ],
+        pairs: ["Abstraction Laddering（在更高层级重构方案）", "Backcasting（以深层目的定终局）"]
+      },
+      {
+        id: "ecocycle-planning",
+        title: "生态周期组合盘点",
+        en: "Ecocycle Planning",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "deconstruct",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "你手头所有的项目和习惯里，哪些该继续浇水，哪些已经掉进“僵化陷阱”必须创造性破坏？",
+        when: "手头并行事情太多、精力透支、旧项目食之无味弃之可惜，需要系统性做断舍离与资源重配。",
+        avoid: "只聚焦单一具体任务的执行细节。",
+        steps: [
+          "列出当前所有占精力的项目、产品模块或个人习惯。",
+          "把每一项放入生态周期四阶段与两陷阱：孕育期（种子）、成长期/成熟期（主力）、僵化陷阱（耗精力没产出）、贫瘠陷阱（好点子缺资源）、创造性破坏（主动叫停释放资源）。",
+          "明确 1–2 个必须立刻终止的“僵化项”，把释放出的精力定向补给“贫瘠陷阱”里的潜力种子。"
+        ],
+        pitfalls: [
+          "把所有东西都放进“成长期/成熟期”，不敢承认有东西已经进入僵化陷阱。",
+          "只盘点不砍掉，结果负担丝毫未减。"
+        ],
+        pairs: ["TRIZ（具体执行停止动作）", "Eisenhower Matrix（短期排优）"]
+      },
+      {
+        id: "conflict-resolution-diagram",
+        title: "冲突蒸发云（破除对立诉求）",
+        en: "Conflict Resolution Diagram (Evaporating Cloud)",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "unstuck",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "两个看似水火不容的要求背后，其实共同服务于什么目标？是哪条“未经检验的假设”让它们打起来了？",
+        when: "双方诉求（或自己内心两个想法）正面冲突，妥协方案两边都不满意。",
+        avoid: "纯资源零和分配且不存在隐藏假设的简单博弈。",
+        steps: [
+          "画出 5 格结构：共同目标 A ← 需求 B（靠做法 D 满足）vs 需求 C（靠做法 D' 满足），其中 D 与 D' 直接冲突。",
+          "把每一条箭头背后隐藏的“我认为只有做 D 才能满足 B”的隐含假设全部写出来。",
+          "击破最脆弱的一条假设，设计出同时满足 B 和 C、让冲突自动蒸发的注入方案（Injection）。"
+        ],
+        pitfalls: [
+          "把共同目标 A 写得太狭隘，偏向了冲突的某一方。",
+          "没把箭头背后的隐含假设写透，直接跳回各退一步的平庸折中。"
+        ],
+        pairs: ["Wicked Questions（先显化悖论）", "Ladder of Inference（检验隐含假设）"]
+      },
+
+      // ==================== 3. 诊断与系统思考 ====================
+      {
+        id: "abstraction-laddering",
+        title: "抽象阶梯（防解决假问题）",
+        en: "Abstraction Laddering",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "metacognize",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "你现在卡住的这个问题，是不是定义得太窄了（需要往上问 Why），或者太虚了（需要往下问 How）？",
+        when: "拿到一个表面需求感觉不对劲、解法越想越死板，或者问题太大无从下手。",
+        avoid: "已经高度明确且无需重构的常规执行单。",
+        steps: [
+          "写下当前初始问题陈述，放在阶梯中间。",
+          "向上爬 2 级（不断问“为什么要解决它？”）——看到更本质的目标与替代路径；向下走 2 级（不断问“具体怎么做？”）——看到可立刻验证的落地切口。",
+          "在最合适发力的那一阶重新框定问题（Problem Statement）。"
+        ],
+        pitfalls: [
+          "只往上爬不往下落，最后变成空泛宏大叙事。",
+          "拿到别人丢来的“方案伪装成的需求”就直接往下拆 How，从没往上问过 Why。"
+        ],
+        pairs: ["Cynefin Framework（先定问题域）", "First Principles（在合适抽象层重构）"]
+      },
+      {
+        id: "first-principles",
+        title: "第一性原理拆解",
+        en: "First Principles",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "把行业惯例、竞品做法和历史包袱全部剥掉——哪些是真正不可违背的物理/逻辑底线，哪些只是大家习惯了？",
+        when: "常规类比解法遇到天花板、成本/体验卡死，或需要从 0 到 1 重新设计方案。",
+        avoid: "常规成熟领域且时间极紧（直接复用最佳实践效率远高于从零推演）。",
+        steps: [
+          "列出当前关于这个问题的全部默认假设与行业惯例。",
+          "逐条拷问：“这是不可违背的基本事实，还是历史/习惯造成的假约束？”只保留真正不可再分的底线事实。",
+          "仅基于这些基本事实，从零重新拼装出全新的解法，并对比与旧解法的差距。"
+        ],
+        pitfalls: [
+          "把“主观信念”错当成“基本事实”。",
+          "把现成最佳实践全部推翻重造轮子，忽略工程与时间成本。"
+        ],
+        pairs: ["Abstraction Laddering（先找准问题层）", "Zwicky Box / Diverge（从基本要素重新组合）"]
+      },
+      {
+        id: "issue-trees",
+        title: "MECE 逻辑树拆解",
+        en: "Issue Trees",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "debug",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "如何把这团庞大的问题切成“彼此不重叠、合起来无遗漏”的清晰分支，定位最值得深挖的那一支？",
+        when: "面对大型复杂问题（增长下滑、系统慢、方案规划），需要建立完整问题空间地图，防止漏项或重复劳动。",
+        avoid: "已经锁定单一具体局部故障（直接 Five Whys 追根即可）。",
+        steps: [
+          "把核心问题写成清晰的根节点（问原因用 Why Tree，问解法用 How Tree）。",
+          "按公式、流程或正交维度逐层拆分，每层严格校验 MECE（互斥且穷尽）。",
+          "标出各分支的假设与证据强度，用 80/20 剪枝，只深挖影响最大的 1–2 个叶子节点。"
+        ],
+        pitfalls: [
+          "各分支互相重叠（既按人群分又按渠道分），或遗漏关键隐性分支。",
+          "沉迷画巨型树状图，忘记剪枝和聚焦行动。"
+        ],
+        pairs: ["Pareto Analysis（先剪枝）", "Five Whys（深挖最强分支）"]
+      },
+      {
+        id: "iceberg-model",
+        title: "冰山模型（四层系统下潜）",
+        en: "Iceberg Model",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "debug",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "这真的只是一次偶发事故，还是反复出现的模式？背后是什么制度/架构和心智模型在不断制造它？",
+        when: "同类型问题/Bug/摩擦反复出现，治标不治本，需要从救火转向改结构。",
+        avoid: "纯属一次性外部偶发意外，无重复趋势。",
+        steps: [
+          "事件层（Events）：客观描述刚刚发生了什么？",
+          "模式层（Patterns）：拉长时间看，类似事件反复出现的频率与规律是什么？",
+          "结构层（Structures）：是什么激励机制、流程规则、代码耦合或物理约束在持续生产这个模式？",
+          "心智模型层（Mental Models）：是什么默认观念/价值观支撑着这套结构？——优先在结构层或心智层设计杠杆解。"
+        ],
+        pitfalls: [
+          "停留在事件层救火（“下次提醒大家注意”），没有触及结构改造。",
+          "没有趋势证据就强行臆测深层阴谋或心智模型。"
+        ],
+        pairs: ["Connection Circles（画清结构层因果环）", "Five Whys（追单条流程根因）"]
+      },
+      {
+        id: "connection-circles-loops",
+        title: "因果环路与反馈机制映射",
+        en: "Connection Circles & Feedback Loops",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "debug",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "系统里哪几个核心变量在互相拉扯？是什么“增强环”在滚雪球，又是什么“调节环”在悄悄抵消我的努力？",
+        when: "推一个改动却引发意外反弹、增长停滞或恶性循环，需要看清系统动态而非线性因果。",
+        avoid: "仅凭词语联想画一堆无方向连线；或简单的单向线性流程。",
+        steps: [
+          "挑出 5–8 个可增可减的核心变量（必须是能变大/变小的量，而非静态名词）。",
+          "画出有向因果箭头并标明同向（+）或反向（-）以及时间延迟（Delay）。",
+          "圈出闭合环路：识别自我放大的“增强环（R）”与维持稳态/抵消改动的“调节环（B）”，找出最高杠杆的干预节点。"
+        ],
+        pitfalls: [
+          "把语义相关当成因果影响，或者漏掉关键的“时间延迟”导致误判效果。",
+          "画出几十个节点的毛线球图，反而丧失洞察。"
+        ],
+        pairs: ["Iceberg Model（连接环路与底层结构）", "Cynefin Framework（处理复杂域动态）"]
+      },
+      {
+        id: "fermi-estimation",
+        title: "费米数量级估算",
+        en: "Fermi Estimation",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "在没有精确数据的情况下，怎么拆解几个常识因子，10 分钟算出这件事靠谱的数量级区间？",
+        when: "缺直接数据但急需判断市场规模、算力/成本量级、工作量或里程碑是否天方夜谭。",
+        avoid: "已有准确一手数据源可直接查询，或需要高精度财务/工程计算。",
+        steps: [
+          "把未知总量拆成 3–5 个彼此独立、更容易估算的子因子乘积（或加和）。",
+          "为每个子因子给出合理的下界与上界（区间），写明每条假设的依据。",
+          "算出结果的数量级区间，并做交叉校验（换另一条拆解路径验算是否在同一量级）。"
+        ],
+        pitfalls: [
+          "输出虚假精确的单一数字（如“13,427 人”），掩盖了巨大的估算区间。",
+          "不敢标明假设来源，后续别人把粗估当成真数据引用。"
+        ],
+        pairs: ["Decision Matrix（把区间而非点值带入对比）", "Backcasting（校验远期里程碑量级）"]
+      },
+
+      // ==================== 4. 批判与论证审计 ====================
+      {
+        id: "logic-review",
+        title: "论证逻辑审计（只判不改）",
+        en: "/logic review (Argument Audit)",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把这段观点/方案拆成推理骨架：它的逻辑形式真的有效吗？前提真的成立吗？藏了哪些没说出口的隐含假设？",
+        when: "审阅一篇重磅观点、PRD 论证、投资备忘录或自己即将发出的关键草稿，需要严格挑出逻辑硬伤而不被擅自改写。",
+        avoid: "还处在发散构思阶段、根本没有成型论证（此时应选思维模型帮自己想）。",
+        steps: [
+          "重构骨架：提取唯一论点（Thesis）、明示前提、省略的隐含前提（Enthymeme）及推理形式（演绎/归纳）。",
+          "过思维四律（同一律防偷换概念、矛盾律、排中律防虚假二分、充足理由律防循环论证），再按演绎/归纳做专项测试。",
+          "严格分离“形式有效性”与“前提实质真假”，按钢铁人原则输出 Verdict（区分 Critical 致命伤 vs Contestable 可争议点），绝不为了凑数硬找错。"
+        ],
+        pitfalls: [
+          "把“形式有效但前提假”和“前提真但推不出结论”混为一谈。",
+          "攻击稻草人版本，或贴个“人身攻击”标签就以为反驳了原结论。"
+        ],
+        pairs: ["/logic fix（诊断后最小干预修复）", "Ladder of Inference（逐级查跳跃）"]
+      },
+      {
+        id: "logic-fix",
+        title: "最小干预逻辑修复（保原声）",
+        en: "/logic fix (Minimal-Intervention Repair)",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "critique",
+        primitive: "translate",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "保留我的原话语气和核心立场，用最小改动修补这段论证的逻辑漏洞（宁可把“所有”收窄为“部分”，也不瞎删重写）。",
+        when: "已经写好草稿，想在不丢失个人表达风格的前提下，把过度断言、隐含前提缺失和跳跃推理修严密。",
+        avoid: "核心前提本身完全错误、应该推倒重写的稿件。",
+        steps: [
+          "先快速诊断原稿的致命逻辑漏洞与过度断言。",
+          "执行最小干预修复：补全必需隐含前提、把过度全称（“所有/必然”）收窄为有界表达（“在 X 条件下/多数”）、消除概念漂移，严格保留原作者语气。",
+          "附上简明 Changelog，逐条说明改了哪里、修补了什么逻辑问题。"
+        ],
+        pitfalls: [
+          "直接把用户文章重写成毫无灵魂的 AI 腔公文。",
+          "为了修补逻辑擅自编造原文没有的事实证据。"
+        ],
+        pairs: ["/logic review（先审再修）", "Minto Pyramid（修严密后再调表达结构）"]
+      },
+      {
+        id: "inversion-premortem",
+        title: "逆向事前验尸",
+        en: "Inversion / Premortem",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "假设 6 个月后这个项目/决定彻底惨败了——复盘来看，最可能是什么具体机制把它搞死的？",
+        when: "团队/自己对方案过于乐观、即将上线重要迁移/发布，需要提前排雷并设计止损线。",
+        avoid: "已经极度焦虑不敢行动时；或急需正向发散创意的早期阶段。",
+        steps: [
+          "假设方案已经彻底失败，先不争论概率，集中列出所有具体可信的失败条件及其致害机制。",
+          "区分可预防、可早探测、可转移和必须接受的风险。",
+          "把最致命的 3–5 条反转为具体护栏、早期预警信号、止损规则与责任人，同时检查护栏不会把原价值扼杀。"
+        ],
+        pitfalls: [
+          "编造戏剧化灾难故事但缺乏因果机制，或把“可能性”当成“高概率预测”。",
+          "只列出风险不配早期预警信号和止损条件。"
+        ],
+        pairs: ["Second-Order Thinking（追踪失败演变）", "Red Teaming（外部视角对抗）"]
+      },
+      {
+        id: "red-teaming",
+        title: "独立红队对抗挑战",
+        en: "Red Teaming",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "如果我是最了解你弱点的竞争对手或挑剔审稿人，我会从哪三个切口把你的方案一击打穿？",
+        when: "方案已经打磨得很自信、涉及外部博弈/竞争/安全/高额投入，需要彻底跳出内部视角做对抗性攻防。",
+        avoid: "刚冒头的脆弱雏形想法（过早红队会把好苗子一棍打死）。",
+        steps: [
+          "明确被攻击的目标方案、核心假设以及对手/批评者的真实动机与能力。",
+          "以完全独立的对抗者视角，找出最脆弱的假设、盲区、单点故障与可利用漏洞。",
+          "按破坏力排序，逐条给出防御加固方案或决定是否需要重构路线。"
+        ],
+        pitfalls: [
+          "温和客气地走过场，没敢戳破核心前提。",
+          "只攻击边缘细节，忽略对手会直接绕开你的防线。"
+        ],
+        pairs: ["Inversion（内部事前验尸）", "Verification Before Completion（核验加固效果）"]
+      },
+      {
+        id: "ladder-of-inference",
+        title: "推论阶梯（防过早跳结论）",
+        en: "Ladder of Inference",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "critique",
+        primitive: "metacognize",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "我现在坚信的这个结论，究竟有多少来自客观原始事实，又有多少是我自己一路脑补上去的？",
+        when: "准备做高难度批评反馈、与人发生激烈观点分歧、或自己对某人/某事迅速下了强烈判断时。",
+        avoid: "纯客观数据计算，不涉及主观解读与假设跳跃。",
+        steps: [
+          "从顶端往下倒退：写下我当前的结论与打算采取的行动。",
+          "逐级拆开：我基于什么信念？做了哪些隐含假设？给事实赋予了什么主观解读？我是否只挑选了符合偏见的数据？",
+          "回到最底层的“录像机级客观事实”，换一种善意/中性解读重新检验结论。"
+        ],
+        pitfalls: [
+          "把“我觉得他不在乎”当成底层事实（实际事实只是“他两天没回消息”）。",
+          "只用来挑别人的毛病，不拿来照自己。"
+        ],
+        pairs: ["Situation-Behavior-Impact（去脑补后再给反馈）", "/logic review（查论证跳跃）"]
+      },
+      {
+        id: "elicitation-party-mode",
+        title: "深度挑刺与多角色圆桌碰撞",
+        en: "Advanced Elicitation & Party Mode",
+        source: "bmad-method",
+        also: [],
+        scene: "critique",
+        primitive: "diverge",
+        goal: "evaluate",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "在拍板这份方案前，把 PM、架构师、财务、挑剔用户拉到同一张桌子上互相交锋，看看谁会先掀桌子？",
+        when: "单人闭门造车写完 PRD、架构或商业计划，需要多立场视角同台碰撞、逼出盲区与隐含冲突。",
+        avoid: "简单琐碎决定；或角色选得太同质化变成互相附和。",
+        steps: [
+          "挑出 3–4 个利益与关注点天然对立的角色（如增长负责人 vs 资深架构师 vs 挑剔老用户 vs 法务/风控）。",
+          "要求每个角色只从自身真实痛点出发，对当前方案提出最尖锐的质疑与反建议，允许角色间直接反驳。",
+          "收口提炼出：各角色共识点、真正不可调和的核心张力、以及必须修改的 Top 3 改动。"
+        ],
+        pitfalls: [
+          "让 AI 扮演的角色轮流说客套话“我同意前面一位专家的观点”，失去对抗张力。",
+          "讨论完没有收敛成具体的修改项。"
+        ],
+        pairs: ["Wicked Questions（收口核心张力）", "Min Specs（把共识落成硬约束）"]
+      },
+
+      // ==================== 5. 提炼、写作与沟通 ====================
+      {
+        id: "extract-wisdom",
+        title: "高密度洞见与行动提炼",
+        en: "extract_wisdom",
+        source: "fabric",
+        also: [],
+        scene: "comms",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把这篇长文/播客/视频字幕榨干：去掉废话铺垫，真正颠覆认知的洞见、金句、习惯和可执行建议是什么？",
+        when: "消化长文章、访谈记录、播客/YouTube 字幕或深度研报，不想看平庸的流水账摘要。",
+        avoid: "需要逐字核对精确数据/条款的合同或技术 API 文档。",
+        steps: [
+          "一段话概括核心主旨（20 字内 + 3 句展开）。",
+          "按模块榨取高密度资产：核心观点（Ideas）、反常识洞见（Insights）、原话金句（Quotes）、可迁移习惯（Habits）与具体行动建议（Recommendations）。",
+          "标注文中提到的关键参考书/工具/人名，并给出一句“对当前我的工作最直接的启发”。"
+        ],
+        pitfalls: [
+          "退化成按段落顺序复述的“首先…其次…最后…”平庸摘要。",
+          "把作者未经证实的个人观点当成客观真理照单全收。"
+        ],
+        pairs: ["analyze_claims（对榨出的高光观点做真伪核验）", "W³（转化为个人复盘行动）"]
+      },
+      {
+        id: "analyze-claims",
+        title: "观点文章主张与证据拆解",
+        en: "analyze_claims",
+        source: "fabric",
+        also: [],
+        scene: "comms",
+        primitive: "critique",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "这篇极具煽动性的文章到底提出了哪几条实质主张？每条背后的证据是铁证、孤例还是纯情绪？反方会怎么说？",
+        when: "阅读强观点爆文、行业研报、白皮书或营销软文，防止被叙事节奏带偏。",
+        avoid: "纯操作教程或客观事实记录（不存在争议性主张）。",
+        steps: [
+          "剥离修辞与情绪渲染，逐条列出文章的核心事实主张与价值判断。",
+          "为每条主张评估证据等级（一手数据 / 权威研究 / 孤立个案 / 无证据断言）。",
+          "给出最强反方论据与缺失的关键上下文，标出哪些主张值得采信、哪些需要存疑。"
+        ],
+        pitfalls: [
+          "顺着作者的情绪和框架做复述，没有把主张和证据剥离开。",
+          "自己编造外部数据来反驳，而不是指出原文证据链的缺口。"
+        ],
+        pairs: ["/logic review（深挖其中最关键一条的逻辑形式）", "extract_wisdom（先提炼再审视）"]
+      },
+      {
+        id: "minto-pyramid",
+        title: "明托金字塔（结论先行表达）",
+        en: "Minto Pyramid (BLUF)",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "comms",
+        primitive: "translate",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "如果读者只有 30 秒看你的消息/文档，第一句必须抛出什么唯一结论，下面用哪 3 条不重叠的理由撑住它？",
+        when: "给忙碌的老板/客户/团队写汇报、提案、决策邮件或架构说明，需要一秒抓重点。",
+        avoid: "底层分析还没做完、结论本身还站不住脚时（铁律：先分析充分再用沟通框架，别用好结构掩盖烂证据）。",
+        steps: [
+          "SCQA 开场（可选）：极简交代背景、冲突、引出核心问题。",
+          "顶层先给唯一核心结论/请求（Answer First / BLUF）。",
+          "下层按 MECE 拆出 2–4 条并行支撑论点，每条论点下再挂具体事实与数据，显式标出剩余不确定性。"
+        ],
+        pitfalls: [
+          "按自己做调研的时间顺序写流水账，把结论藏在最后一段。",
+          "用漂亮的金字塔外壳掩盖薄弱的底层证据和未决风险。"
+        ],
+        pairs: ["/logic review（先保论证硬核）", "Min Specs（控制篇幅精炼度）"]
+      },
+      {
+        id: "sbi-feedback",
+        title: "SBI 非评判性高难度反馈",
+        en: "Situation-Behavior-Impact",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "comms",
+        primitive: "translate",
+        goal: "create",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "不贴人格标签、不揣测动机——在哪个具体情境下，对方做了什么可观察行为，造成了什么客观影响？",
+        when: "需要给出难开口的批评/纠偏反馈或高质量正向表扬，既想直击问题又不想引发强烈防御心理。",
+        avoid: "自己情绪还在上头、还没把事实与主观臆测分开时（先走一遍推论阶梯）。",
+        steps: [
+          "Situation（情境）：锚定具体时间与场合（如“昨天下午的需求评审会上”）。",
+          "Behavior（行为）：只描述摄像机能拍到的具体言行，剔除“敷衍/不专业/态度差”等评判词。",
+          "Impact（影响）：说明该行为对项目、团队或我个人造成的客观后果，并开放式询问对方视角与改进约定。"
+        ],
+        pitfalls: [
+          "用“你总是…”“你从来不…”代替具体情境，瞬间激怒对方。",
+          "在 Behavior 里夹带动机揣测（“你故意打断我”）。"
+        ],
+        pairs: ["Ladder of Inference（先去脑补再开口）", "WINFY（明确接下来需要对方做什么）"]
+      },
+      {
+        id: "what-so-what-now-what",
+        title: "W³ 三段式事实复盘",
+        en: "What, So What, Now What?",
+        source: "liberating-structures",
+        also: [],
+        scene: "comms",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "先别急着下结论和甩锅——客观到底发生了什么（What）？它说明了什么模式（So What）？下一步做什么（Now What）？",
+        when: "项目节点结束、一次重要对话/发布/事故后做快速复盘，防止一上来就互相归因或直接跳方案。",
+        avoid: "需要深度系统根因建模的复杂长期顽疾（可搭配 Iceberg / Five Whys）。",
+        steps: [
+          "What?（事实层）：只收集客观发生了什么、看到了什么数据与现象，严禁夹带评价与原因猜测。",
+          "So What?（解读层）：这些事实为什么重要？暴露了什么反复出现的模式、假设偏差或隐含风险？",
+          "Now What?（行动层）：基于以上洞察，接下来 1–3 个最具体的调整动作是什么？"
+        ],
+        pitfalls: [
+          "在 What 阶段就开始解释“因为某某没做好”，导致事实与归因混作一团。",
+          "在 So What 阶段讲完大道理就散场，没有落到具体的 Now What。"
+        ],
+        pairs: ["15% Solutions（把 Now What 缩到立刻能动）", "TRIZ（把复盘出的坏习惯直接停掉）"]
+      },
+
+      // ==================== 6. 二阶重构与 AI 工程 ====================
+      {
+        id: "superior-unify-simplify",
+        title: "高杠杆三算子（升维 / 统一 / 化简）",
+        en: "Superior · Unify · Simplify",
+        source: "lifeos",
+        also: [],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "① 如果换一个更聪明的头脑会怎么重写它？② 这套规则/系统内部自洽吗？③ 哪些死东西可以零破坏直接砍掉？",
+        when: "系统、流程、代码库或个人工作流越做越臃肿、补丁叠补丁，需要跳出局部修补做架构级体检。",
+        avoid: "还在验证最小想法的草稿期（过早重构和追求完美架构是浪费）。",
+        steps: [
+          "Superior（升维）：假设从零交给顶尖架构师重做，现有设计里最显笨拙的 2 个局部妥协是什么？",
+          "Unify（统一）：扫描规则、配置、概念与命名，找出互相打架、多处重复定义（违反 SSOT）的内耗点。",
+          "Simplify（化简）：找出已经没人调用、历史遗留或可用更简单原语替代的死代码/死流程，在不破坏调用方的前提下彻底删掉。"
+        ],
+        pitfalls: [
+          "打着“升维重构”的旗号引入更重的抽象层，违背 Simplify。",
+          "删改前不做调用方和回归测试核验。"
+        ],
+        pairs: ["Min Specs（定义精简后的最小底线）", "Verification Before Completion（删改后必过证据门控）"]
+      },
+      {
+        id: "verification-before-completion",
+        title: "完成前证据门控（防口头完工）",
+        en: "Verification Before Completion",
+        source: "superpowers",
+        also: ["lifeos"],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "debug",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "你说“应该好了/改完了”——你刚才亲自跑过完整验证命令并亲眼看到 exit 0 和真实输出了吗？",
+        when: "AI 或自己准备宣称任务完成、Bug 已修、测试通过、准备提交 PR 或上线发布之前。",
+        avoid: "纯脑暴或文字初稿探索阶段（不存在可执行的客观验证门）。",
+        steps: [
+          "铁律：没有本轮新鲜跑出的验证证据，禁止使用任何“应该/大概率/已完成/已修复”措辞。",
+          "执行 5 步门控：确认能证明该宣称的精确命令 → 完整重跑（非局部/非缓存）→ 通读全量输出与退出码 → 核对是否真正证明原症状已消 → 附带证据再宣称完成。",
+          "自查反合理化表：Linter 过 ≠ 编译过；改了代码 ≠ 原症状消失；子 Agent 说成功 ≠ 已验收（必须看 diff 和实测）。"
+        ],
+        pitfalls: [
+          "拿上一轮的测试结果套用在新改动上，或把未运行的检查（NOT RUN）当成通过（PASS）。",
+          "因为疲劳或赶时间心想“就这一次，应该没问题”。"
+        ],
+        pairs: ["Systematic Debugging（修完必过门控）", "Inversion（发布前最后排雷）"]
+      },
+      {
+        id: "systematic-debugging",
+        title: "系统化根因排障（禁拍脑袋盲改）",
+        en: "Systematic Debugging",
+        source: "superpowers",
+        also: ["lifeos"],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "debug",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "在没稳定复现并定位到确切根因之前，禁止改第一行代码！如果同一个错改两次还没好，立刻换全新视角重查。",
+        when: "遇到诡异报错、回归故障、偶发竞态或 AI 陷入“改一处坏两处”的瞎猜死循环时。",
+        avoid: "一眼可见的拼写错误或语法报错。",
+        steps: [
+          "先保底复现：写下最小稳定复现步骤与完整报错现场，不跳过读日志。",
+          "二分/追踪根因：通过日志打点、git bisect 或最小隔离环境定位真正根因，形成可证伪假说。",
+          "先写失败的回归测试（红）→ 做最小修复（绿）→ 跑全量验证；若同一问题修两次未果，强制停手退回架构层或换独立视角重新诊断。"
+        ],
+        pitfalls: [
+          "看一眼报错就凭直觉改代码，越改越乱，最后不知道哪行改动起了作用。",
+          "只修表面症状（加个 try/except 吞掉异常）掩盖底层根因。"
+        ],
+        pairs: ["Verification Before Completion（修完强制验红绿）", "Five Whys / Iceberg（防同类故障再发）"]
+      },
+      {
+        id: "brainstorm-right-sized-rigor",
+        title: "动手前对齐 + 右尺度严谨性",
+        en: "Brainstorming & Right-Sized Rigor",
+        source: "bmad-method",
+        also: ["superpowers"],
+        scene: "engineering",
+        primitive: "metacognize",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "别急着冲进去写代码！先用 3 个聚焦问题对齐“做什么/不做什么/怎么算完成”，再按风险决定走快车道还是全深度设计。",
+        when: "准备开发新功能、启动新项目或做较大改动，防止 AI 把一堆未明说的假设直接写成几百行废代码。",
+        avoid: "显而易见的低风险小改（改个文案、修个 typo 直接改，别搞重仪式）。",
+        steps: [
+          "先判尺度：小且可逆改动走 Fast Lane 直接改；多模块/难逆转/有歧义改动进入对齐阶段。",
+          "聚焦提问（单次不超过 3 问）并复述理解：目标、核心约束、明确 Out of Scope 与验收标准。",
+          "先确认轻设计或 L3 一句话理想状态，再拆成 2–5 分钟可验证的小步任务逐个推进。"
+        ],
+        pitfalls: [
+          "连改个按钮文字都强制走全套 PRD 和架构评审（过度仪式）。",
+          "或者反过来，模糊大需求一上来就让 AI 一口气写完十几个文件。"
+        ],
+        pairs: ["Min Specs（锁死最小范围）", "Verification Before Completion（逐小步验收）"]
+      },
+      {
+        id: "evidence-uncertainty-guardrails",
+        title: "证据锚定与不确定性护栏积木",
+        en: "Evidence & Uncertainty Guardrails",
+        source: "prompt-patterns",
+        also: ["thinking-toolkit"],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "把“已知事实、隐含假设、未知缺口”三者硬隔开——绝不编造缺失证据，只对会改变结论的未知项提验证法。",
+        when: "调研、写分析报告、做高风险技术/商业判断，需要强力压制 LLM 自信满满地胡编细节与来源。",
+        avoid: "纯虚构创意写作或脑暴发散（此时需要鼓励想象而非严苛事实约束）。",
+        steps: [
+          "在任务指令末尾叠加证据约束：严格区分观察事实（Facts）、用户主张（Claims）、推理假设（Assumptions）与估算（Estimates）。",
+          "声明禁令：凡是上下文未提供的事实/数据，必须显式标为 `[未知/待核实]`，禁止补全编造。",
+          "结尾只列出“如果答案反转会改变最终决策”的关键未知项，并给出最小验证方式。"
+        ],
+        pitfalls: [
+          "列出 20 条无关紧要的未知项凑字数，反而淹没真正致命的 1–2 个关键未知。",
+          "只要求“不要幻觉”却不给 AI 输出 `[未知]` 的合法退路，逼着模型继续硬编。"
+        ],
+        pairs: ["analyze_claims（拆解已有文稿证据）", "/logic review（查推理形式）"]
+      },
+
+      // ==================== 第二轮精选扩充（24 条） ====================
+
+      // --- 决策与权衡（+4）---
+      {
+        id: "ooda-loop",
+        title: "OODA 快速迭代决策环",
+        en: "OODA Loop (Observe-Orient-Decide-Act)",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "optimize",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "局势正在边打边变——怎么用“观察→校准心智→快速决策→小步行动”把反馈周期压到最短，用新信号修正下一步？",
+        when: "外部条件快速变化、信息不完整，必须边行动边拿新鲜反馈，速度优势大于一次完美规划。",
+        avoid: "不可逆、高灾难后果的大决策（绝不能用快速试错环绕过不可逆风险分析）。",
+        steps: [
+          "Observe（观察）：只收集最新、最直接的一手变化信号，剔除过时假设。",
+          "Orient（定向校准）：把新信号与自己的旧模型碰撞，识别哪些原有前提已经失效（OODA 最核心的一步）。",
+          "Decide & Act（决策与行动）：选一个可逆、能最快产出下一轮验证信号的动作立刻执行，并定下下一次复查节点。"
+        ],
+        pitfalls: [
+          "把 OODA 庸俗化为“盲目快干”，跳过了最关键的 Orient（更新心智模型）。",
+          "拿快速迭代去赌不可逆的单向门决策。"
+        ],
+        pairs: ["Cynefin Framework（复杂/混乱域切入）", "15% Solutions（最小行动步）"]
+      },
+      {
+        id: "eisenhower-matrix",
+        title: "艾森豪威尔紧迫-重要矩阵",
+        en: "Eisenhower Matrix",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "满屏待办里，哪些只是“别人制造的紧迫假象”，哪些才是“不紧迫但决定半年后格局的真正重要事”？",
+        when: "任务过载、整天救火却觉得没推进核心目标，需要立刻切分“立刻做 / 排期做 / 委派 / 直接砍掉”。",
+        avoid: "需要按投入产出比筛选产品需求池（用 Impact-Effort Matrix 更准）。",
+        steps: [
+          "把当前所有待办按“重要性（是否直连核心目标）”与“紧迫性（不立刻做是否马上受损）”分成四象限。",
+          "Q1（紧迫且重要）立刻做；Q2（重要不紧迫）锁进日历保护时间块；Q3（紧迫不重要）委派、自动化或降级；Q4（双无）直接删除。",
+          "复盘：为什么这么多事掉进了 Q1？有哪些 Q2 防御动作能减少下周的救火？"
+        ],
+        pitfalls: [
+          "把所有人的紧急请求都错当成“重要”，导致 Q1 塞满、Q2 永远为零。",
+          "不肯在 Q4 真正做删除，只是把它们留在列表里制造焦虑。"
+        ],
+        pairs: ["Pareto Analysis（在 Q2 里找关键少数）", "Impact-Effort Matrix（容量受限时再排优）"]
+      },
+      {
+        id: "impact-effort-matrix",
+        title: "收益-投入四象限排优",
+        en: "Impact-Effort Matrix",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "资源有限的前提下，哪些是“高收益低投入的速赢（Quick Wins）”，哪些是“低收益高投入必须立刻砍掉的黑洞”？",
+        when: "面对一长串需求、优化项或实验想法，需要快速做粗粒度组合排序、先拿速赢建立势能。",
+        avoid: "涉及多个复杂维度（合规/风险/长期战略）的重大选型（改用 Decision Matrix）。",
+        steps: [
+          "统一“收益（Impact）”的衡量标尺（如用户留存、核心延迟）与“投入（Effort）”的口径（人天/复杂度/风险）。",
+          "将候选项落入四象限：速赢（高收益低投入，优先做）、大赌注（高收益高投入，拆小或单独立项）、填缝项（低收益低投入，顺手做）、时间黑洞（低收益高投入，坚决不做）。",
+          "挑出 2–3 个速赢立即启动，对大赌注明确最小验证切口。"
+        ],
+        pitfalls: [
+          "低估隐性维护投入，把“高投入大坑”误判成“速赢”。",
+          "永远只做速赢小修小补，回避真正改变格局的大赌注。"
+        ],
+        pairs: ["Pareto Analysis（量化收益贡献）", "Confidence Determines Speed vs. Quality（校准打磨度）"]
+      },
+      {
+        id: "agreement-certainty-matrix",
+        title: "共识-确定性态势矩阵",
+        en: "Agreement & Certainty Matrix",
+        source: "liberating-structures",
+        also: [],
+        scene: "decision",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "这件事卡住，是因为“事实/技术方案不确定（Certainty 低）”，还是因为“各方利益与目标没对齐（Agreement 低）”？",
+        when: "项目推进受阻，分不清该花精力做技术调研，还是该先做干系人对齐与谈判。",
+        avoid: "单人独立作业且无多方利益分歧的纯技术题。",
+        steps: [
+          "评估两个轴：横轴为“达成目标的路径确定性（高/低）”，纵轴为“关键干系人的目标共识度（高/低）”。",
+          "定位区域：双高（简单，按计划执行）、高共识低确定（技术复杂，做实验调研）、高确定低共识（政治/利益僵局，先对齐利益）、双低（混沌，先稳局面并小步探索）。",
+          "对症下药：不拿技术调研去解决利益分歧，也不拿开会投票去解决技术未知。"
+        ],
+        pitfalls: [
+          "明明是各方利益没谈拢（低共识），却疯狂做数据报告试图“用逻辑说服对方”。",
+          "把表面沉默当成高共识。"
+        ],
+        pairs: ["Cynefin Framework（深挖因果域）", "Conflict Resolution Diagram（拆解低共识冲突）"]
+      },
+
+      // --- 破僵局与行动（+4）---
+      {
+        id: "six-thinking-hats",
+        title: "六顶思考帽（平行视角切换）",
+        en: "Six Thinking Hats",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "别把事实、情绪、挑刺和创意搅成一锅粥——按顺序戴上 6 顶帽子，每次只用一种纯视角看清同一件事。",
+        when: "讨论或独自思考陷入“刚提个点子就被自己否决”的内耗，或情绪与事实混作一团。",
+        avoid: "已有明确答案的常规琐事；或把 6 顶帽当成机械填空清单走过场。",
+        steps: [
+          "蓝帽定流程与目标 → 白帽只摆客观事实与缺口 → 红帽 30 秒直觉与情绪表态（不需解释原因）。",
+          "黄帽专找价值与乐观收益 → 黑帽严格挑风险与漏洞（防盲目乐观） → 绿帽只管发散新方案与绕过黑帽风险的创意。",
+          "回到蓝帽收敛行动项与下一步。"
+        ],
+        pitfalls: [
+          "在绿帽发散阶段忍不住偷偷戴黑帽否定想法。",
+          "只戴黑帽挑刺，把讨论变成批斗会。"
+        ],
+        pairs: ["Inversion（作为严谨的黑帽阶段）", "Decision Matrix（蓝帽收口后做选择）"]
+      },
+      {
+        id: "zwicky-box",
+        title: "兹威基形态分析箱（多维组合创新）",
+        en: "Zwicky Box (Morphological Analysis)",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "把这个产品/方案拆成 3–5 个独立维度，每维列出 4 种可能取值，随机交叉组合——有哪些别人从未想过的蓝海解法？",
+        when: "常规头脑风暴想不出新意，需要系统性地穷举并发现跨维度的新组合方案（产品形态、商业模式、内容形式）。",
+        avoid: "维度之间高度强耦合、无法自由替换组合的场景。",
+        steps: [
+          "把问题拆成 3–5 个彼此独立的核心维度（如：目标用户 × 交互形态 × 触发时机 × 收费方式）。",
+          "在每个维度下列出 3–5 个具体且有差异的选项（刻意加入 1–2 个反常规选项）。",
+          "跨维度抽取组合，剔除物理/逻辑矛盾项，挑出 3 个最反常识且具潜力的组合深入打磨。"
+        ],
+        pitfalls: [
+          "维度拆得太碎太多（如 10 个维度），组合爆炸反而看花眼。",
+          "每个维度下的选项全是常规老套路，交叉不出惊喜。"
+        ],
+        pairs: ["First Principles（先定独立基本维度）", "Impact-Effort Matrix（筛选最佳组合）"]
+      },
+      {
+        id: "appreciative-interviews",
+        title: "正向探寻（复制高光根因）",
+        en: "Appreciative Interviews",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "metacognize",
+        goal: "optimize",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "别只盯着失败和短板看——回想你历史上做得最漂亮、最顺畅的那一次，究竟是哪几个隐藏条件促成了那次高光？",
+        when: "士气低落、陷入无休止的问题清单，或想放大已有成功经验却说不清“上次到底怎么成功的”。",
+        avoid: "存在致命安全/线上故障必须立刻止血排错时。",
+        steps: [
+          "锁定一个真实发生过的高光时刻/成功案例（越具体到细节越好）。",
+          "深度还原现场：当时做了什么非常规准备？环境/协作者/节奏有什么特别之处？是什么关键动作撬动了结果？",
+          "提炼出 2–3 条可刻意复制的“成功根因条件”，设计下一步如何把它们常态化。"
+        ],
+        pitfalls: [
+          "把正向探寻变成空洞的“互相夸夸”，没有挖出可复制的结构性条件。",
+          "忽略当时的特殊运气成分，盲目照搬。"
+        ],
+        pairs: ["After Action Review（成功事件的系统复盘）", "15% Solutions（立刻复制一条成功条件）"]
+      },
+      {
+        id: "discovery-action-dialogue",
+        title: "正偏差发现（向体系内少数赢家学）",
+        en: "Discovery & Action Dialogue (Positive Deviance)",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "optimize",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "在完全相同、甚至更差的资源和约束下，体系里有没有少数人/少数模块居然把这事做成了？他们悄悄做对了什么？",
+        when: "长期顽疾（如低转化、高拖延、流程卡顿）套外部大厂最佳实践水土不服，需要从本土/自身真实样本里找可行解。",
+        avoid: "全新从零开始的领域，体系内还不存在任何先例样本。",
+        steps: [
+          "清晰定义顽疾与当前共同的硬约束。",
+          "在同等约束下寻找“正偏差特例（Positive Deviants）”——那些表现明显好于平均水平的少数案例/时段/做法。",
+          "对比特例与常态的具体行为差异，设计低门槛实验把特例的做法迁移过来。"
+        ],
+        pitfalls: [
+          "把靠特殊特权/额外资源成功的人误当成正偏差特例。",
+          "只看不学，没有落地验证。"
+        ],
+        pairs: ["Pareto Analysis（定位异常高产出样本）", "15% Solutions（低成本试行特例做法）"]
+      },
+
+      // --- 诊断与系统思考（+5）---
+      {
+        id: "pareto-analysis",
+        title: "帕累托 80/20 关键少数分析",
+        en: "Pareto Analysis (Vital Few)",
+        source: "thinking-toolkit",
+        also: ["lifeos"],
+        scene: "diagnose",
+        primitive: "compress",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "在几十个原因、功能或任务里，哪 20% 的关键少数真正贡献了 80% 的结果（或制造了 80% 的痛苦）？",
+        when: "问题原因、优化项或学习知识点铺得太开，需要用量化贡献度聚焦主战场、果断砍掉长尾。",
+        avoid: "各因素高度均衡或无法衡量贡献度；或长尾里藏着致命单点安全隐患（安全红线不能按 80/20 忽略）。",
+        steps: [
+          "明确单一可衡量的结果指标（如总耗时、总报错数、核心收入、总延迟）。",
+          "按来源/模块统计或估算各因子的贡献占比，从高到低排序并计算累计占比。",
+          "锁定排名前 20% 的“关键少数”集中火力攻坚，明确把剩余 80% 暂时冻结或降级。"
+        ],
+        pitfalls: [
+          "拍脑袋臆测 80/20，完全没有实际数据或量级估算支撑。",
+          "把高影响低频的“黑天鹅致命风险”当成长尾噪音忽略掉。"
+        ],
+        pairs: ["Issue Trees（剪枝聚焦）", "Five Whys（深挖 Top 1 贡献因子的根因）"]
+      },
+      {
+        id: "ishikawa-diagram",
+        title: "鱼骨图多维归因枚举",
+        en: "Ishikawa (Fishbone) Diagram",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "debug",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "针对这个明确的不良结果，从“人、流程、工具/技术、环境、数据/输入、测量”6 根主骨展开，我们可能漏掉了哪些候选原因？",
+        when: "已经观察到一个明确的问题结果，需要广撒网枚举所有潜在成因，避免只盯着最显眼的一个原因。",
+        avoid: "把画完的鱼骨图直接当成已证实的根因结论（它只是候选假说清单，必须后续验证）。",
+        steps: [
+          "把具体的“问题结果（Effect）”写在鱼头，确保定义清晰可观测。",
+          "沿 4–6 条正交主骨（如人员/流程/技术/数据/环境/激励）枚举所有潜在原因及次级分支。",
+          "标出最可疑且可验证的 2–3 个假说，设计最小验证实验逐一证伪。"
+        ],
+        pitfalls: [
+          "把脑暴列出来的候选原因直接当成铁证根因去改造。",
+          "把“症状”或“建议方案”错写成“原因”。"
+        ],
+        pairs: ["Five Whys（沿最强分支往下钻）", "Systematic Debugging（逐条验证假说）"]
+      },
+      {
+        id: "concept-map",
+        title: "概念语义关系图",
+        en: "Concept Map",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "digest",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "把这一堆容易混淆的核心概念摊开，用“包含 / 依赖 / 对立 / 导致 / 属于”显式标清它们两两之间的语义关系。",
+        when: "切入陌生领域、架构概念打架（如专题包 vs 认知包 vs 工作流）或写知识体系大纲，需要厘清概念边界。",
+        avoid: "需要分析动态增减反馈环（那是 Connection Circles，不是概念语义图）。",
+        steps: [
+          "抽出当前主题最核心的 8–12 个概念节点，剔除同义冗余词。",
+          "在节点间连线，且**每条连线必须写上动词/关系命题**（如“A 约束 B”“A 衍生出 B”，禁止画无标签的线条）。",
+          "检查孤立节点与概念重叠区，合并多余概念、写清相邻概念的分界线。"
+        ],
+        pitfalls: [
+          "画了一堆带箭头的思维导图，但每条线都没写关系动词，看回时完全不知道两者的逻辑关系。",
+          "把概念语义关系和动态因果变量混在一起画。"
+        ],
+        pairs: ["Unify（检查概念体系自洽性）", "Abstraction Laddering（理清概念上下位层级）"]
+      },
+      {
+        id: "productive-thinking-model",
+        title: "高效创造性思考六步法",
+        en: "Productive Thinking Model",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "diverge",
+        goal: "create",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "先别急着出主意！按“发生了什么→成功长什么样→核心问题是什么→发散解法→锻造方案→对齐行动”走完一整圈创造流。",
+        when: "面对一个有明确痛点但缺乏好解法的开放性创新课题，需要结构化交替使用“发散”与“收敛”。",
+        avoid: "已知标准解法的执行任务，或极短时间内的应急决策。",
+        steps: [
+          "1. What's going on?（摸清现状与影响）→ 2. What's success?（定义 DRIVE 成功标准与理想未来）→ 3. What's the question?（把痛点重写成“我们如何才能…”的核心催化问题）。",
+          "4. Generate answers（先数量后质量发散备选）→ 5. Forge the solution（把好点子结合约束锻造成可执行方案）。",
+          "6. Align resources（明确行动计划、负责人、时间线与复查点）。"
+        ],
+        pitfalls: [
+          "跳过前 3 步直接跳进第 4 步想点子，解决错了问题。",
+          "发散和评判混在一起，扼杀了反常规解法。"
+        ],
+        pairs: ["Cynefin Framework（先判域）", "Zwicky Box（第 4 步强力发散）"]
+      },
+      {
+        id: "after-action-review",
+        title: "AAR 标准事后复盘（成功也要复）",
+        en: "After Action Review (AAR)",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "diagnose",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "刚结束的这件事（不管成败）：我们原本预期发生什么？实际发生了什么？偏差从哪来？下次“保持什么 / 改掉什么”？",
+        when: "一次发布、一场关键谈判、一个迭代或一次成功实验结束后，快速沉淀可复用经验（强调：成功同样需要复盘，防把运气当实力）。",
+        avoid: "演变成追究个人责任的批斗会（AAR 聚焦流程与预期偏差，不针对个人）。",
+        steps: [
+          "对照 4 个固定问题：1. 原本预期结果是什么？ 2. 实际发生了什么（客观事实）？",
+          "3. 预期与实际为什么会产生偏差（或为什么超预期成功）？",
+          "4. 下次必须“保持（Sustain）”的 2 件事，与必须“改进（Improve）”的 2 件事（附具体落实动作）。"
+        ],
+        pitfalls: [
+          "只在搞砸时才复盘，成功时直接庆功，结果不知道下次怎么复制成功。",
+          "复盘结论写成空泛口号（“加强沟通”），没有落成具体检查项。"
+        ],
+        pairs: ["W³（极简口头复盘）", "Appreciative Interviews（深挖成功根因）"]
+      },
+
+      // --- 批判与论证审计（+3）---
+      {
+        id: "create-threat-model",
+        title: "STRIDE 安全与滥用威胁建模",
+        en: "create_threat_model (STRIDE)",
+        source: "fabric",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把你的系统架构和数据流摊开：攻击者或恶意用户如何伪装、篡改、抵赖、窃密、打垮服务或越权提权？",
+        when: "上线涉及用户隐私、本地权限、API 密钥、外部输入或 Agent 工具调用的新功能前做系统性安全排雷。",
+        avoid: "纯离线静态文案或无任何外部输入/权限边界的玩具脚本。",
+        steps: [
+          "画出最小数据流与信任边界（哪些输入不可信？哪些资产绝对不能泄？）。",
+          "逐项过 STRIDE 6 维：伪装（Spoofing）、篡改（Tampering）、抵赖（Repudiation）、信息泄露（Information Disclosure）、拒绝服务（DoS）、权限提升（Elevation of Privilege）。",
+          "按危害 × 易用性排出 Top 5 威胁，为每条写明具体缓解措施与验证手段。"
+        ],
+        pitfalls: [
+          "只防外部黑客，忘了防“外部不可信模板/Prompt 注入读取本地环境变量或文件”。",
+          "列出一百条理论威胁但不按优先级落到具体代码护栏。"
+        ],
+        pairs: ["Red Teaming（实战模拟攻击路径）", "Min Specs（把核心安全红线写成硬约束）"]
+      },
+      {
+        id: "rubric-driven-critique",
+        title: "评分量表驱动评审（消灭模糊评价）",
+        en: "Rubric-Driven Critique",
+        source: "prompt-patterns",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别给我一句“整体不错但可以更好”——先定 4 个明确维度和 1/3/5 分客观锚点，再逐项打分并指出扣分证据。",
+        when: "评审文章、代码、设计稿、Prompt 版本或候选方案，防止 AI 或人给出笼统客套话。",
+        avoid: "早期自由发散脑暴阶段（过早量表打分会扼杀探索）。",
+        steps: [
+          "针对当前交付物先定义 3–5 个正交评估维度（如清晰度、证据支撑、可执行性、边界覆盖）及权重。",
+          "为每个维度写清 1 分（不合格）、3 分（及格）、5 分（标杆）的可观测锚点标准。",
+          "严格按量表逐项打分、引用原文扣分证据，只给出能让分数从 3 提到 5 的 Top 3 精准改动。"
+        ],
+        pitfalls: [
+          "维度定义空泛（如“质量高”），没有可观测的扣分依据。",
+          "AI 习惯性给所有项打 4/5 分当老好人——需明确要求“必须给出扣分证据，满分极罕见”。"
+        ],
+        pairs: ["/logic review（专项查论证逻辑）", "Errata → HillClimb（两版方案对照评测）"]
+      },
+      {
+        id: "receiving-code-work-review",
+        title: "去防御高保真接收评审",
+        en: "Receiving Code & Work Review",
+        source: "superpowers",
+        also: [],
+        scene: "critique",
+        primitive: "metacognize",
+        goal: "optimize",
+        clarity: ["concrete", "conflicted"],
+        action_type: "show_checklist",
+        invitation: "收到尖锐批评或 AI 评审意见时：先核验技术/事实真伪，既不情绪防御，也绝不盲目附和“你说得太对了！”",
+        when: "收到同事/审稿人/另一模型对代码或方案的修改意见，需要冷静分辨哪些是真漏洞、哪些是误解或过度设计。",
+        avoid: "纯主观审美偏好（如个人艺术风格选择）。",
+        steps: [
+          "先完整读完所有评审意见，对含糊项先澄清再动手，绝不一边猜一边改。",
+          "逐条对照实际代码/事实核验：真问题直接修并验证；若对方基于错误前提（YAGNI / 误解上下文），用客观证据礼貌反驳而非盲从。",
+          "禁止表演性顺从（“You're absolutely right!”），回复只聚焦事实、改动与验证结果。"
+        ],
+        pitfalls: [
+          "为了尽快结束对话盲目照单全收，结果把原本对的逻辑改坏。",
+          "带着情绪把对方案的批评听成对个人的否定。"
+        ],
+        pairs: ["Ladder of Inference（先消解情绪脑补）", "Verification Before Completion（改完必验）"]
+      },
+
+      // --- 提炼、写作与沟通（+4）---
+      {
+        id: "analyze-paper",
+        title: "论文与深度技术报告拆解",
+        en: "analyze_paper",
+        source: "fabric",
+        also: [],
+        scene: "comms",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "剥掉这篇论文/技术白皮书的学术包装：它到底解决了什么真问题？核心创新就那 1–2 点是什么？实验暗藏哪些局限？",
+        when: "快速研读学术论文、技术架构白皮书或前沿研究报告，决定值不值得精读或迁移到自己项目里。",
+        avoid: "需要逐行推导数学证明的深度精读阶段。",
+        steps: [
+          "一句话定位：研究问题 + 现有方法瓶颈 + 本文核心创新机制（去掉营销形容词）。",
+          "拆解方法论骨架与关键实验结果（对照基线是否公平？提升是否显著？代价是什么？）。",
+          "显式列出论文的局限性、未验证假设、复现门槛，以及“对我当前项目可借鉴的 1–2 个具体点”。"
+        ],
+        pitfalls: [
+          "只照抄 Abstract 和 Conclusion，完全没看实验设置与 Limitations。",
+          "忽略方法成立的隐含前提（如只在特定小数据集有效）。"
+        ],
+        pairs: ["analyze_claims（拷问论文的核心宣称）", "extract_wisdom（提炼可迁移洞见）"]
+      },
+      {
+        id: "improve-writing-prose",
+        title: "文风降噪与清晰度重构",
+        en: "improve_writing / analyze_prose",
+        source: "fabric",
+        also: ["bmad-method"],
+        scene: "comms",
+        primitive: "translate",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把这段文字里的废话铺垫、AI 腔形容词、绕口被动语态和重复段落全砍掉，但保留我自己的语气和信息密度。",
+        when: "文章、文档、Prompt 或邮件写完觉得“啰嗦、发虚、有 AI 味”，需要做高保真减脂增肌。",
+        avoid: "故意追求抒情、文学修辞或法律严谨条款的文本。",
+        steps: [
+          "先诊断 3 类异味：超长未分段段落、空洞修饰语/AI 套话（“值得注意的是/赋能/全方位”）、逻辑衔接断层。",
+          "执行瘦身改写：一段一主题、先给一句核心结论、主动语态替代被动语态、删掉不增加信息的铺垫。",
+          "保持原作者人称与口吻，简短列出删改了哪些冗余。"
+        ],
+        pitfalls: [
+          "删减过度把关键限定条件和边界前提也一并删丢了。",
+          "把有个人辨识度的文字洗成了千篇一律的公文腔。"
+        ],
+        pairs: ["Minto Pyramid（先调通篇结构）", "/logic fix（同步修补逻辑漏洞）"]
+      },
+      {
+        id: "winfy",
+        title: "WINFY 跨边界极简需求对齐",
+        en: "What I Need From You (WINFY)",
+        source: "liberating-structures",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "create",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "别再含糊地说“请多多配合”——用一句话说清“为了推进 X，我需要你具体交付 Y”，并要求对方只给 4 种清晰答复之一。",
+        when: "跨团队协作、上下游接口扯皮、或给协作者/外包提需求时，消除互相指望和模糊承诺。",
+        avoid: "单人可控事务，或还没想清楚自己到底缺什么的时候。",
+        steps: [
+          "压缩诉求为最多 2 条极具体、可验证的请求：“为了完成 [目标]，我需要你提供 [具体交付物/权限/决策]，截止 [时间]”。",
+          "请对方不要长篇辩解，只从 4 种明确答复中选一种：是（Yes）/ 否（No）/ 我会尽力试（I will try）/ 不论如何（Whatever，需澄清）。",
+          "针对“否”或“不确定”立刻商定替代边界，消除隐形阻塞。"
+        ],
+        pitfalls: [
+          "提的请求依然含糊（如“需要你们更积极支持”），无法验收。",
+          "一次性提十几条需求，把对方淹没。"
+        ],
+        pairs: ["Situation-Behavior-Impact（先对齐历史摩擦）", "Min Specs（明确协作最小底线）"]
+      },
+      {
+        id: "socratic-coaching",
+        title: "苏格拉底渐进追问引导",
+        en: "Socratic Coaching & Scaffolding",
+        source: "prompt-patterns",
+        also: [],
+        scene: "comms",
+        primitive: "metacognize",
+        goal: "digest",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "不要直接给我长篇标准答案——每次只抛 1 个直击盲区的聚焦问题，一步步逼我自己把这件事想透。",
+        when: "深入学习陌生概念、理清复杂个人决策或打磨原创观点，想靠自己真正内化而不是被动扫读 AI 输出。",
+        avoid: "赶时间查确切命令、语法报错或急需现成初稿的场景。",
+        steps: [
+          "明确告知 AI 当前主题与我的现有理解程度。",
+          "硬约束：AI 每次回复最多只提 1 个直击核心假设或薄弱环节的短问题，根据我的回答动态给小步脚手架提示。",
+          "经过 3–5 轮追问后，由我用自己的话复述总结，再让 AI 查漏补缺。"
+        ],
+        pitfalls: [
+          "AI 憋不住在提问的同时又顺手把完整答案写在下面了。",
+          "问题抛得太大太虚（“你怎么看这个领域？”），失去引导焦点。"
+        ],
+        pairs: ["Nine Whys（追问深层动机）", "Concept Map（想透后画成概念图沉淀）"]
+      },
+
+      // --- 二阶重构与 AI 工程（+4）---
+      {
+        id: "ideal-state-ladder",
+        title: "三层理想状态契约（L3 / L2 / L1）",
+        en: "Ideal State Ladder (ISA)",
+        source: "lifeos",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "动手前先对齐“什么叫真正做完”：L3 一句话终局、L2 短摘要、L1 可验证验收标准（每条绑定最便宜的校验法）。",
+        when: "启动复杂开发、重构或跨多轮协作的大任务，防止最后代码跑通了却发现根本不是自己想要的。",
+        avoid: "5 分钟就能改完且一眼看出对错的小修小补。",
+        steps: [
+          "写清三层理想状态：L3（一句话白话终局）、L2（3–5 句核心范围与边界）、L1（逐条可测试的验收标准）。",
+          "为每条验收标准绑定最便宜的校验层：代码断言/单测 → 客观判断题 → 独立模型评审 → 人工验收；无校验手段的标准禁止标完成。",
+          "中途做漂移检查：当前所有细碎改动加起来，是否还指向那句 L3 终局？"
+        ],
+        pitfalls: [
+          "把“完成标准”写成过程动作（“重构了 X 模块”）而非可观测结果（“延迟降到 Y 且 0 回归”）。",
+          "中途改了方向却不更新契约，导致文档和代码分家。"
+        ],
+        pairs: ["Verification Before Completion（按 L1 逐条验收）", "Min Specs（防止 L1 标准无限膨胀）"]
+      },
+      {
+        id: "errata-hillclimb",
+        title: "摩擦账本与留出集爬山（实证迭代）",
+        en: "Errata → HillClimb (Held-Out PK)",
+        source: "lifeos",
+        also: [],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别凭感觉改 Prompt 或参数——先把每次不爽的原话记进摩擦账本，新旧版本在留出样本上正面 PK，打赢了才允许替换。",
+        when: "迭代 Prompt、路由策略、检索参数或工作流规则，防止“修好眼前 1 个 case，悄悄搞坏另外 5 个”。",
+        avoid: "完全没有样本基线的一次性临时对话。",
+        steps: [
+          "记账（Errata）：逐字记录触发不满的真实输入、系统当时表现与期望表现，定期聚类找最高频痛点。",
+          "留出集对照（HillClimb）：准备包含正例与防误触对照组（Control Request）的留出样本集。",
+          "正面 PK：新改动必须与旧版同场盲测，只在核心指标严格胜出且无回归时才替换上线，并将胜出条件固化为回归用例。"
+        ],
+        pitfalls: [
+          "只拿刚发现的那 1 个 Bad Case 当测试集，改完过拟合却不知道其他题全退化了。",
+          "只看模型互相打分说好，不拿真实人类标注做准绳。"
+        ],
+        pairs: ["Rubric-Driven Critique（统一 PK 评分标准）", "After Action Review（迭代复盘）"]
+      },
+      {
+        id: "fresh-brain-reset",
+        title: "同错两次换新大脑（断沉没成本）",
+        en: "Fresh-Brain Reset",
+        source: "lifeos",
+        also: ["superpowers"],
+        scene: "engineering",
+        primitive: "metacognize",
+        goal: "debug",
+        clarity: ["conflicted"],
+        action_type: "show_checklist",
+        invitation: "同一个 Bug 或方案已经连续修两次都没好——立刻停手！清空历史尝试上下文，只带原始症状和证据换一个全新独立视角重查。",
+        when: "和 AI 在同一个长对话里反复打补丁陷入死循环，上下文已经被前几次错误假设污染。",
+        avoid: "第一次排查就有清晰进展的正常调试。",
+        steps: [
+          "触发硬止损：同一问题连续 2 次修复未果，禁止在原对话继续“再试试改这里”。",
+          "提炼极简交接包：只保留“原始输入/复现步骤 + 真实报错/现象 + 已验证排除的 2 个客观事实”，**故意隐去之前曲折的猜测过程**。",
+          "新开干净会话（或换另一厂商模型）从零独立诊断，往往一轮就能看出原对话里的盲区假设。"
+        ],
+        pitfalls: [
+          "把 50 轮充满错误猜测的旧聊天记录全贴进新会话，把新大脑也一起污染了。",
+          "因为沉没成本心理“再试最后一次就好”一直拖到第 6 次。"
+        ],
+        pairs: ["Systematic Debugging（新会话严格按根因流程查）", "First Principles（剥离历史包袱）"]
+      },
+      {
+        id: "tdd-red-green-refactor",
+        title: "红-绿-重构 TDD 铁律",
+        en: "Red-Green-Refactor TDD",
+        source: "superpowers",
+        also: [],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "没亲眼见过测试红灯失败，你怎么证明这个测试真的测到了你的改动？——先写失败测试（红），再写最小实现（绿），最后重构。",
+        when: "编写核心业务逻辑、修复容易复发的回归 Bug、或维护关键数据管线与校验器。",
+        avoid: "纯一次性探索原型 UI 布局（原型跑通决定留下来后再补测）。",
+        steps: [
+          "RED：先针对目标行为或 Bug 症状写出最小测试，运行并亲眼确认它因预期原因失败。",
+          "GREEN：只写刚好让测试通过的最简代码，拒绝顺手过度设计。",
+          "REFACTOR：在测试全绿的保护网下清理冗余结构，再次跑全量测试确认零回归。"
+        ],
+        pitfalls: [
+          "先写完代码再补写测试，测试一把就绿，根本没验证它是否真能抓出故障。",
+          "修 Bug 时不先复现红灯测试，导致两周后同类回归悄然复发。"
+        ],
+        pairs: ["Verification Before Completion（交付前新鲜跑绿）", "Simplify（绿灯保护下安全化简）"]
+      },
+
+      // ==================== 第三轮精选扩充（20 条，累计 80 条） ====================
+
+      // --- 决策与权衡（+2）---
+      {
+        id: "integrated-autonomy",
+        title: "整合与自治张力平衡",
+        en: "Integrated ~ Autonomy",
+        source: "liberating-structures",
+        also: [],
+        scene: "decision",
+        primitive: "converge",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "在这套系统或团队里，哪些底线必须“全局强统一（Integrated）”，哪些空间必须“完全放权自治（Autonomy）”？",
+        when: "设计多模块架构、插件生态、公开/私有库隔离或团队协作规范，在“一管就死”与“一放就乱”之间摇摆。",
+        avoid: "单人单文件、不存在层级与边界分工的小任务。",
+        steps: [
+          "把当前所有决策点/规则列出来，画出“全局统一收益”与“局部灵活收益”两条轴。",
+          "划出极简的“必须全局统一层”（如统一数据契约、安全红线、核心协议），其余全部划入“局部自治层”（如自定义扩展、私有覆写）。",
+          "检查两层接口：局部自治的改动是否保证绝不破坏全局主干？"
+        ],
+        pitfalls: [
+          "把所有细节都收归全局统一，导致扩展成本极高、没人愿意用。",
+          "连底层数据契约和接口都不统一，最后集成时彻底失控。"
+        ],
+        pairs: ["Min Specs（把全局统一层压到最小）", "Wicked Questions（先显化统一与自由的悖论）"]
+      },
+      {
+        id: "hitl-checkpoints",
+        title: "人机介入闸口设计（HITL）",
+        en: "Human-in-the-Loop Checkpoints",
+        source: "prompt-patterns",
+        also: ["lifeos"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把自动化流程拆开：哪些可逆低风险步骤可以放手让 AI 全自动跑，哪几个不可逆闸口必须暂停等人类亲手拍板？",
+        when: "设计 AI Agent 工作流、自动化脚本、批量内容发布或自动交易/部署系统，平衡效率与安全底线。",
+        avoid: "纯只读查询、零副作用的分析任务（过度审批只会制造无效摩擦）。",
+        steps: [
+          "列出流程中每一步动作的“可逆性”与“外溢影响”（如发消息、删数据、花钱、推送公开仓库）。",
+          "把高风险/不可逆节点设为硬性 HITL 闸口：AI 必须先展示预览/干跑结果（Dry Run）与回滚方案，拿到明确确认后再执行。",
+          "其余可逆中间步骤全部放行自动跑，减少无意义的弹窗打扰。"
+        ],
+        pitfalls: [
+          "每一步都弹窗问“是否继续”，引发审批疲劳，最后人类闭眼全点同意。",
+          "忘记在对外发送/发布/扣费节点设闸口，导致静默酿成事故。"
+        ],
+        pairs: ["Hard Choice Model（按影响分级）", "create_threat_model（识别高危外溢节点）"]
+      },
+
+      // --- 破僵局与行动（+4）---
+      {
+        id: "troika-consulting",
+        title: "三人同行盲区咨询（静音旁听）",
+        en: "Troika Consulting",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "evaluate",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "让我先一口气讲完我的真实困境，然后我“转身静音”——由两位风格迥异的旁观顾问直接互相讨论我的盲区，不顾忌我的面子。",
+        when: "独自钻牛角尖、陷入当局者迷，直接问 AI 往往得到客套迎合，需要用“旁观者互聊”的抽离视角照镜子。",
+        avoid: "只需要查一个明确事实或执行既定命令。",
+        steps: [
+          "我用 1 段话诚实陈述核心卡点、已试过的方法和真正害怕的东西。",
+          "AI 扮演两位立场互补的顾问（如“极度务实的落地派”与“擅长挖底层假设的批判派”），假装我已转身听不见，彼此直接对话剖析我的盲区、隐藏执念与 3 条反常规出路。",
+          "最后切回我本人视角，只挑出最刺痛但也最有启发的 1–2 点决定下一步。"
+        ],
+        pitfalls: [
+          "两位顾问观点高度雷同，沦为换个马甲的普通建议列表。",
+          "顾忌礼貌不敢戳破当事人最明显的自我欺骗。"
+        ],
+        pairs: ["Advanced Elicitation & Party Mode（多人多角色碰撞）", "15% Solutions（选出一条立刻行动）"]
+      },
+      {
+        id: "create-better-frame",
+        title: "认知叙事框架重构",
+        en: "create_better_frame",
+        source: "fabric",
+        also: [],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "我现在感到焦虑、委屈或卡死，其实是默认套了哪套“旧叙事框架”？如果换 3 套更高维、更有掌控感的新框架看这件事，局面会怎么变？",
+        when: "陷入负面情绪内耗、被别人的定义牵着鼻子走、或觉得当前处境是死局时。",
+        avoid: "存在客观硬件/物理/代码故障需要直接修补（先修故障，别靠心理重构掩盖问题）。",
+        steps: [
+          "识别并命名当前困住自己的隐含旧框架（例如“我必须一次做完美，否则就是失败”）。",
+          "从不同维度提出 3 个基于客观事实、但更具建设性与行动张力的新框架（如实验者框架、长期复利框架、系统设计者框架）。",
+          "对比每个新框架会立刻改变哪些情绪反应与具体行动选择，挑出最契合当下的一套。"
+        ],
+        pitfalls: [
+          "沦为脱离现实的盲目鸡汤或阿 Q 式自我安慰。",
+          "换完框架没有对应的新动作，两小时后又滑回旧习惯。"
+        ],
+        pairs: ["Abstraction Laddering（从更高层级看问题）", "Wicked Questions（把冲突转成张力）"]
+      },
+      {
+        id: "25-10-crowdsourcing",
+        title: "25/10 大胆点子快速筛选",
+        en: "25/10 Crowdsourcing",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "create",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "如果失败零成本且你有十倍胆量，你会提出哪 10 个“大胆到有点吓人”的破局点子？然后按 1–5 分冷酷淘汰，只留最高分 Top 2。",
+        when: "方案越来越平庸保守、只敢做 5% 微调，需要强行拉高创意上限再快速收敛。",
+        avoid: "强合规、零容错的保守维护场景。",
+        steps: [
+          "第一步（极度发散）：写下 8–10 个大胆、反常规、能带来量级跃升的破局动作（禁止出现温和改良项）。",
+          "第二步（冷酷打分）：从“潜在杠杆 × 真实可行切口”双维度给每条打 1–5 分，不许打中庸分凑合。",
+          "第三步（聚焦落地）：只保留得分最高的前 2 条，立刻拆出最小低成本验证步骤。"
+        ],
+        pitfalls: [
+          "提出的全是安全无聊的常规想法，根本没达到“大胆”的门槛。",
+          "只发散不淘汰，最后留下一堆宏大空想。"
+        ],
+        pairs: ["Zwicky Box（系统化生成反常规组合）", "Confidence Determines Speed vs. Quality（低成本快验）"]
+      },
+      {
+        id: "attention-budget-vigil",
+        title: "注意力预算与打扰分级治理",
+        en: "Attention Budget & Vigil Triage",
+        source: "lifeos",
+        also: [],
+        scene: "unstuck",
+        primitive: "compress",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "show_checklist",
+        invitation: "把所有消息、告警、提醒和待办按严重度硬分级——你的每日“允许被打断预算”是多少？哪些该进静默摘要，哪些该 72 小时去重？",
+        when: "信息过载、通知弹窗不断打断深度工作、或设计常驻提醒/监控/陪伴工具时防骚扰。",
+        avoid: "需要即时响应的急救/值班事故通道（但仍需去重防告警风暴）。",
+        steps: [
+          "建立统一分级：Critical/High（真正需要立刻打断）、Medium（归入每日/每周定时摘要）、Low（只留面板，绝不推送）。",
+          "设定硬性保护：每日主动打断上限、共享免打扰时段、同类事件 72 小时不重复提醒。",
+          "区分“真故障（需提醒+修复指引）”与“我主动拒绝/不关心的项（永久静默）”。"
+        ],
+        pitfalls: [
+          "把所有系统提示都设成 High，导致重要提醒被噪音淹没。",
+          "只靠意志力克制不看手机，不从机制上设打扰预算。"
+        ],
+        pairs: ["Eisenhower Matrix（切分真重要与伪紧迫）", "Ecocycle Planning（砍掉消耗精力的僵尸项）"]
+      },
+
+      // --- 诊断与系统思考（+4）---
+      {
+        id: "five-whys",
+        title: "五问根因链（追到流程修复）",
+        en: "Five Whys",
+        source: "thinking-toolkit",
+        also: ["untools"],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "debug",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "针对这次具体事故，顺着因果链连续追问“为什么会发生？”——别停在“某人粗心”，一直追到可以固化的流程/系统缺口。",
+        when: "单次具体故障、线上失误或交付翻车后，需要快速把因果链追到底层可修复的流程或代码约束（区别于 Nine Whys 挖个人动机）。",
+        avoid: "多因交织的复杂宏观系统问题（先用 Ishikawa 或 Issue Trees 枚举分支，再对最强分支用 Five Whys）。",
+        steps: [
+          "用客观可观测的事实写下具体故障现象（避免夹带指责）。",
+          "连续追问“为什么会发生上一层现象？”（通常 3–6 次，以证据为准，不硬凑 5 次），遇到分支时标出并行原因。",
+          "当追到“某人忘了/没注意”时再多问一层“为什么系统允许人忘掉？”，最终落到可自动化的流程/代码护栏。"
+        ],
+        pitfalls: [
+          "停在“人的失误”就结案，没有改造防呆机制。",
+          "在缺少证据时靠脑补编造因果链。"
+        ],
+        pairs: ["Ishikawa Diagram（多因先枚举）", "Iceberg Model（识别重复模式背后结构）"]
+      },
+      {
+        id: "panarchy-cross-scale",
+        title: "跨尺度嵌套周期分析",
+        en: "Panarchy (Cross-Scale Dynamics)",
+        source: "liberating-structures",
+        also: [],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把“个人/日常 → 项目/产品 → 团队/组织 → 行业大周期”四层叠在一起看：是上层大周期在压制创新，还是底层小实验正在撬动上层变革？",
+        when: "单看局部很努力却怎么都推不动，需要跳出来看上下层级系统之间的相互牵制与共振时机。",
+        avoid: "纯局部封闭技术题，不受外部上下游层级影响。",
+        steps: [
+          "画出 3–4 个嵌套尺度（如：单个功能 → 整个产品 → 所在行业生态）。",
+          "标出每一层目前分别处于“孕育 / 成熟 / 僵化 / 更新”哪个阶段。",
+          "识别跨层相互作用：上层僵化如何锁死下层？下层哪个敏捷试点能借上层松动窗口（Revolt / Remember）撬动全局？"
+        ],
+        pitfalls: [
+          "只埋头优化底层细节，没看见所在上层行业/平台已经进入衰退期。",
+          "把所有困难都推给宏观大环境，放弃底层能撬动的小切口。"
+        ],
+        pairs: ["Ecocycle Planning（单层周期盘点）", "Critical Uncertainties（行业层情景推演）"]
+      },
+      {
+        id: "taxonomy-maturity-model",
+        title: "分类法与成熟度模型构建",
+        en: "Taxonomy & Maturity Model Builder",
+        source: "prompt-patterns",
+        also: [],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "把这堆杂乱无章的知识、能力或产品阶段，整理成一套“正交无重叠的分类法”或“L1 到 L5 可观测的演进阶梯”。",
+        when: "需要把零散经验沉淀成体系框架、规划产品演进路线图、或评估当前能力处在第几阶段。",
+        avoid: "只有 3–5 个简单条目的临时清单（强行造 L1–L5 模型是过度设计）。",
+        steps: [
+          "明确分类目的与单一划分轴（防混合维度导致分类交叉重叠）。",
+          "若建分类法：给出 4–7 个互斥类别 + 边界判定规则 + 反例；若建成熟度模型：定义 L1–L5 每级的“可观测标志、核心瓶颈与跃迁触发条件”。",
+          "拿 5 个真实边界案例做压力测试，看是否每个都能唯一、无歧义地归位。"
+        ],
+        pitfalls: [
+          "分类维度混杂（同时按人群、按技术、按阶段分），导致一件事同时属于三类。",
+          "成熟度等级只写空洞形容词（“初级/中级/高级”），没有可观测的跃迁判据。"
+        ],
+        pairs: ["Concept Map（画清概念间语义关系）", "Issue Trees（MECE 校验）"]
+      },
+      {
+        id: "extract-predictions",
+        title: "可验证预测与赌注提取",
+        en: "extract_predictions",
+        source: "fabric",
+        also: [],
+        scene: "diagnose",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "剥掉所有模糊的“可能/也许/长期来看”——这位专家或这份报告究竟押了哪些“有具体时间窗口、到期能验真假”的硬预测？",
+        when: "读完行业趋势预测、投资分析、播客访谈或自己立战略判断时，把模糊预言变成可追踪、可校准的记录。",
+        avoid: "纯历史复盘或操作手册（不包含对未来的判断）。",
+        steps: [
+          "抽出文中所有明示或隐含的未来断言。",
+          "为每条补齐 4 要素：具体预测内容、验证时间窗口、客观证伪/证实标准、原文隐含置信度。",
+          "单独标出那些“永远无法证伪的算命式废话”，只把可验证的硬预测留档用于后续复盘校准。"
+        ],
+        pitfalls: [
+          "把不可证伪的模糊趋势词（“AI 将深刻改变行业”）当成有效预测收录。",
+          "只记预测不设到期回看机制，永远不知道谁的判断真正靠谱。"
+        ],
+        pairs: ["analyze_claims（同步评估预测依据）", "After Action Review（到期复盘校准）"]
+      },
+
+      // --- 批判与论证审计（+4）---
+      {
+        id: "counterexample-boundary",
+        title: "反例与极端边界压测",
+        en: "Counterexample & Boundary Condition",
+        source: "prompt-patterns",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "你总结的这条规律/规则/代码逻辑，在什么极端输入、反向场景或隐藏边界条件下会立刻崩塌失效？",
+        when: "刚提出一条看似优雅的通用原则、算法策略、定价规则或代码分支，想在落地前迅速找到它的适用边界。",
+        avoid: "尚未形成明确规则或假说的早期探索期。",
+        steps: [
+          "把待测规则/结论写成清晰的“如果 A 则 B”或全称陈述。",
+          "刻意构造 3–5 个反例与极端边界条件（空值、超大/超小量级、并发竞态、恶意输入、反向激励用户）。",
+          "针对每个击穿规则的反例，明确选择：修补规则、缩小适用范围声明，或显式列为不支持的边界。"
+        ],
+        pitfalls: [
+          "只拿最温柔、最符合预期的常规案例验证自己。",
+          "找到反例后只说“那是极少数情况”，却不把它写进明确边界条件。"
+        ],
+        pairs: ["/logic review（检验论证严密性）", "Red-Green-Refactor TDD（把边界反例写成单测）"]
+      },
+      {
+        id: "analyze-debate",
+        title: "正反辩论深度拆解",
+        en: "analyze_debate",
+        source: "fabric",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "digest",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "剥掉双方互怼的情绪和口水：正反双方各自最强的 3 个论点是什么？他们真正打架的核心分歧点（Crux）到底在哪？",
+        when: "观看技术路线之争、社区争议讨论、两人争执或自己内心左右互搏，想迅速看穿实质分歧而非各打五十大板。",
+        avoid: "单方面信息源、不存在对立观点的纯说明文。",
+        steps: [
+          "用钢铁人原则分别重构正方与反方的最强核心论证（剥离情绪攻击与稻草人）。",
+          "定位唯一或最关键的“分歧核心（Crux）”：双方到底是在事实证据上分歧、在价值观权重上分歧，还是在时间尺度上分歧？",
+          "指出双方各自回避了对方哪个最强反驳，以及需要什么新证据才能一锤定音。"
+        ],
+        pitfalls: [
+          "各打五十大板说“双方都有道理”，没有指出真正的核心分歧点（Crux）。",
+          "因为个人立场偏爱，把一方写得像智者、另一方写得像蠢货。"
+        ],
+        pairs: ["Conflict Resolution Diagram（找破除对立的第三条路）", "/logic review（检验双方谬误）"]
+      },
+      {
+        id: "six-lens-prompt-smell",
+        title: "六透镜 Prompt 与文档体检",
+        en: "Six-Lens Prompt Smell Check",
+        source: "bmad-method",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "把你写的 Prompt、Skill 或规范文档过一遍六透镜：有没有啰嗦长段？有没有用全大写吼模型而非讲清 Why？有没有历史补丁味和自相矛盾？",
+        when: "打磨 Glint 认知卡片、编写 Agent Skill / System Prompt 或重构项目规范文档前做质检。",
+        avoid: "一次性随手发给 AI 的 2 行短消息。",
+        steps: [
+          "1. 精炼（Leanness）：一段一主题，解释 Why 替代全大写 MUST/NEVER，一行格式能锁死形状就砍掉多余长示例。",
+          "2. 无状态与单源（SSOT）：删掉“替代旧版 X / 不再 Y”等历史补丁词，检查同文件与兄弟文档有无自相矛盾。",
+          "3. 确定性与触发器边界：能用脚本校验的别靠文字叮嘱；触发描述只写“何时用”，正文不重复啰嗦触发条件。"
+        ],
+        pitfalls: [
+          "每次踩坑就在旧 Prompt 末尾追加一条“绝对不要 X！”，最后越补越长且前后打架。",
+          "把复杂流程摘要剧透进触发描述，导致模型扫一眼描述就不读正文。"
+        ],
+        pairs: ["Min Specs（砍到最小必要规则）", "improve_writing / analyze_prose（同步文风瘦身）"]
+      },
+      {
+        id: "honest-degradation-audit",
+        title: "诚实降级与反伪造审计",
+        en: "Honest Degradation (Unmeasured ≠ Pass)",
+        source: "lifeos",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "你的系统、仪表盘或评测脚本里，有没有“其实根本没跑检查，却默认显示绿灯/通过”的虚假安全感？",
+        when: "设计健康检查、评测基准、监控看板、Fallback 降级逻辑或审查 AI 汇报结果时。",
+        avoid: "纯静态展示页，不涉及状态判断与校验逻辑。",
+        steps: [
+          "审查所有状态输出：严格区分 `PASS（实测通过）`、`FAIL（实测失败）`、`NOT RUN / UNMEASURED（未运行/缺数据）` 与 `DECLINED（用户主动关闭）`。",
+          "审查降级路径：当外部依赖缺失（如本地模型未启、第二厂商不可用）时，结果必须显式标注降级状态，绝不把降级结果包装成满血结论。",
+          "审查空态显示：无数据时展示清晰横杠或引导空态，严禁渲染假样本数据或默认绿灯。"
+        ],
+        pitfalls: [
+          "在 try/except 里吞掉异常直接返回 True 或空成功，掩盖真实故障。",
+          "新评委规则没和人类标注对齐，仅靠模型自评一致就上线阻塞。"
+        ],
+        pairs: ["Verification Before Completion（交付前核验）", "create_threat_model（安全失效闭环 Fail-Closed）"]
+      },
+
+      // --- 提炼、写作与沟通（+3）---
+      {
+        id: "layered-explanation",
+        title: "三层递进概念转译",
+        en: "Layered / Multi-Level Explanation",
+        source: "prompt-patterns",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "digest",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "把同一个硬核概念按“直觉类比（30 秒听懂）→ 核心机制（从业者够用）→ 边界与陷阱（专家级）”三层剥开讲透。",
+        when: "快速吃透一个复杂新技术/金融/认知概念，或需要向非技术背景的老板/客户/用户讲清底层方案。",
+        avoid: "受众背景完全单一且只需要精确接口规范的场景。",
+        steps: [
+          "Layer 1（直觉层）：用 1 个精准日常类比 + 2 句话讲清“它解决什么问题”，零专业术语。",
+          "Layer 2（机制层）：讲清核心组件、数据流与为什么比旧做法好，给出 1 个真实应用场景。",
+          "Layer 3（边界层）：指出该类比在哪里失效、真实工程里的主要权衡代价与常见误用陷阱。"
+        ],
+        pitfalls: [
+          "只讲 Layer 1 的类比却不指出类比失效的边界，导致听众产生严重误解。",
+          "三层只是换了字数长短重复同一句话，信息深度没有递进。"
+        ],
+        pairs: ["Concept Map（梳理概念关系）", "Socratic Coaching（讲完后反问检验是否真懂）"]
+      },
+      {
+        id: "create-story-explanation",
+        title: "故事化叙事转译",
+        en: "create_story_explanation",
+        source: "fabric",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把这份干巴巴的技术方案、产品价值或复盘教训，翻译成一个有具体人物、冲突转折和画面感的短故事，让听众过耳不忘。",
+        when: "写演讲稿、产品发布介绍、Pitch Deck、深度文章开头，或需要让非专业听众立刻产生代入感。",
+        avoid: "严谨的 API 文档、事故排障日志或法律条款（此时需要零歧义精确表达）。",
+        steps: [
+          "锁定一个真实具象的主角（用户/开发者）与他原本卡住的痛苦日常场景。",
+          "制造清晰冲突与转折：旧方法为什么在这里彻底失灵？引入核心概念/方案后瞬间发生了什么可感知的改变？",
+          "收尾用一句话点出故事背后的核心原理，确保故事服务于主旨而非喧宾夺主。"
+        ],
+        pitfalls: [
+          "编造虚假悬浮的“小明是一家大厂员工”式 AI 尬聊故事。",
+          "故事太长、铺垫太久，听众看完忘了你到底想说明什么观点。"
+        ],
+        pairs: ["Minto Pyramid（结论先行+故事佐证）", "improve_writing / analyze_prose（去 AI 味）"]
+      },
+      {
+        id: "master-prompt-qc",
+        title: "主公式拼装与 9 项 Prompt 质检",
+        en: "Master Prompt Formula & 9-Point QC",
+        source: "prompt-patterns",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "把你随手写的一句模糊需求，按 8 槽位主公式扩写为高命中率指令，发出去前快速过一遍 9 项质检清单。",
+        when: "准备向强 LLM 发起一次高价值、耗时较长或需要精准格式交付的复杂任务，不想来回返工 5 轮。",
+        avoid: "简单闲聊或已封装好的现成专用卡片。",
+        steps: [
+          "按 8 槽位补齐缺项：角色（Role）、核心任务（Task）、必要背景（Context）、目标受众（Audience）、语气（Tone）、硬约束（Constraints）、输出格式（Format）、自检标准（Quality Criteria）。",
+          "过 9 项 QC 清单：任务清晰？受众明确？背景够用？格式锁死？边界/约束写清？证据要求到位？语气合适？质量标尺明确？包含交付前复核步骤？",
+          "剔除多余废话，只保留对本次结果真正产生影响的槽位。"
+        ],
+        pitfalls: [
+          "机械填满所有 8 个槽位，把简单任务写成 500 字八股文。",
+          "忘了写“输出格式”和“质量验收标准”，导致 AI 自由发挥跑偏。"
+        ],
+        pairs: ["Six-Lens Prompt Smell Check（完成后再瘦身）", "Evidence & Uncertainty Guardrails（叠加防幻觉）"]
+      },
+
+      // --- 二阶重构与 AI 工程（+3）---
+      {
+        id: "ticket-is-the-spec",
+        title: "决策落盘与即时切片（Ticket as Spec）",
+        en: "The Ticket Is the Spec (Just-in-Time Slicing)",
+        source: "bmad-method",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "聊天窗口关了上下文就丢了——怎么把关键决策沉淀成单一本地规格文件，并且只把“即将开工的这一块”切细、远期保持精瘦？",
+        when: "跨多天、多会话推进一个复杂项目，防止每次新开 AI 对话都要重新解释背景、或过早把 3 个月后的细节写死浪费时间。",
+        avoid: "单次会话内 30 分钟就能收尾的一次性小任务。",
+        steps: [
+          "在仓库建立轻量层级：`目标总纲（Initiative） → 可独立验收的模块（Epic） → 最小端到端任务（Story）`。",
+          "即时切片（Just-in-Time）：只把当前马上要做的 Epic 展开为带明确验收标准和依赖箭头的 Story，后续 Epic 只留 3 行大纲。",
+          "每次关键决策或范围变更直接原地更新该规格文件，新会话永远先读它，不翻旧聊天记录。"
+        ],
+        pitfalls: [
+          "一开始就把未来半年的 50 个 Story 全部写满细节，需求一变全成废纸。",
+          "改了代码却不更新规格文件，导致文档迅速腐烂失去信任。"
+        ],
+        pairs: ["Ideal State Ladder (L3/L2/L1)（对齐总纲终局）", "Brainstorming & Right-Sized Rigor（匹配粒度）"]
+      },
+      {
+        id: "prompt-chaining-artifact",
+        title: "多步 Prompt 链与显式产物交接",
+        en: "Prompt Chaining & Artifact Handoff",
+        source: "prompt-patterns",
+        also: ["thinking-toolkit"],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别指望一条巨型 Prompt 一口气干完调研、架构、写作和审计——拆成 2–4 个串行阶段，规定每一步必须吐出什么显式产物（Artifact）交给下一步。",
+        when: "单条 Prompt 塞了太多目标导致 AI 顾此失彼、漏步骤或质量严重稀释。",
+        avoid: "单一原子操作就能高质量完成的任务（强行拆链会增加延迟与传递损耗）。",
+        steps: [
+          "按认知阶段切分（通常 ≤3 步，如：提取骨架 → 批判压测 → 最终改写），每步只干一件事。",
+          "显式定义步间交接产物（Artifact）：如结构化列表、准则表、假说清单、诊断裁决表，而不是把整段散文直接往下传。",
+          "每步交接处设置轻量检查点（格式对不对？有没有漏掉关键约束？），避免错误逐级放大。"
+        ],
+        pitfalls: [
+          "拆得太碎（拆成 10 步），导致上下文断裂、成本和延迟飙升。",
+          "上一步产出含糊不清，下一步直接基于垃圾输入继续发挥。"
+        ],
+        pairs: ["Human-in-the-Loop Checkpoints（在高危交接处设人工闸口）", "Master Prompt Formula & 9-Point QC（打磨单步指令）"]
+      },
+      {
+        id: "subagent-fresh-isolation",
+        title: "子任务隔离与干净上下文执行",
+        en: "Subagent Fresh Context & Workspace Isolation",
+        source: "superpowers",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "大任务别全塞在同一个越来越脏的会话和工作分支里——怎么拆成 2–5 分钟独立切片，用隔离分支和干净上下文并行/串行推进并逐个验收？",
+        when: "用 Claude Code / Cursor / Codex 等 Agent 推进多文件重构、并行调研或高风险改动，避免上下文污染与分支冲突。",
+        avoid: "只改 1 个小文件、10 行代码就能搞定的简单修改。",
+        steps: [
+          "环境隔离：先在独立 Git worktree/分支拉起干净测试基线，确认改前全绿再动手。",
+          "任务切片：把大计划切成彼此解耦、单步 2–5 分钟可验证的小切片，每个子任务只喂最小必需上下文（不把无关历史全塞进去）。",
+          "两阶段验收：每个切片完成后先查是否符合规格（Spec Compliance），再查代码质量与实测输出，全部通过再合并主线。"
+        ],
+        pitfalls: [
+          "给并行子 Agent 分配了修改同一批文件的重叠任务，导致合并冲突一团糟。",
+          "只看子 Agent 口头汇报“已完成”，不检查真实 git diff 和测试输出。"
+        ],
+        pairs: ["Verification Before Completion（逐切片验证）", "Fresh-Brain Reset（卡壳立刻换干净上下文）"]
+      },
+
+      // ==================== 第四轮收官扩充（20 条，累计 100 条） ====================
+
+      // --- 决策与权衡（+3）---
+      {
+        id: "reversibility-gate",
+        title: "可逆性闸口（单向门 vs 双向门）",
+        en: "Reversibility Gate (One-Way vs Two-Way Doors)",
+        source: "thinking-toolkit",
+        also: ["lifeos", "bmad-method"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "如果走错了这步，退回来的代价是“5 分钟回滚（双向门）”，还是“泼出去的水收不回（单向门）”？",
+        when: "团队或自己面对抉择时陷入拖延（把可逆小事当大事反复论证），或反之对不可逆架构/契约/对外发布草率拍板。",
+        avoid: "后果极其明显且无需权衡的日常操作。",
+        steps: [
+          "判断可逆性：如果决定错了，撤销并恢复原状需要多少时间、金钱、信任或数据成本？",
+          "双向门（可逆）：定好回滚机制与止损信号，立刻选默认最优项推进，用真实反馈代替纸上争论。",
+          "单向门（不可逆或高回退成本）：强制切换 Deep Pass——补齐反证检视、敏感性分析与外部二审后再落子。"
+        ],
+        pitfalls: [
+          "拿重型单向门流程去审一个随时可改的 UI 文案或参数。",
+          "把涉及公开 API、数据库 Schema、隐私泄露的单向门错当成双向门。"
+        ],
+        pairs: ["Hard Choice Model（校准投入精力）", "Inversion（单向门必做事前验尸）"]
+      },
+      {
+        id: "sensitivity-analysis",
+        title: "敏感性与脆弱假设压测",
+        en: "Sensitivity Analysis",
+        source: "prompt-patterns",
+        also: ["thinking-toolkit"],
+        scene: "decision",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把支撑你当前结论的所有估算和权重摆出来——哪 1–2 个参数只要变动 20%，整个最优方案就会彻底翻转？",
+        when: "做完财务测算、权重打分、技术选型或增长预测后，想看清结论究竟有多结实、最怕哪条假设出错。",
+        avoid: "纯定性且没有明确核心变量与备选排序的场景。",
+        steps: [
+          "列出得出当前结论所依赖的 3–5 个关键变量或主观权重。",
+          "每次只改动其中 1 个最不确定的变量（向上/向下波动合理区间），观察结论或排名是否发生翻转。",
+          "锁定会触发结论翻转的“高敏感变量”，把全部调研精力优先砸在验证这 1–2 个变量上。"
+        ],
+        pitfalls: [
+          "对根本不影响决策结果的低敏感参数反复纠结精确到小数点后两位。",
+          "同时改动五个变量，看不清究竟是谁导致了结果翻转。"
+        ],
+        pairs: ["Decision Matrix（检验打分稳健性）", "Fermi Estimation（带入上下界区间测试）"]
+      },
+      {
+        id: "regret-minimization",
+        title: "长期情景与最小遗憾框架",
+        en: "Scenario & Regret Minimization",
+        source: "prompt-patterns",
+        also: ["thinking-toolkit"],
+        scene: "decision",
+        primitive: "converge",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把时间拉长到 3 年、10 年后回头看：忽略眼前的面子和短期阵痛，选哪条路未来后悔的概率和程度最低？",
+        when: "面临职业转型、重大人生选择、长期方向取舍，短期恐惧与长期渴望剧烈拉扯时。",
+        avoid: "纯技术实现选型或短期日常排期。",
+        steps: [
+          "写下纠结中的 2–3 个长期方向，剥离当下 1 个月内的情绪噪音（如怕丢脸、怕麻烦、沉没成本）。",
+          "分别模拟 5–10 年后的两个情景：“如果当年选了 A 且失败了，我会后悔尝试过吗？” vs “如果当年没选 A，我会一直遗憾吗？”",
+          "标出可承受的最坏底线（Downside Cap），在守住底线的前提下选长期遗憾最小的路径。"
+        ],
+        pitfalls: [
+          "拿“不想遗憾”当借口，完全忽视真实的生存底线与不可承受的财务/健康风险。",
+          "把短期冲动包装成长期梦想。"
+        ],
+        pairs: ["Hard Choice Model（明确不可通约的价值承诺）", "Backcasting（选定后从终局倒推）"]
+      },
+
+      // --- 破僵局与行动（+3）---
+      {
+        id: "what-if-constraint-removal",
+        title: "极限约束反转（What-If 破框）",
+        en: "What-If & Extreme Constraint Flip",
+        source: "prompt-patterns",
+        also: [],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "如果把预算砍成 0、时间压缩成 1 天，或者反过来把资源放大 10 倍——你原本的设计里哪些东西瞬间暴露为多余，又会逼出什么全新解法？",
+        when: "方案陷入常规渐进式小修小补，想用极端假设条件把隐藏的突破口逼出来。",
+        avoid: "已经在严格按既定合同/SLA 交付的收尾阶段。",
+        steps: [
+          "针对当前方案设定 3 组极限 What-If 约束：极度稀缺（如只能用 10% 时间/零外部依赖）、极度充裕（10 倍资源）、强制反转（不能用当前核心手段）。",
+          "在每种极限条件下强迫给出一个仍然能交付核心价值的完整解法。",
+          "把极限条件逼出来的反常识灵感，折回现实约束中吸收改造原方案。"
+        ],
+        pitfalls: [
+          "只是随口说“那就不可能做到”，拒绝在极限约束下动脑找替代路径。",
+          "想完天马行空的 What-If 没有拉回现实约束落地。"
+        ],
+        pairs: ["First Principles（借极限约束剥离假前提）", "Min Specs（留下最硬核的最小解法）"]
+      },
+      {
+        id: "safe-to-fail-probes",
+        title: "安全试错探针（复杂域并行小实验）",
+        en: "Safe-to-Fail Probes & Improv Prototyping",
+        source: "liberating-structures",
+        also: ["thinking-toolkit"],
+        scene: "unstuck",
+        primitive: "diverge",
+        goal: "create",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "既然在复杂局势里靠分析算不出唯一答案，怎么设计 3 个彼此独立、失败零伤痛的小探针同时丢进真实环境，看哪个冒出正向信号再加注？",
+        when: "处于 Cynefin 复杂域（新产品方向、未知用户心理、组织变革），讨论再久也无法证明谁对，必须用低成本真实验证。",
+        avoid: "探针一旦失败会造成不可逆伤害或严重信任损失（那就不是 safe-to-fail）。",
+        steps: [
+          "设计 2–3 个方向不同甚至略带冲突的微型实验（每个投入极小、失败可立刻关停）。",
+          "实验开始前预先写死两个信号：什么可观测结果说明“放大加注（Amplify）”，什么结果说明“立刻叫停（Dampen）”。",
+          "把探针丢进真实环境跑起来，只根据实测信号调整，不被事前偏见绑架。"
+        ],
+        pitfalls: [
+          "只押注 1 个自己最喜欢的“大实验”，失败了舍不得停。",
+          "实验开始前没写放大/叫停信号，跑完以后怎么解释都觉得自己赢了。"
+        ],
+        pairs: ["Cynefin Framework（复杂域标准打法）", "Confidence Determines Speed vs. Quality（低信心极致求快）"]
+      },
+      {
+        id: "mythbusting",
+        title: "破除迷信与神圣教条证伪",
+        en: "Mythbusting (Sacred Cow Hunt)",
+        source: "liberating-structures",
+        also: [],
+        scene: "unstuck",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "在你的行业、团队或个人习惯里，有哪些“大家嘴上都奉为常识、却从来没人拿真实证据验证过”的隐形教条？",
+        when: "觉得现有套路越来越重、限制越来越多，怀疑很多“必须这样做”的规矩其实已经过时或从未成立。",
+        avoid: "经过充分血泪验证的底层安全/物理/合规红线。",
+        steps: [
+          "列出 5–8 条当前默认遵守的“常识”或“我们一直都这样做的规矩”。",
+          "逐条追问：这条规矩最初是为了解决什么历史条件？那个条件今天还存在吗？有没有反例证明不遵守它反而更好？",
+          "挑出最可疑的 1–2 条教条，设计一个小范围可控实验正面证伪它。"
+        ],
+        pitfalls: [
+          "为了叛逆而叛逆，把真正保护系统的“切斯特顿栅栏（Chesterton's Fence）”盲目拆掉。",
+          "嘴上质疑了一圈，行动上还是不敢打破任何一条旧规矩。"
+        ],
+        pairs: ["TRIZ（停止自毁旧习惯）", "First Principles（拆掉教条后从底线重建）"]
+      },
+
+      // --- 诊断与系统思考（+3）---
+      {
+        id: "competing-hypotheses",
+        title: "竞争性假说与判决性证据",
+        en: "Hypothesis Generation & Competing Explanations",
+        source: "prompt-patterns",
+        also: [],
+        scene: "diagnose",
+        primitive: "diverge",
+        goal: "debug",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "别一上来就死盯你最先想到的那个解释！强制同时列出 3 个彼此互斥的竞争假说，然后找出那 1 个能一锤定音区分它们的“判决性证据”。",
+        when: "面对异常数据波动、诡异系统故障、用户流失或他人反常行为，防止掉入确认偏误（只找支持第一个猜想的证据）。",
+        avoid: "已有直接日志/铁证锁定唯一原因的简单故障。",
+        steps: [
+          "陈述客观异常现象，强制写出至少 3 个彼此互斥、都能解释现有现象的竞争假说（H1 / H2 / H3）。",
+          "列出每条已有证据分别支持还是反驳 H1/H2/H3（重点看“哪个证据能证伪某假说”，而不是找佐证）。",
+          "设计 1 个成本最低的“判决性检验（Crucial Test）”：如果结果是 X 就淘汰 H1，如果是 Y 就淘汰 H2。"
+        ],
+        pitfalls: [
+          "只找支持自己偏爱假说的证据（确认偏误），忽略同样符合其他假说的事实。",
+          "列出的 3 个假说其实是一回事的换种说法，并不互斥。"
+        ],
+        pairs: ["Systematic Debugging（排障阶段防盲猜）", "Ishikawa Diagram（枚举候选假说池）"]
+      },
+      {
+        id: "logic-model-theory-of-change",
+        title: "变革理论与价值因果链（Logic Model）",
+        en: "Logic Model & Theory of Change",
+        source: "prompt-patterns",
+        also: [],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "把“投入 → 动作 → 直接产出 → 短期行为改变 → 长期终极影响”连成一条线——哪两节之间的箭头其实只是你的一厢情愿？",
+        when: "规划一个新项目、产品功能、学习计划或运营活动，防止陷入“动作很忙、产出很多，但根本带不来预期结果”的空转。",
+        avoid: "极简单的线性单步执行任务。",
+        steps: [
+          "按 5 栏铺开：`Inputs（投入） → Activities（做的事） → Outputs（直接交付物） → Outcomes（用户/环境实际改变） → Impact（终极目标）`。",
+          "重点拷问 `Outputs → Outcomes` 这一跳：交付了这个功能/文章之后，凭什么用户就会改变行为？隐含了哪些外部前提？",
+          "把最薄弱的因果断层标出来，优先补齐该环节的验证或改动计划。"
+        ],
+        pitfalls: [
+          "把 Output（发了 10 篇文章 / 上线了 3 个功能）错当成 Outcome（用户留存提升 / 问题真正解决）。",
+          "忽略外部竞争与环境假设，把因果链画成真空中的直线。"
+        ],
+        pairs: ["Backcasting（从 Impact 往回倒推）", "Ideal State Ladder（对齐终局与指标）"]
+      },
+      {
+        id: "decision-tree",
+        title: "无歧义分支判定树",
+        en: "Decision Tree",
+        source: "prompt-patterns",
+        also: [],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把这段绕来绕去的业务规则、排障手册或准入条件，拆成一棵每一步只有明确“是/否”分叉、绝无灰色地带的判定树。",
+        when: "编写 SOP、路由规则、权限策略、客服排障指引或复杂条件分支代码，消除文字规则里的模糊重叠。",
+        avoid: "需要多维度连续权衡打分的软性决策（改用 Decision Matrix）。",
+        steps: [
+          "抽出所有判定条件，把**区分度最高、最便宜就能判断**的条件放在根节点最上方。",
+          "每个节点只做明确无歧义的分支（是/否 或 互斥枚举），确保任何输入都能沿着唯一路径落到明确动作叶子节点。",
+          "专门检查“Else / 兜底分支”：遇到所有条件都不满足的异常输入时该怎么安全处理？"
+        ],
+        pitfalls: [
+          "分支条件之间存在重叠或遗漏边界（例如 `>10` 和 `<10` 漏掉了 `=10`）。",
+          "把昂贵耗时的判断放在树顶，浪费大量计算或人工成本。"
+        ],
+        pairs: ["Counterexample & Boundary Condition（专门查漏掉的边界分支）", "Min Specs（合并冗余分支）"]
+      },
+
+      // --- 批判与论证审计（+4）---
+      {
+        id: "logic-solve-mills-methods",
+        title: "形式逻辑与穆勒五法因果检验",
+        en: "/logic solve (Formal Validity & Mill's Methods)",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别凭直觉说“A 导致了 B”——用穆勒求同/求异/共变法或真值表把逻辑形式摊开算一遍，这个推论在形式上真的站得住吗？",
+        when: "做严谨的因果归因分析、校验复杂条件逻辑/权限组合、或拆解带隐含前提（省略三段论）的硬核论证。",
+        avoid: "纯感性创意发散或不需要形式化严谨度的日常闲聊。",
+        steps: [
+          "若为演绎逻辑：抽出命题符号（若 P 则 Q），用真值表或三段论规则检查是否犯了“肯定后件”“否定前件”或“中项不周延”。",
+          "若为因果归纳：套用穆勒五法（求同法、求异法、求同求异并用法、剩余法、共变法）核对对照组是否真的排除了混杂变量。",
+          "给出明确形式判定与缺失的对照条件。"
+        ],
+        pitfalls: [
+          "把时间先后（Post hoc）或相关性直接当成因果律，没有对照“没有 A 时 B 是否也发生”。",
+          "忽略隐藏混杂变量（第三因素同时导致 A 和 B）。"
+        ],
+        pairs: ["/logic review（完整论证审计）", "Competing Hypotheses（排除替代因果）"]
+      },
+      {
+        id: "cross-vendor-second-opinion",
+        title: "跨厂商独立二审（破单模型盲区）",
+        en: "Cross-Vendor Independent Second Opinion",
+        source: "lifeos",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "不要让写代码/写方案的同一个模型自己给自己打分！把最终 Diff 和原始规格交给另一家完全独立的模型做盲审。",
+        when: "高风险代码合并、核心架构拍板、重要对外发布文稿或关键财务/法律分析之前。",
+        avoid: "低风险琐碎修改（每次都双模型审计会拖慢节奏）。",
+        steps: [
+          "隔离上下文：不把原生成过程里的自我辩护历史喂给二审模型，只给“原始目标/规格 + 最终产物/Diff”。",
+          "要求独立二审模型只找 3 类硬伤：违背原规格的偏差、隐蔽边界/安全漏洞、以及过度设计。",
+          "若二审提出阻塞项（Blocker），必须像测试失败一样修复并复审，禁止口头忽略。"
+        ],
+        pitfalls: [
+          "让同一个会话里的 AI“请你批判性地审查一下你刚才写的方案”——同源偏见极难自我打破。",
+          "把二审意见不经核验直接盲从（需配合去防御核验）。"
+        ],
+        pairs: ["Receiving Code & Work Review（冷静核验二审意见）", "Honest Degradation（单厂商时显式标注降级）"]
+      },
+      {
+        id: "fallacy-radar",
+        title: "高频逻辑谬误快速雷达",
+        en: "Fallacy Radar (Top 10 Everyday Errors)",
+        source: "thinking-toolkit",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "快速扫一遍这段说服性文字或会议发言：有没有暗藏偷换概念、稻草人、虚假二分、滑坡、诉诸权威、事后归因或循环论证？",
+        when: "快速听辨一场演讲、销售话术、社交媒体热帖或会议辩论，1 分钟定位说服力背后的逻辑漏洞。",
+        avoid: "拿谬误标签当武器去人身攻击对方（铁律：谬误标签只是诊断“该论据不成立”，不自动证明相反结论为真）。",
+        steps: [
+          "按破坏位置快扫 4 类：歪曲论点（稻草人/离题）、污染前提（循环论证/诉诸权威/诉诸众人/人身攻击）、断裂推理（虚假二分/滑坡/事后归因/以偏概全）、语言陷阱（偷换概念）。",
+          "每命中一条，必须引用原句并写清“为什么它在机制上推不出结论”，而不只是扔一个拉丁名词。",
+          "按钢铁人原则给出对方本可以怎么更严谨地表达。"
+        ],
+        pitfalls: [
+          "患上“谬误猎人综合征”，给任何不完美的口语表达乱扣帽子。",
+          "以为指出对方犯了谬误就等于证明自己一定是对的（谬误谬误）。"
+        ],
+        pairs: ["/logic review（深入重构骨架）", "analyze_claims（同步查事实证据）"]
+      },
+      {
+        id: "gap-completeness-audit",
+        title: "缺口与完整性反向扫描",
+        en: "Gap & Completeness Audit",
+        source: "prompt-patterns",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "这份方案写得看似面面俱到——但反过来找“没写的东西”：漏了哪类边缘用户？漏了哪种失败/回滚路径？漏了谁的隐性成本？",
+        when: "上线方案、需求文档、合作协议或迁移计划定稿前，专门排查“未知的遗漏项”。",
+        avoid: "刚起草的 3 行灵感备忘（此时不需要查完整性）。",
+        steps: [
+          "按 5 个维度反向扫缺口：干系人缺口（谁受影响但没发声？）、生命周期缺口（冷启动/升级/回滚/清理/卸载写了吗？）、异常路径缺口（断网/超时/空数据/并发？）、运维与观测缺口（出事怎么发现？）、边界声明缺口（明确不做什么？）。",
+          "把扫出的缺口按“上线前必补（P0）”与“显式声明暂不做（Out of Scope）”两类处理。",
+          "严禁把“没写”留在灰色地带让执行者自由猜测。"
+        ],
+        pitfalls: [
+          "把所有漏项都塞进本期范围导致项目无限延期——正确的做法是很多缺口只需**显式写进 Out of Scope**。",
+          "只审已写出的文字对不对，完全没想有哪些整块内容根本没写。"
+        ],
+        pairs: ["Inversion（从失败机制反推缺口）", "Min Specs（决定哪些缺口该补、哪些该砍）"]
+      },
+
+      // --- 提炼、写作与沟通（+4）---
+      {
+        id: "executive-briefing",
+        title: "一页纸决策简报（One-Pager）",
+        en: "Executive Briefing / Decision Memo",
+        source: "prompt-patterns",
+        also: ["fabric"],
+        scene: "comms",
+        primitive: "compress",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把几十页调研、聊天记录或复杂技术细节，狠心压成“核心结论 + 关键事实 + 2–3 个选项与推荐 + 需要立刻拍板的事”一页纸。",
+        when: "向决策者汇报、发起跨团队异步对齐、或帮自己把一团乱麻的调研收口成可拍板的一页备忘录。",
+        avoid: "需要完整代码细节和接口字段定义的详细技术设计文档。",
+        steps: [
+          "顶部 3 行：一句话背景 + 唯一核心推荐 + 本次需要拍板的具体问题与截止时间。",
+          "中段：支撑判断的 Top 3–5 条硬事实/数据，以及简明选项对比表（含核心权衡与最主要风险）。",
+          "底部：拍板后的立刻下一步（Owner + 时间）以及未决不确定性。"
+        ],
+        pitfalls: [
+          "写成 5 页长文，或者只罗列一堆事实却不敢给出明确推荐选项。",
+          "隐藏反面风险和未验证假设，试图诱导决策者盲签。"
+        ],
+        pairs: ["Minto Pyramid（结论先行结构）", "Decision Matrix（中段选项对比）"]
+      },
+      {
+        id: "audience-tone-calibration",
+        title: "受众与语气精准转译",
+        en: "Audience & Tone Calibration",
+        source: "prompt-patterns",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "同样一件事，讲给“一线工程师”“业务老板”“挑剔用户”和“完全不懂行的陌生人”听，分别该留什么、删什么、用什么语气？",
+        when: "同一份核心结论需要面向不同角色改写（技术方案转商业汇报、内部复盘转对外公告、专业概念转产品文案）。",
+        avoid: "受众唯一且原文表达已经高度契合。",
+        steps: [
+          "刻画目标受众画像：他们最在乎什么利益？他们已经懂什么背景？什么词会让他们立刻产生抵触或困惑？",
+          "按受众重写：调整开场钩子、术语密度、证据类型（数据/ROI/代码细节/用户故事）与语气尺度。",
+          "校验不失真：通俗化或精简后，有没有把关键的技术前提或边界条件改错？"
+        ],
+        pitfalls: [
+          "给业务老板堆砌底层实现细节，或者给工程师讲空洞的商业口号。",
+          "为了讨好受众擅自夸大确定性、删掉原本的风险提示。"
+        ],
+        pairs: ["Layered Explanation（按认知层级拆解）", "improve_writing / analyze_prose（去 AI 味）"]
+      },
+      {
+        id: "extract-reusable-patterns",
+        title: "从个案反推可复用模式",
+        en: "extract_patterns (Mental Model Distillation)",
+        source: "fabric",
+        also: [],
+        scene: "comms",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别只记住这个具体故事或案例本身——剥离掉人名、行业和表面细节，它背后藏着哪 1–3 个可以迁移到我其他工作里的通用模式？",
+        when: "读完一篇深度案例拆解、一次项目复盘或调研完一个外部产品后，想把一次性经验沉淀为长期认知资产。",
+        avoid: "只需要还原该具体事件的事实细节（不需要抽象拔高）。",
+        steps: [
+          "用 2 句话概括原始案例发生了什么，然后刻意剥离专有名词与特定行业外壳。",
+          "提炼出通用结构：触发情境（When） → 核心机制/动作（Pattern） → 为什么有效（Mechanism） → 失效边界（Limit）。",
+          "举出 1 个与原领域完全不同、但能直接套用该模式的个人应用场景。"
+        ],
+        pitfalls: [
+          "抽象过度变成毫无操作性的废话（如“要以用户为中心”）。",
+          "忘了带走它的生效前提与失效边界，导致跨领域生搬硬套。"
+        ],
+        pairs: ["extract_wisdom（先榨干原文）", "Counterexample & Boundary Condition（检验模式迁移边界）"]
+      },
+      {
+        id: "difficult-negotiation-prep",
+        title: "高难度谈判与分歧准备",
+        en: "Difficult Negotiation Prep (BATNA & Interests)",
+        source: "thinking-toolkit",
+        also: ["liberating-structures"],
+        scene: "comms",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "上谈判桌之前先算清 4 笔账：我的最佳替代方案（BATNA）是什么？对方表面立场背后真正怕什么？有哪些我成本极低、但对方极看重的交换筹码？",
+        when: "谈薪、谈合作报价、跨部门争资源、处理客户投诉或任何高stakes利益博弈之前。",
+        avoid: "日常零冲突的友好协作沟通。",
+        steps: [
+          "分清“立场（Position，嘴上要什么）”与“利益（Interests，背后真正在乎什么）”，分别列出我方与对方清单。",
+          "算清底线与最佳替代方案（BATNA）：如果今天谈崩了，我手里最靠谱的退路是什么？对方的退路又是什么？",
+          "设计 2–3 个不等价交换方案（用对我低成本、对对方高价值的筹码换取核心诉求）与开场锚定句。"
+        ],
+        pitfalls: [
+          "没算清 BATNA 就上桌，一被对方施压就慌乱跌破底线。",
+          "把谈判当成单一价格的零和拉锯，忘了扩展可交换的非价格维度（时间、范围、风险分担）。"
+        ],
+        pairs: ["Conflict Resolution Diagram（找双赢注入点）", "Situation-Behavior-Impact（保持非对抗沟通）"]
+      },
+
+      // --- 二阶重构与 AI 工程（+3）---
+      {
+        id: "pressure-testing-prompts",
+        title: "对抗压力测试打磨指令（Prompt TDD）",
+        en: "Pressure-Testing Skills & Prompts",
+        source: "superpowers",
+        also: [],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别只拿温柔顺从的测试题测你的 Prompt！给模型叠加“时间紧 + 沉没成本 + 模糊诱导”的复合压力，逐字抓出它会找什么偷懒借口，再写条款精准封死。",
+        when: "打磨高价值核心认知卡片、Agent Skill、系统纪律规范或安全红线提示词。",
+        avoid: "只用一次的临时普通对话 Prompt。",
+        steps: [
+          "RED（基线压测）：不加新条款，构造复合压力场景（催促快给结果、暗示“这次跳过检查没事”），观察模型如何违规并逐字抄下它的借口。",
+          "GREEN（精准封堵）：只针对真实观察到的借口，写进反合理化对照表（`借口 → 现实`）与最小铁律。",
+          "REFACTOR（换压复测）：换一种话术或更强压力再测，直到在最大压力下依然稳定遵守，且能机械校验的规则尽量移交给脚本。"
+        ],
+        pitfalls: [
+          "凭空想象一堆模型根本不会犯的错误写进 Prompt，把指令写得又臭又长。",
+          "只问模型“你理解这条规则了吗？”（学术问答过关 ≠ 压力下真的遵守）。"
+        ],
+        pairs: ["Six-Lens Prompt Smell Check（删冗余保精炼）", "Errata → HillClimb（在留出集验效果）"]
+      },
+      {
+        id: "zero-fork-customization",
+        title: "零 Fork 分层覆写架构",
+        en: "Zero-Fork Layered Customization",
+        source: "bmad-method",
+        also: ["lifeos"],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "如何把“公开通用主干”与“个人/项目私有定制层”物理隔离，做到上游随时无缝升级，而你的私有资产和覆写规则永不被覆盖？",
+        when: "架构开源工具、本地 AI 基础设施、配置体系或知识库（如 Glint 公开库 + `meta-vault/` 隔离），避免一升级就冲突。",
+        avoid: "完全封闭、无需区分上游更新与本地私有状态的一次性脚本。",
+        steps: [
+          "物理分层：把系统默认资产与用户定制层（如 `USER/`、`_bmad/custom/`、`meta-vault/`）放在独立目录并用 `.gitignore` 严格隔离。",
+          "合并而非覆盖：运行时通过确定性 Overlay 规则按优先级合并（`私有覆写 > 项目配置 > 上游默认`），遇到跨仓同 ID 冲突显式报错阻断。",
+          "升级安全网：更新脚本只替换系统层、合并配置键、绝不碰用户自建目录，并在变更前自动备份。"
+        ],
+        pitfalls: [
+          "直接修改上游默认文件做个人定制，导致下次拉取更新时满屏冲突或定制被一键洗掉。",
+          "把私有密钥、个人日志或隐私资产误提交进公开主仓。"
+        ],
+        pairs: ["Integrated ~ Autonomy（划清统一与自治边界）", "create_threat_model（防私有数据误泄露）"]
+      },
+      {
+        id: "multi-agent-role-separation",
+        title: "多 Agent 职责隔离与防合谋分工",
+        en: "Multi-Agent Role Separation & Handoff",
+        source: "prompt-patterns",
+        also: ["bmad-method"],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把复杂任务拆成“侦察调研员 → 执行编写者 → 独立验收裁判”三个互不重叠的角色，禁止同一个角色既当运动员又当裁判员。",
+        when: "编排多 Agent 协作、复杂研究写作流水线或自动化软件交付，避免角色职责模糊、互相推诿或自夸通过。",
+        avoid: "单步简单任务强行开 5 个 Agent 互发消息空耗 Token 与时间。",
+        steps: [
+          "按最小正交职责切分角色（通常 2–3 个：如 Researcher / Builder / Reviewer），为每个角色写死：专属输入、专属产出 Artifact 与明确禁止越界的权限。",
+          "强制读写/评判分离：执行者无权自己签发最终验收通过，裁判只看规格与真实产物/测试结果，不听执行者的口头辩解。",
+          "定义失败回退回路：验收不通过时只退回精确缺陷清单，连续 2 次不通过触发升级人工或换新视角。"
+        ],
+        pitfalls: [
+          "按人类部门头衔强行凑 8 个角色，结果 80% 的 Token 都花在客套传话上。",
+          "没划清文件写入边界，多个并行执行者互相覆盖同一份文件。"
+        ],
+        pairs: ["Subagent Fresh Context & Isolation（干净隔离执行）", "Cross-Vendor Second Opinion（裁判换独立模型）"]
+      },
+
+      // ==================== 第五轮：5 大经典认知矿脉精选（20 条，累计 120 条） ====================
+
+      // --- 1. CFAR / 理性与概率校准（4 条）---
+      {
+        id: "outside-view-base-rate",
+        title: "外部视角与基准率优先",
+        en: "Outside View & Base Rate First",
+        source: "cfar-rationality",
+        also: [],
+        scene: "decision",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "先别讲“我们这次有多特殊”——历史上和你同类型的项目/转型/估时，平均成功率和实际耗时到底是多少（基准率）？",
+        when: "制定项目排期、创业/投资估值、判断新功能成功率，防止掉进“规划谬误”和过度乐观的内部视角。",
+        avoid: "历史上完全没有可参照类比的纯开创性基础科研（即便如此仍可找最接近的邻近参照类）。",
+        steps: [
+          "锁定参照类（Reference Class）：抛开自身独特细节，把这件事归入一个有历史统计数据的同类集合。",
+          "锚定基准率（Outside View）：查出或估算该参照类的平均成功率、典型耗时倍数或失败分布，以此作为先验起点。",
+          "有限内部调整（Inside View）：仅针对你确实拥有且可验证的硬差异，对基准率做克制微调（绝不直接抛弃基准率）。"
+        ],
+        pitfalls: [
+          "觉得“别人都会延期但我们团队不一样”，彻底忽略同类项目平均延期 2 倍的历史基准率。",
+          "参照类选得过宽或过窄，导致基准率失真。"
+        ],
+        pairs: ["Fermi Estimation（配合估算区间）", "Sensitivity Analysis（测基准率波动影响）"]
+      },
+      {
+        id: "hamming-question",
+        title: "汉明问题（直击最高杠杆课题）",
+        en: "The Hamming Question",
+        source: "cfar-rationality",
+        also: [],
+        scene: "unstuck",
+        primitive: "metacognize",
+        goal: "optimize",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "在你当前所处的领域或项目里，真正最重要的 1–2 个问题是什么？——如果你现在没在做它们，究竟是什么借口拦住了你？",
+        when: "忙得团团转却觉得产出平庸、在舒适区里做低价值微调，需要一次直击灵魂的战略聚焦拷问。",
+        avoid: "正在处理紧急线上故障或短期交付截止日当天。",
+        steps: [
+          "跳出本周待办，写下“在我的领域/产品/人生里，未来 1–3 年真正决定成败的 Top 2 核心问题是什么？”。",
+          "残酷对照过去 2 周的时间分配：我花了多少比例的精力在它们身上？",
+          "拆解拦路虎：我没在做它，是因为真的缺少攻击角度（先调研找切口），还是因为害怕失败、沉迷低难度假装忙碌？"
+        ],
+        pitfalls: [
+          "把“最重要的问题”写成遥不可及、毫无切入口的宏大空话，反而加重无力感。",
+          "想完之后感叹一句“确实很重要”，第二天继续回到老待办里刷杂事。"
+        ],
+        pairs: ["Ecocycle Planning（砍掉占时间的僵化杂事）", "15% Solutions（立刻切入核心问题的第一步）"]
+      },
+      {
+        id: "chestertons-fence",
+        title: "切斯特顿栅栏（先懂为何而立再拆）",
+        en: "Chesterton's Fence",
+        source: "cfar-rationality",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "你觉得这段旧代码、这条繁琐规矩或这个笨重流程“毫无意义想删掉”——在你讲清楚它当年究竟是为了防什么坑而建之前，先别动它！",
+        when: "接手遗留系统重构、简化团队旧流程、或准备删除一段看似多余的防御性代码/配置/条款前。",
+        avoid: "刚刚自己新写且完全清楚全部上下文的草稿。",
+        steps: [
+          "暂停删除冲动：查 git blame、历史文档、事故记录或问老成员，还原这道“栅栏”当年是为了解决什么具体痛点而立。",
+          "验证前提现状：当年那个风险、边缘场景或外部约束，今天是真的已经消失了，还是只是因为栅栏一直在挡着所以你没看见？",
+          "只有当你能清晰复述“当年为何立 + 今天为何不再需要（或已有更好替代）”时，才允许安全拆除。"
+        ],
+        pitfalls: [
+          "因为看不懂一段丑陋的兼容代码就直接删掉，结果把三年前修过的线上隐蔽 Bug 重新放出来。",
+          "反过来过度迷信旧规矩，查明历史前提早已消失却依然不敢删（此时用 Mythbusting）。"
+        ],
+        pairs: ["Mythbusting（确认前提已死后再破除）", "Simplify（查清调用方后安全删减）"]
+      },
+      {
+        id: "ideological-turing-test",
+        title: "意识形态图灵测试（极致钢铁人）",
+        en: "Ideological Turing Test",
+        source: "cfar-rationality",
+        also: [],
+        scene: "critique",
+        primitive: "metacognize",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "在急着反驳对方观点之前：你能用对方的视角写一段辩护词，精彩到连对方本人都分不出“这是你写的还是他自己写的”吗？",
+        when: "陷入激烈技术路线之争、产品理念分歧或社会观点对立，怀疑自己其实只理解了对手的浅层稻草人。",
+        avoid: "纯客观数学/代码报错核验，不涉及立场与价值分歧。",
+        steps: [
+          "彻底放下反驳欲，以第一人称站在对方立场，写出支持对方方案/观点的最强 3 条理由、真实痛点与核心价值追求。",
+          "自我检验：这段辩护词里有没有夹带阴阳怪气或暗讽？如果给对方本人看，他会点头说“对，我就是这个意思”吗？",
+          "只有在通过图灵测试后，再指出：在完全承认对方合理诉求的前提下，真正的分歧点和权衡代价在哪里。"
+        ],
+        pitfalls: [
+          "表面装作理解对方，字里行间却把对方写成蠢货或别有用心。",
+          "只用于表演大度，没有从对方的最强论证里真正吸收修正自己的盲区。"
+        ],
+        pairs: ["analyze_debate（定位核心分歧点 Crux）", "Conflict Resolution Diagram（找双赢解）"]
+      },
+
+      // --- 2. 产品战略与创新画布（4 条）---
+      {
+        id: "working-backwards-prfaq",
+        title: "逆向新闻稿与尖锐 FAQ（PRFAQ）",
+        en: "Working Backwards (PRFAQ)",
+        source: "product-strategy",
+        also: [],
+        scene: "decision",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "一行代码都别写！先假装产品今天已经正式上线，写出一页让真实用户忍不住想立刻试用的新闻稿，并正面回答最尖锐的 8 个内外部 FAQ。",
+        when: "启动一个新产品、大版本重构或商业新业务，防止团队沉迷技术自嗨、做完才发现讲不清用户价值。",
+        avoid: "底层纯性能优化、重构或小功能迭代（用轻量 Spec 即可）。",
+        steps: [
+          "写 1 页外部新闻稿（PR）：一句话标题、核心痛点、产品如何一秒解决、虚拟用户证言、上手第一步（零内部术语）。",
+          "写外部 FAQ（用户最会挑刺的问题：凭什么换你？贵不贵？隐私安不安全？）与内部 FAQ（研发成本、商业模式、最大技术/市场死穴）。",
+          "拿这份 PRFAQ 反复拷问：如果连这页纸都打动不了自己，立刻改方向或毙掉，省下几个月开发成本。"
+        ],
+        pitfalls: [
+          "把新闻稿写成堆砌功能列表的技术说明书，看不出用户的真实痛点与惊喜。",
+          "FAQ 只挑温和好答的问题写，刻意回避最致命的商业或体验短板。"
+        ],
+        pairs: ["JTBD 四力图（深挖用户为何肯换）", "Ideal State Ladder（衔接研发验收标准）"]
+      },
+      {
+        id: "jtbd-four-forces",
+        title: "JTBD 用户切换四力图",
+        en: "Jobs To Be Done (Four Forces of Progress)",
+        source: "product-strategy",
+        also: [],
+        scene: "diagnose",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "你的产品明明比旧方案更好，用户为什么就是不肯换？拆开看：现状推力 + 新方案拉力，打得过旧习惯惯性 + 切换焦虑吗？",
+        when: "分析产品转化率低、获客难、设计新功能或做竞品调研，看清用户“雇用”与“解雇”产品的真实心理动力学。",
+        avoid: "纯内部底层工具重构，不涉及用户迁移成本。",
+        steps: [
+          "明确用户当下正在用什么“旧替代品”（往往不是直接竞品，而是 Excel、微信收藏、手写便签或干脆忍着不做）。",
+          "列出促成切换的两股正向力：① 现状痛点推力（Push，什么具体瞬间让他忍无可忍？）；② 新方案拉力（Pull，新体验的诱惑）。",
+          "列出阻碍切换的两股负向力：③ 切换焦虑（Anxiety，怕学不会/怕数据丢/怕踩坑）；④ 旧习惯惯性（Habit）。——往往降低焦虑比堆新功能有效十倍。"
+        ],
+        pitfalls: [
+          "只顾着拼命加新功能放大“拉力”，却完全无视极高的“迁移焦虑”和“上手惯性”。",
+          "把竞品范围看得太窄，忽略用户最大的对手其实是“凑合用现状”。"
+        ],
+        pairs: ["Working Backwards PRFAQ（提炼核心推拉力）", "Assumption Mapping（圈出最不确定的力）"]
+      },
+      {
+        id: "wardley-evolution-map",
+        title: "沃德利演化地图（自研 vs 采购）",
+        en: "Wardley Evolution Map",
+        source: "product-strategy",
+        also: [],
+        scene: "decision",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["concrete", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把支撑用户价值的整条技术/能力链铺在演化轴上：哪些还在“创生期”必须自研建壁垒，哪些早已沦为“水电煤”应该直接买/用开源？",
+        when: "做技术架构选型、决定自研还是采购、规划团队研发投入重点，防止把宝贵人力浪费在重造水电煤上。",
+        avoid: "单一小脚本或无明显上下游依赖链的微任务。",
+        steps: [
+          "锚定最顶端的用户需求，向下画出支撑它的所有关键组件与依赖链（Value Chain）。",
+          "把每个组件放到四阶段演化轴上：`创生（Genesis，高度探索） → 定制（Custom） → 标准化产品（Product） → 水电煤（Commodity）`。",
+          "匹配不同策略：创生/定制的核心差异点投入自研与敏捷探索；已演进到产品/水电煤的底座果断复用开源或云服务，绝不自己造轮子。"
+        ],
+        pitfalls: [
+          "因为工程师情怀，把早就变成水电煤的组件（如鉴权、基础组件、日志）花三个月从零自研。",
+          "反过来把决定核心护城河的创生期能力完全外包给黑盒第三方。"
+        ],
+        pairs: ["Pareto Analysis（聚焦核心差异化 20%）", "Simplify（砍掉自研的水电煤包袱）"]
+      },
+      {
+        id: "assumption-mapping",
+        title: "假设风险-未知四象限映射",
+        en: "Assumption Mapping",
+        source: "product-strategy",
+        also: [],
+        scene: "diagnose",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["vague", "conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把你整个商业或产品计划背后隐含的假设全摊开——哪 2 条处于“一旦错了全盘皆输 × 目前毫无证据”的右上角死亡象限？",
+        when: "新想法立项前、写完方案准备投入开发资源前，决定最先该花时间验证哪条假设（而非从最好验证的那条开始）。",
+        avoid: "需求与技术路径已被充分验证的常规交付。",
+        steps: [
+          "从三维度列出方案成立必须满足的隐含假设：用户愿不愿意要（Desirability）、技术能不能做成（Feasibility）、商业/投入划不划算（Viability）。",
+          "把每条假设放到 2×2 矩阵：纵轴“重要度（错了会不会死）”，横轴“证据缺口（目前多未知）”。",
+          "锁定右上角（极重要 × 极未知）的 Top 2 致命假设，设计最小验证实验优先证伪它们——没过这关前别写大代码。"
+        ],
+        pitfalls: [
+          "先挑最好测的“技术可行性”狂做 Demo，却一直不敢测最致命的“用户到底愿不愿意用”。",
+          "把假设写得太笼统（“用户喜欢它”），无法设计明确实验。"
+        ],
+        pairs: ["Safe-to-Fail Probes（针对右上角做小探针）", "Key Assumptions Check（深度压力表）"]
+      },
+
+      // --- 3. 高阶谈判与关键对话（4 条）---
+      {
+        id: "accusation-audit",
+        title: "先发制人指控审计（瞬间卸防）",
+        en: "Accusation Audit",
+        source: "negotiation-comms",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "create",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "准备提坏消息、涨价、拒绝或谈敏感分歧前：先把对方心里此刻最可能骂你、怀疑你的那些难听话，由你主动、坦诚地说出来。",
+        when: "开口前预感对方会生气、抵触、觉得你不讲理或准备防御反击（如延期通知、提加薪、拒绝不合理需求、危机公关）。",
+        avoid: "对方完全没有负面情绪的常规顺畅沟通（无端自黑反而制造疑虑）。",
+        steps: [
+          "换位列出对方此刻心里可能对你产生的最糟负面标签（如“你肯定觉得我临时变卦很不靠谱”“你会觉得我只顾着自己”）。",
+          "在正式谈核心诉求前的开场 2 句话，主动把这些最刺耳的顾虑平实说出来（不狡辩、不卑微道歉，只是精准点破）。",
+          "观察对方防御心瞬间松动（甚至反过来安慰你“倒也没那么严重”）后，再平稳切入真正的问题解决。"
+        ],
+        pitfalls: [
+          "说完对方顾虑后立刻接一句“但是你也有问题…”，把刚卸下的防备瞬间拉满。",
+          "挑不痛不痒的小毛病敷衍，没敢点破对方真正介意的那根刺。"
+        ],
+        pairs: ["Tactical Empathy & Labeling（接续情绪标注）", "Difficult Negotiation Prep（整场谈判开场技）"]
+      },
+      {
+        id: "tactical-empathy-labeling",
+        title: "战术共情与情绪标注",
+        en: "Tactical Empathy & Labeling",
+        source: "negotiation-comms",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "别急着讲道理反驳！先用“听起来你觉得… / 看起来你最担心的是…”精准命名对方没说出口的情绪或顾虑，然后保持沉默听对方吐真话。",
+        when: "对方情绪激动、态度强硬、死咬一个不合理立场不松口，或你感觉对方话里有话没说出真实顾虑时。",
+        avoid: "对方只是在问一个客观技术参数，强行共情会显得虚伪油腻。",
+        steps: [
+          "捕捉对方语气、用词或沉默背后隐藏的核心顾虑（不是表面立场，而是背后的怕损失/怕失控/怕不被尊重）。",
+          "用中性观察句式开头：“听起来… / 看起来… / 似乎让你最头疼的是…”（避免用“我理解你”，那听起来像敷衍）。",
+          "说完立刻停顿留白，让对方纠正或顺着你的话倒出真正隐藏的核心信息。"
+        ],
+        pitfalls: [
+          "把“共情理解对方视角”误解为“同意对方要求”——战术共情不等于妥协让步。",
+          "贴完标签自己立刻滔滔不绝接话，没给对方开口修正和倾诉的空间。"
+        ],
+        pairs: ["Accusation Audit（开场先发制人）", "Calibrated Questions（情绪降温后引导共创）"]
+      },
+      {
+        id: "calibrated-questions",
+        title: "校准型开放提问（把对抗变共创）",
+        en: "Calibrated Questions (How / What)",
+        source: "negotiation-comms",
+        also: [],
+        scene: "comms",
+        primitive: "metacognize",
+        goal: "create",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "别直接生硬地说“不行”或质问“你为什么这么要求”——换成“为了达成你的目标，我们该怎么做才能绕过这个限制？”，让对方帮你一起找解法。",
+        when: "面对不合理死命令、超预算需求、僵持不下的谈判，既想守住底线又不想正面顶撞撕破脸。",
+        avoid: "对方已经明确给出合理方案、只需你干脆答复“好”的时候。",
+        steps: [
+          "把封闭式对抗句（“这做不到”“你为什么非要明天上线？”）改写为以 **How / What** 开头的校准提问（禁用 Why，Why 极易触发防御）。",
+          "经典高杠杆句式：“我该怎么做才能在保证质量的前提下满足这个时间？”“如果按这个方案走，出问题时我们怎么兜底？”“这件事里对你来说最不能妥协的是什么？”",
+          "把决策难题温和地交回给对方，让对方在回答过程中自己看见现实约束并主动调整诉求。"
+        ],
+        pitfalls: [
+          "带着讽刺或质问的语气问“那你说我该怎么办？”，瞬间变成挑衅。",
+          "问完之后没耐心听完，自己又急着把硬拒绝甩出来。"
+        ],
+        pairs: ["Tactical Empathy & Labeling（先降情绪再提问）", "WINFY（谈拢后锁死明确交付）"]
+      },
+      {
+        id: "contrasting-clarify",
+        title: "关键对话对比澄清（防误解升级）",
+        en: "Contrasting (Don't / Do)",
+        source: "negotiation-comms",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "刚说完一句话发现对方脸色变了或开始误解你的意图——立刻用“我并不是想说 [消除误解]，我真正想说的是 [真实善意目标]”把安全感拉回来。",
+        when: "关键反馈、代码评审或合作沟通中，感觉到对方正在把你的对事建议误读成对人否定或恶意施压。",
+        avoid: "真的做错了事该直接道歉时，别用对比澄清来绕弯子甩锅。",
+        steps: [
+          "第一时间暂停讲道理，识别对方刚刚产生了什么防御性误读（如以为你在质疑他的专业能力或抢地盘）。",
+          "先说“不是什么”（Don't）：明确否认对方担心的负面意图（“我并不是觉得你这段代码写得不认真，也不是想推翻你的设计”）。",
+          "再说“是什么”（Do）：清晰陈述你真正的共同目的（“我是想确认这个并发边界，避免上线后半夜把咱们都叫起来救火”）。"
+        ],
+        pitfalls: [
+          "把 Don't 部分说得像免责声明（“我不是针对你，但你确实太差了”），反而火上浇油。",
+          "只说“我不是这个意思”，却没把真正的善意目标（Do）讲透。"
+        ],
+        pairs: ["Situation-Behavior-Impact（配合做非评判反馈）", "Ladder of Inference（查对方如何跳结论）"]
+      },
+
+      // --- 4. 情报分析与深度研究（4 条）---
+      {
+        id: "key-assumptions-check",
+        title: "中情局关键假设压力表",
+        en: "Key Assumptions Check (CIA)",
+        source: "intelligence-research",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "把你这份研究结论或战略判断背后所有“默认理所当然”的底盘假设全挖出来——逐条标出：如果这条错了，整个结论会直接崩塌吗？",
+        when: "做完重大行业调研、投资判断、架构决策或长期规划定稿前，专门防范“整个推理完美无缺，但底盘一条隐含假设错了”。",
+        avoid: "纯事实检索，不包含推演与预测。",
+        steps: [
+          "倒推列出支撑最终结论的全部隐含前提（包括那些大家觉得“根本不用说”的行业常识）。",
+          "逐条评估两项：① 支撑力度（铁证 / 合理推测 / 纯拍脑袋）；② 破坏力（若该假设失效，结论是微调还是彻底推翻？）。",
+          "为所有“低证据 × 高破坏力”的关键假设写下早期预警指标（Signposts）：一旦现实出现什么信号，立刻警觉原结论失效。"
+        ],
+        pitfalls: [
+          "只列出显而易见的表面前提，漏掉了团队集体盲区的底层默认假设。",
+          "只列假设不写“早期预警信号（Signposts）”，真变天了还是反应不过来。"
+        ],
+        pairs: ["Assumption Mapping（产品阶段前置映射）", "ACH 证据诊断力矩阵（用证据检验）"]
+      },
+      {
+        id: "ach-diagnosticity",
+        title: "ACH 证据诊断力矩阵",
+        en: "Analysis of Competing Hypotheses (Diagnosticity)",
+        source: "intelligence-research",
+        also: [],
+        scene: "diagnose",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把所有证据和候选假说放进同一张矩阵——删掉那些“不管哪个假说都能解释得通的废证据”，只看哪几条高诊断力证据能直接证伪假说！",
+        when: "复杂调研、事故定性、竞品动机研判或高 stakes 决策，信息很多且互相打架，容易被低价值佐证迷惑。",
+        avoid: "只有 1–2 条简单线索的日常小排查。",
+        steps: [
+          "横轴列 3–5 个互斥假说（含一个“以上皆非”），纵轴列全部关键证据与缺失线索（“本该出现却没出现的事”也是重要证据）。",
+          "逐格标注每条证据与每个假说是“一致（C）”还是“矛盾（I）”。",
+          "横向扫描剔除“对所有假说全是一致（C）”的低诊断力废证据；最后**不选“一致最多”的假说，而选“致命矛盾（I）最少”的假说**。"
+        ],
+        pitfalls: [
+          "按人类本能去数哪个假说获得的“支持证据”最多（其实很多证据同时支持所有假说，毫无区分力）。",
+          "忘了把“如果 H1 为真，我们本该看到但实际没看到的缺失证据”写进矩阵。"
+        ],
+        pairs: ["Competing Hypotheses（先生成互斥假说）", "Key Assumptions Check（审矩阵底盘）"]
+      },
+      {
+        id: "syntopical-reading-matrix",
+        title: "多源主题对读矩阵",
+        en: "Syntopical Reading Matrix",
+        source: "intelligence-research",
+        also: [],
+        scene: "comms",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "别一篇篇孤立地读 5 份资料！把它们拖进同一张问题矩阵：用统一词表对齐各家术语，一眼看清共识区、真分歧点和各自盲区。",
+        when: "调研多个竞品、跨读 3–5 篇观点冲突的深度文章/论文/书籍，想快速建立该领域的全景地图。",
+        avoid: "只需要精读单篇权威一手文档。",
+        steps: [
+          "先定出你真正关心的 4–6 个核心主题问题（以我为主，不被任何一位作者的目录牵着走）。",
+          "建立中立统一术语表（把 A 作者叫 X、B 作者叫 Y 的同义概念翻译成同一个词）。",
+          "画出“来源 × 核心问题”对读矩阵，提炼：各家共识（可信底盘）、尖锐分歧（值得深挖）、以及所有来源都没覆盖到的空白生态位。"
+        ],
+        pitfalls: [
+          "沦为按篇罗列的“第一篇说…第二篇说…”流水账，没有按问题做横向碰撞。",
+          "被不同作者各造一套新词迷惑，没做术语统一就强行对比。"
+        ],
+        pairs: ["Concept Map（把统一词表画成图）", "analyze_debate（深挖最尖锐的一处分歧）"]
+      },
+      {
+        id: "evergreen-atomic-distillation",
+        title: "常青原子概念提炼（知识复利）",
+        en: "Evergreen Atomic Note Distillation",
+        source: "intelligence-research",
+        also: [],
+        scene: "comms",
+        primitive: "compress",
+        goal: "digest",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别把阅读笔记存成“某书第 3 章摘录”然后永远吃灰——拆成 1–3 张以核心论断为标题、脱离原文也能独立看懂的原子常青卡，并连回你已有的知识。",
+        when: "读完好文章/好书/深度对话，想把真正值得长期复用的洞察沉淀进个人知识库或 Glint 卡片库。",
+        avoid: "临时会议流水账或一次性查完即弃的报错记录。",
+        steps: [
+          "概念导向而非来源导向：每张笔记只讲清 1 个独立且完整的核心洞见，标题本身就是一句完整论断（而非泛泛名词）。",
+          "用自己的话重写机制、反例与适用边界，确保 6 个月后不翻原书依然 100% 读得懂。",
+          "强制建立 2 条连接：它支持/修正了我的哪条已有认知？它与哪个相邻概念容易混淆？"
+        ],
+        pitfalls: [
+          "大段复制粘贴原文高亮当成“已学完”，过两周完全看不懂当时为什么画线。",
+          "只存孤立卡片不写与已有认知的连接，最后变成数字垃圾场。"
+        ],
+        pairs: ["extract_patterns（先从案例抽离模式）", "Concept Map（编织新旧概念连线）"]
+      },
+
+      // --- 5. 情绪纠偏与抗压（4 条）---
+      {
+        id: "fear-setting",
+        title: "恐惧设定三栏表（破行动恐惧）",
+        en: "Fear-Setting (Define / Prevent / Repair)",
+        source: "cbt-stoic",
+        also: [],
+        scene: "unstuck",
+        primitive: "deconstruct",
+        goal: "evaluate",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把你不敢迈出那一步的模糊恐惧彻底摊在阳光下：具体最坏会怎样？怎么预防？真发生了怎么修复？——以及，如果一直不动，半年和 3 年后的代价是什么？",
+        when: "面对重要突破（辞职、发布作品、拒绝他人、开启新项目）时被说不清的焦虑和恐惧冻住，迟迟不敢动手。",
+        avoid: "涉及物理生命安全或不可逆法律风险的鲁莽冲动。",
+        steps: [
+          "第一页三栏表：① Define（把最坏噩梦具体写出来，打 1–10 分永久伤害值）；② Prevent（每条能提前做什么降低概率？）；③ Repair（万一真发生了，我如何把局面拉回原位？）。",
+          "第二页：哪怕只取得部分成功，会带来哪些真实收益（技能、人脉、信心）？",
+          "第三页（最关键）：如果因为害怕而维持现状不行动，6 个月、1 年、3 年后在财务、情绪和机会上会付出什么确定代价？"
+        ],
+        pitfalls: [
+          "只写了一堆可怕的“最坏情况”，忘了写“修复手段（其实大多可逆）”和“不行动的长期惨重代价”。",
+          "把 3 分的暂时尴尬（如被拒绝）脑补成 10 分的永久毁灭。"
+        ],
+        pairs: ["Regret Minimization（拉长 10 年视角）", "15% Solutions（恐惧落地后的立刻第一步）"]
+      },
+      {
+        id: "cbt-cognitive-distortions",
+        title: "CBT 认知扭曲快速雷达",
+        en: "CBT Cognitive Distortion Check",
+        source: "cbt-stoic",
+        also: [],
+        scene: "unstuck",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "show_checklist",
+        invitation: "你此刻极度沮丧、焦虑或愤怒的那个念头里，是不是混进了“全有或全无、灾难化、读心术、情绪推理或过度概括”？",
+        when: "遭遇挫败、被批评、进度落后或深夜内耗时，感觉情绪正在劫持理性判断，需要 2 分钟快速拉回客观视角。",
+        avoid: "试图用“理性纠偏”去压抑正常的哀伤，或忽视真正需要处理的现实危机。",
+        steps: [
+          "把脑子里循环播放的那句自动负面念头原封不动写下来（如“这次搞砸了，我彻底完了”）。",
+          "过 6 大高频扭曲雷达：非黑即白（全有全无）、灾难化（把小错放大到终局）、读心术（脑补别人在嘲笑我）、情绪推理（我觉得很糟所以事实一定很糟）、过滤正向（只看唯一缺点）、贴标签（一次失误=我无能）。",
+          "写出一条基于客观事实、既不盲目乐观也不自我攻击的平衡替代陈述，并挑出 1 个眼下可控的小动作。"
+        ],
+        pitfalls: [
+          "把客观反思变成“自我强行灌鸡汤”，反而让大脑觉得很假更排斥。",
+          "陷入情绪反刍，一遍遍重演痛苦却不落笔写出来外化审视。"
+        ],
+        pairs: ["Ladder of Inference（把脑补拉回录像机事实）", "Dichotomy of Control（收回可控精力）"]
+      },
+      {
+        id: "dichotomy-of-control",
+        title: "斯多葛控制三分圈",
+        en: "Dichotomy (Trichotomy) of Control",
+        source: "cbt-stoic",
+        also: [],
+        scene: "unstuck",
+        primitive: "compress",
+        goal: "optimize",
+        clarity: ["conflicted"],
+        action_type: "inject_prompt",
+        invitation: "把眼下让你焦头烂额的所有变量切进三个圈：哪些我完全可控？哪些只能施加影响？哪些彻底不可控？——把 100% 的情绪和精力只投进前两圈。",
+        when: "面对外部变故（市场波动、他人态度、平台改规则、审批卡顿）感到极度焦虑和无力内耗。",
+        avoid: "把本来通过努力可以改变的问题错扔进“不可控圈”当摆烂借口。",
+        steps: [
+          "把当前困扰你的全部因素列出来，严格分进三圈：① 完全可控（我的准备、行动、回应方式、止损线）；② 部分可影响（说服沟通、提高胜率）；③ 完全不可控（过去已发生的事、他人情绪、宏观天气）。",
+          "把目标从“不可控的结果目标”（如“必须让对方立刻答应”）重写为“完全可控的过程目标”（如“做出无懈可击的演示并做好 B 计划”）。",
+          "为第三圈的不可控波动写好预案后，有意识地停止在上面空耗情绪。"
+        ],
+        pitfalls: [
+          "把“别人怎么看我”错放进可控圈，结果拼命讨好反而越发焦虑。",
+          "拿“不可控”当借口，放弃了自己在第一、二圈本该尽的努力。"
+        ],
+        pairs: ["15% Solutions（聚焦第一圈即刻行动）", "Fear-Setting（为第三圈最坏情况做修复预案）"]
+      },
+      {
+        id: "trigger-action-plan",
+        title: "TAP 触发-动作反射计划",
+        en: "Trigger-Action Plan (Implementation Intention)",
+        source: "cbt-stoic",
+        also: ["cfar-rationality"],
+        scene: "unstuck",
+        primitive: "converge",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别再立“以后我要多注意 / 更自律”这种必定失败的空口号！改成具体到感官瞬间的反射程序：“一旦发生 [具体触发点 X]，我立刻执行 [30 秒动作 Y]”。",
+        when: "复盘完明明知道该改什么，但下次一到紧张/疲劳现场还是老毛病复发；或想把一个好习惯/认知卡片真正内化到日常里。",
+        avoid: "还没想清楚“具体该做什么”的模糊方向探索期。",
+        steps: [
+          "找准真实触发点（Trigger）：必须是具象、可被感官瞬间捕捉的外部事件或内部体感（如“每次合上会议电脑时”“每次想在群里立刻反驳时”），严禁写“有空的时候”。",
+          "设计极低摩擦的绑定动作（Action）：动作必须具体到 1 分钟内能启动（如“先花 30 秒敲下 W³ 三行复盘”“先深呼吸并写一句 Contrasting 再发”）。",
+          "在脑中闭眼演练 2 遍“遇到 X → 身体立刻做 Y”的画面，让它不靠意志力也能自动触发。"
+        ],
+        pitfalls: [
+          "触发点太模糊（“下次注意一点”），大脑根本不知道什么时候该启动。",
+          "绑定的动作太重（“触发后立刻写 2000 字总结”），执行两次就彻底放弃。"
+        ],
+        pairs: ["After Action Review（把复盘改进项写成 TAP）", "15% Solutions（确保绑定动作足够轻）"]
+      },
+
+      // ==================== 第六轮：AI-Native 开发与生产力（16 条，累计 136 条） ====================
+
+      // --- 1. 上下文工程（4 条）---
+      {
+        id: "high-signal-context-curation",
+        title: "最小高信噪比上下文投喂",
+        en: "High-Signal Context Curation",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "compress",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "模型变蠢往往不是不够聪明，而是窗口塞满了噪音！怎么只喂“让目标结果必然发生的最小高信号上下文”？",
+        when: "用 Claude Code / Cursor / Antigravity 处理大仓库、长日志或复杂多模块任务，防止 Context Rot（上下文腐烂与注意力稀释）。",
+        avoid: "只有 1–2 个极小文件的微型脚本项目。",
+        steps: [
+          "禁止“整目录倾倒”：只指向精确相关文件路径与行号区间，用 `rg` / `head` / `tail` 切出关键报错栈，而不是贴 3,000 行全量日志。",
+          "把无关历史讨论、过时方案草稿与当前任务剥离，确保窗口内每一块文本都在直接服务当下子目标。",
+          "需要广域代码库侦察时，交给只读子 Agent 跑完只带回 20 行精炼摘要，不污染主窗口。"
+        ],
+        pitfalls: [
+          "迷信“1M 上下文窗口随便塞”，导致模型在海量旧文件里迷失硬约束、频繁妥协或幻觉。",
+          "把互相矛盾的新旧两版设计稿同时喂进窗口，让模型左右互搏。"
+        ],
+        pairs: ["主动上下文卫生（及时清理）", "并行扇出调研与交叉综合（子 Agent 隔离噪音）"]
+      },
+      {
+        id: "lean-agents-md",
+        title: "精瘦分层项目手册（AGENTS.md / CLAUDE.md）",
+        en: "Lean Hierarchical AGENTS.md / CLAUDE.md",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "compress",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "模型自己能读代码，但读不出你的隐性部落知识！怎么把构建命令、测试入口、目录边界和硬禁忌压进 ≤200 行的精瘦分层手册？",
+        when: "初始化新仓库、发现 AI 反复踩同一个环境/命令/风格坑，或团队多人共用 AI 编程工具时。",
+        avoid: "把整本架构百科全书或显而易见的通用编码常识全塞进根手册（每轮对话都在烧基础 Token）。",
+        steps: [
+          "只写“模型看代码猜不到”的 4 类硬信息：精确 build/lint/test 命令、项目关键目录职责、非显而易见的架构红线、以及高频踩坑反模式。",
+          "严控根文件 ≤200 行；子模块专属规则下放到子目录的局部 `CLAUDE.md` / `AGENTS.md`，按需触发加载。",
+          "每次 AI 重复犯同一个项目级错误，不骂模型，直接把一条 1 行防错规则补进手册，然后删掉已过时的旧规则。"
+        ],
+        pitfalls: [
+          "把手册写成 1,500 行大杂烩，导致模型直接忽略中间段落。",
+          "手册里的命令或路径早已过时，误导 AI 在错误路径上反复报错。"
+        ],
+        pairs: ["Six-Lens Prompt Smell Check（定期瘦身体检）", "环境/Hook 硬约束（把绝不能破的规则移出文本）"]
+      },
+      {
+        id: "proactive-context-hygiene",
+        title: "主动上下文卫生（一任务一会话与定向压缩）",
+        en: "One Task One Session & Guided Compaction",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "compress",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "别把五个不相关的需求和一上午的排障废话堆在同一个会话里！什么时候该果断 `/clear`，什么时候该在 60% 容量时定向 `/compact`？",
+        when: "连续开发超过 30 分钟、切换新需求、或发现 AI 开始忘记早期约束、响应明显变慢变水时。",
+        avoid: "刚开聊 3 轮的短平快问答。",
+        steps: [
+          "铁律“一任务一会话”：一个独立功能/Bug 收尾提交后，立刻新开干净会话（`/clear`），绝不带着上一任务的包袱干下一件事。",
+          "主动定向压缩：若长任务必须延续，在窗口占到 ~60% 前就主动压缩，并**显式指定保留重点**（如“保留已改 API 路由、当前失败测试与未完成清单，丢弃早期探索过程”）。",
+          "若同错卡壳超过 2 轮，直接放弃压缩，改用文件交接 + 全新会话重启。"
+        ],
+        pitfalls: [
+          "等到上下文彻底撑爆触发系统被动盲目压缩，把最关键的约束条件给压缩丢了。",
+          "在已经跑偏 20 轮的脏会话里继续追问，越修越乱。"
+        ],
+        pairs: ["Fresh-Brain Reset（卡壳立刻换干净窗口）", "状态外化文件接力（跨会话不丢进度）"]
+      },
+      {
+        id: "externalized-state-handoff",
+        title: "状态外化文件接力（跨会话不失忆）",
+        en: "Externalized State Handoff (tasks.json / Git)",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "聊天历史是最不可靠的内存！怎么让 AI 把进度、已验事实和下一步外化进 `tasks.json` / `progress.md` + Git 分支，随时清空会话无缝接力？",
+        when: "跨多轮、跨天的大型重构、数据迁移或多模块开发，想保持每轮都是满分清醒状态又不丢上下文。",
+        avoid: "10 分钟内单会话就能收工的小改动。",
+        steps: [
+          "建立轻量状态文件（结构化 JSON 或精简 Markdown 进度表），记录：已完成项 + 对应 commit hash、当前阻塞/决策、剩余待办列表。",
+          "会话一先写测试、搭骨架、更新状态文件并提交临时 Git 分支。",
+          "清空窗口开启会话二，只让新 Agent 读取状态文件与当前代码树继续下一段，把仓库本身变成唯一事实源。"
+        ],
+        pitfalls: [
+          "状态文件写成流水账日记，越积越长失去可读性（应原地覆盖更新当前态）。",
+          "代码改完提交了，但忘了更新状态文件，导致下一会话重复做已完成的活。"
+        ],
+        pairs: ["The Ticket Is the Spec（规格持久化）", "Ralph Wiggum 洁净循环（自动化跨会话接力）"]
+      },
+
+      // --- 2. 规格驱动与无人值守闭环（4 条）---
+      {
+        id: "spec-driven-development",
+        title: "规格驱动开发（宪法 → 规格 → 蓝图 → 切片）",
+        en: "Spec-Driven Development (SDD / Spec Kit)",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "Vibe Coding 超过 50 行就会失控——写第一行生产代码前，先用 4 个轻量工件锁死目标：项目宪法、需求规格、技术蓝图与可执行切片。",
+        when: "从 0 到 1 开发完整功能/应用，或做跨多模块的中大型改造，希望 AI 像极其严谨的结对工程师一样零偏航执行。",
+        avoid: "改个样式、修个明显单行 Bug 的微改动（直接改，别搞重仪式）。",
+        steps: [
+          "1. Constitution（宪法）：3–5 条本项目绝不可违背的架构、隐私与风格铁律。",
+          "2. Specify（规格）：用白话写清做什么、明确不做什么（Out of Scope）与可观测验收条件。",
+          "3. Plan & Tasks（蓝图与切片）：确定数据流/接口/文件落点，再拆成每个可独立验证的原子任务（`prd.json` 或任务清单），逐条推进。"
+        ],
+        pitfalls: [
+          "把 Spec 写成脱离代码的官僚长文，却不写可执行的验收条件。",
+          "实现过程中改了架构决策却不回写 Spec，导致后续切片偏航。"
+        ],
+        pairs: ["Ideal State Ladder（对齐三层理想状态）", "确定性背压自检环（给每个切片配裁判）"]
+      },
+      {
+        id: "back-pressure-verification-loop",
+        title: "确定性背压自检闭环（Back Pressure）",
+        en: "Deterministic Back Pressure Loop",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "debug",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别让自己成为 AI 代码的肉眼验收瓶颈！怎么给每个任务配上一个二元 Pass/Fail 的可执行命令，逼 AI 自己跑、自己读错、自己修到全绿再汇报？",
+        when: "任何代码生成、重构、脚本编写、配置修改或前端样式调整任务，想把人工返工时间降到接近零。",
+        avoid: "纯主观创意文案（无法用二元脚本判定好坏，此时改用 Rubric 评审）。",
+        steps: [
+          "动手前先确定本任务的“客观裁判命令”：编译器/Typecheck（TS/Pyright）、单测（pytest/vitest）、Linter、端到端请求脚本或真实浏览器截图比对。",
+          "明确指令闭环：实现 → 跑裁判命令 → 读完整报错输出 → 定位根因修复 → 重跑直到 exit 0 且 0 warnings。",
+          "禁止 AI 仅凭“代码看起来没问题”交卷，也禁止用删除/跳过测试来换取绿灯。"
+        ],
+        pitfalls: [
+          "裁判命令太慢（跑一次 10 分钟），导致自检环转不动——应配“秒级局部快测 + 交付前全量测试”。",
+          "把 `curl` 返回 200 当成前端页面真的渲染正常（UI 必须看真实渲染或控制台零报错）。"
+        ],
+        pairs: ["Verification Before Completion（铁律门控）", "Red-Green-Refactor TDD（先立失败测试）"]
+      },
+      {
+        id: "ralph-wiggum-loop",
+        title: "Ralph Wiggum 洁净循环（无人值守迭代）",
+        en: "Ralph Wiggum Fresh-Context Loop",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "如何让 AI 在后台或夜间安全地持续推进 10 个任务而不发疯？——外层循环驱动，每轮只干 1 个小任务、过测试、原子 Commit、更新进度，然后彻底清窗重启！",
+        when: "已经拆好清晰的 `prd.json` / 任务列表并具备可靠自动化测试背压，想批量无人值守推进重复或模块化开发。",
+        avoid: "需求含糊、缺少自动化测试背压、或涉及不可逆外部副作用（发邮件/扣费/删库）的任务。",
+        steps: [
+          "准备外置记忆三件套：精简 `AGENTS.md` + 细粒度 `tasks.json` + 强力自动化背压脚本（含最大失败次数熔断器）。",
+          "单轮循环纪律：全新上下文启动 → 挑 1 个未完成的高优任务 → 完整实现（禁留 Stub）→ 跑全套背压测试 → 原子 Git Commit → 标记进度 → 退出会话。",
+          "外层脚本检查是否还有未完成任务（且未触发连续失败熔断），若是则拉起下一轮全新干净会话。"
+        ],
+        pitfalls: [
+          "不设连续失败熔断器（Circuit Breaker），Agent 卡死在同一个错上烧光一夜 Token。",
+          "没有可靠测试背压就敢开无人循环，醒来收获 20 个看似通过实则全是假代码的提交。"
+        ],
+        pairs: ["确定性背压自检环（循环的生命线）", "状态外化文件接力（跨轮记忆）"]
+      },
+      {
+        id: "deterministic-env-hooks",
+        title: "环境与 Hook 硬约束（替代文字祈祷）",
+        en: "Enforce Hard Rules via Hooks & Sandbox",
+        source: "ai-dev-productivity",
+        also: ["lifeos"],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "凡是“绝对不能破的红线”（禁推 main、禁提交密钥、禁改保护目录），别指望在 Prompt 里写十遍“请你千万不要”——直接下沉成 Git Hook、权限规则和沙箱！",
+        when: "频繁让 AI 自动执行终端命令、改代码、提交 Git，想彻底消除误删文件、误推公开仓或泄露 `.env` 的风险。",
+        avoid: "需要语义判断的软性品味规则（如“变量名要优雅”，这类留给文档和评审）。",
+        steps: [
+          "清点所有“一旦违背就会出大事故”的硬红线：明文密钥扫描、禁 force-push/禁直推 main、敏感目录只读隔离、格式化/Lint 强校验。",
+          "把这些红线全部转成确定性机制：Git `pre-commit` / `pre-push` hook、Agent 工具权限 deny-list、系统沙箱（Seatbelt/Docker）。",
+          "同时把这些已自动化的硬规则从 Prompt 里删掉，给真正需要判断力的指令腾出注意力预算。"
+        ],
+        pitfalls: [
+          "写了太多高误报的笨重 Hook（比如把普通 base64 错判成 AWS Key），逼得自己最后把所有 Hook 全关掉。",
+          "完全依赖模型自觉遵守“不要提交 API Key”，迟早翻车。"
+        ],
+        pairs: ["create_threat_model（识别必守安全红线）", "Zero-Fork Layered Customization（物理隔离私有资产）"]
+      },
+
+      // --- 3. AI 代码审查与防屎山（4 条）---
+      {
+        id: "explore-plan-code",
+        title: "探索 → 规划 → 编码三段式防跑偏",
+        en: "Explore → Plan → Code Workflow",
+        source: "ai-dev-productivity",
+        also: ["superpowers"],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "强制 AI 管住想立刻改文件的手！先只读探索画清依赖，再出轻蓝图等你点头，最后才允许落笔写代码。",
+        when: "面对不熟悉的旧代码库、跨 3 个以上文件的联动改动，或觉得 AI 经常没看清全局就开始乱改。",
+        avoid: "单文件一眼看穿的 5 行小修补。",
+        steps: [
+          "阶段 1（Explore · 只读）：先让 AI 读完相关文件、调用链与测试，输出“现状摘要 + 受影响文件清单”，严禁改任何代码。",
+          "阶段 2（Plan · 对齐）：基于事实给出简明改动蓝图（改哪几个文件、核心数据结构、边界处理与验证命令），等你确认或修正。",
+          "阶段 3（Code · 执行）：严格按已批准蓝图小步实现并跑验证，遇到蓝图外意外立刻停下来汇报而非擅自发挥。"
+        ],
+        pitfalls: [
+          "在 Explore 阶段没让 AI 真正读源码，让它凭文件名猜架构就开始写 Plan。",
+          "批准了 Plan 之后 AI 顺手把不相关的 5 个文件也“顺便重构”了。"
+        ],
+        pairs: ["Diff-First 原子提交纪律（严控改动面）", "Brainstorming & Right-Sized Rigor（按尺度决定是否跳过 Plan）"]
+      },
+      {
+        id: "anti-slop-code-review",
+        title: "AI 代码反烂尾审计（Anti-Slop Review）",
+        en: "AI-Generated Code Anti-Slop Review",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "专抓大模型写代码最隐蔽的 5 大烂尾通病：静默吞异常、硬编码骗过测试、假 Mock 数据、无用套娃封装，以及悄悄留下的半成品 Stub！",
+        when: "审查 AI 刚刚生成的大段代码、合并 PR 前，或觉得测试虽然绿了但总感觉代码写得发虚时。",
+        avoid: "未跑通基础编译的草稿阶段（先跑通基本语法与测试）。",
+        steps: [
+          "查错误处理：搜索 `except: pass` / 空 `catch` / 静默返回默认值，确认没有把真错误悄悄吞掉。",
+          "查测试诚信：核对测试是否真的测了真实路径，有没有为了凑绿灯写死预期值、跳过断言或过度 Mock 掉被测核心逻辑。",
+          "查冗余与半成品：扫出 `TODO / FIXME / pass / NotImplementedError` 占位符，以及只被调用一次却包了三层的无用抽象类，全部清理干净。"
+        ],
+        pitfalls: [
+          "只看最终测试绿了就闭眼合并，三个月后线上静默吞错查到怀疑人生。",
+          "让写这段代码的同一个会话自查（换干净窗口或另一模型效果好得多）。"
+        ],
+        pairs: ["Cross-Vendor Second Opinion（换独立模型盲审）", "Simplify（顺手砍掉过度封装）"]
+      },
+      {
+        id: "diff-first-atomic-commits",
+        title: "Diff-First 原子提交纪律",
+        en: "Diff-First Atomic Commits",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "compress",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "拒绝 AI 一口气吐出 800 行混杂着格式化、重构和新功能的巨型改动！怎么强制拆成每个 2 分钟就能看清、随时可单独回滚的最小原子 Diff？",
+        when: "用 AI 做持续开发、多步重构或高风险改动，想保持人类对代码库的真实掌控力与可审计性。",
+        avoid: "纯新建一次性原型玩具目录（尚未进主线仓库）。",
+        steps: [
+          "严禁混装：纯重构/重命名/格式化单独一次提交，新功能逻辑单独一次提交，绝不混在同一个 Diff 里。",
+          "小步闭环：每次让 AI 只完成一个可独立通过测试的最小增量，审完 `git diff` 立刻原子提交，留好安全回退点。",
+          "审 Diff 时反向提问：每一行新增代码是否都直接服务于本次提交标题？有没有顺手带入的无关改动？"
+        ],
+        pitfalls: [
+          "连改 3 小时不提交一次，最后改崩了连回退到哪个状态都找不到。",
+          "AI 顺手把整个文件重新格式化了一遍，真正的 3 行逻辑改动被淹没在 400 行空格 Diff 里。"
+        ],
+        pairs: ["Explore → Plan → Code（先框定改动面）", "Subagent Fresh Context & Isolation（独立分支隔离）"]
+      },
+      {
+        id: "eval-driven-development",
+        title: "评测驱动开发（AI 功能黄金回归集）",
+        en: "Eval-Driven Development (EDD / Golden Eval)",
+        source: "ai-dev-productivity",
+        also: ["lifeos"],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "别再靠“改完 Prompt 试了两句感觉不错”开发 AI 功能！先攒 30 条带难例和禁区的黄金评测集，每次改动拿客观指标说话。",
+        when: "开发或调优 Prompt、RAG 检索、意图路由、精排模型、分类器或 Agent 工具调用等非确定性 AI 模块。",
+        avoid: "纯确定性传统 CRUD 逻辑（普通单元测试已足够）。",
+        steps: [
+          "建最小黄金集（20–50 条起步）：覆盖高频常规题、模糊高歧义题，以及必须包含的**防误触反例（Forbidden / Control Cases）**。",
+          "定义 2–3 个硬核心指标（如 `Hit@1`、`Hit@3`、禁区误触率、P95 延迟），优先用确定性代码校验，主观项才用对齐人类标注的裁判。",
+          "形成铁律：每次改 Prompt、换模型或调参数，必跑全量离线对比，只在指标净胜且无禁区退化时才上线。"
+        ],
+        pitfalls: [
+          "只放容易通过的“快乐路径”样本，上线后一遇用户模糊大白话全线崩盘。",
+          "把训练集当评测集反复过拟合，忘了留一部分独立留出压测集。"
+        ],
+        pairs: ["Errata → HillClimb（从真实摩擦持续扩充黄金集）", "Honest Degradation（未跑评测绝不报通过）"]
+      },
+
+      // --- 4. 大模型个人杠杆与工作流自动化（4 条）---
+      {
+        id: "voice-to-structured-spec",
+        title: "口述乱讲 → 结构化规格编译",
+        en: "Voice-to-Structured-Spec",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "comms",
+        primitive: "translate",
+        goal: "create",
+        clarity: ["vague"],
+        action_type: "inject_prompt",
+        invitation: "别对着空白文档憋结构了！直接口述或乱打 2 分钟大白话倒出脑中想法，让大模型剥掉废话重复，直接编译成带目标、边界与待定项的清晰规格。",
+        when: "灵感刚冒头、懒得动笔写长文档、想快速起草需求/邮件/方案/复盘，需要把启动阻力压到零。",
+        avoid: "已经高度定稿、只需微调措辞的精细文本。",
+        steps: [
+          "零心理负担地语音转文字或随手乱打 2 分钟：想到哪说到哪，包含背景、纠结点、直觉偏好和害怕的问题。",
+          "让 LLM 做“结构化编译”而非自由扩写：严禁编造我没说过的新事实，只提取核心目标、已知约束、明确不做的事、以及它发现我漏说/自相矛盾的 3 个关键缺口。",
+          "只花 1 分钟回答那 3 个缺口问题，立刻得到一份可直接交给团队或编程 Agent 执行的高质量规格。"
+        ],
+        pitfalls: [
+          "让 AI 自由发挥脑补了一堆我没说过的宏大功能，反而掩盖了我的真实意图。",
+          "为了把口语说得像书面语而犹豫半天，失去了零摩擦启动的意义。"
+        ],
+        pairs: ["Spec-Driven Development（直接喂给研发流程）", "improve_writing / analyze_prose（对外发送前再润色）"]
+      },
+      {
+        id: "one-off-script-over-manual",
+        title: "30 秒临时脚本替代手工重复",
+        en: "One-Off Script Over Manual Grind",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "unstuck",
+        primitive: "converge",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "这件事你要手动复制粘贴、改名、核对或清洗超过 10 次？立刻停手！让大模型 30 秒写个一次性脚本跑完并打印核对摘要。",
+        when: "批量整理文件/Markdown、清洗 CSV/JSON、跨目录统计核对、抓取转换格式、或检查几十个配置的一致性。",
+        avoid: "总共只做 3 次、1 分钟就能手点完的事（写脚本反而更慢）；或涉及不可逆删除前没先做 Dry Run。",
+        steps: [
+          "先给样本：把 2 条典型输入样例和期望输出样例丢给 LLM，明确边界情况。",
+          "先 Dry Run：要求脚本默认只打印“将要修改什么 + 统计总数”，人工扫一眼确认零误伤。",
+          "执行并自验：正式运行后由脚本输出校验摘要（如处理条数、失败条数、前后哈希/抽样对比），确认无误即收工。"
+        ],
+        pitfalls: [
+          "不先 Dry Run 直接对真实工作目录跑写/删脚本，一旦正则写歪瞬间覆盖全目录。",
+          "宁愿机械重复点 100 下鼠标，也不花 30 秒用脚本一劳永逸。"
+        ],
+        pairs: ["踩坑即沉淀可执行 Runbook（高频脚本顺手固化）", "Verification Before Completion（跑完必验输出摘要）"]
+      },
+      {
+        id: "executable-runbook",
+        title: "踩坑即沉淀可执行 Runbook",
+        en: "Self-Updating Executable Runbook",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "compress",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "刚花 2 小时终于把环境/构建/部署/签名大坑踩通了？趁热让 AI 把真正跑通的精确命令与前置检查固化成一键脚本或 Runbook，绝不踩第二次！",
+        when: "刚解决完棘手的本机配置、launchd 常驻服务、签名打包、数据库迁移或第三方 API 接入问题。",
+        avoid: "纯一次性历史数据修复（以后永远不会再触发）。",
+        steps: [
+          "从本轮终端记录中剥离所有失败试错，只抽出真正生效的最小完整命令序列与环境变量前提。",
+          "封装成幂等脚本（重复跑不会搞坏状态）或极简 Runbook，并在末尾附上 1 行“如何证明成功（Verify）”的检测命令。",
+          "把所有硬编码的本机绝对路径改为动态解析，确保换目录或半年后依然一键跑通。"
+        ],
+        pitfalls: [
+          "只记了一段模糊笔记“改了一下配置就好了”，三个月后完全想不起来改了哪一行。",
+          "脚本不幂等，跑第二遍时把已有配置覆盖或重复追加。"
+        ],
+        pairs: ["精瘦分层项目手册（在 AGENTS.md 里挂入口）", "After Action Review（复盘固化）"]
+      },
+      {
+        id: "parallel-fan-out-synthesis",
+        title: "并行扇出调研与交叉综合",
+        en: "Parallel Fan-Out & Cross-Synthesis",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "diagnose",
+        primitive: "diverge",
+        goal: "digest",
+        clarity: ["vague", "concrete"],
+        action_type: "inject_prompt",
+        invitation: "别在一个窗口里串行问 6 个维度问到失忆！把独立调研面（竞品 A/B/C 或性能/安全/体验）拆成并行子任务同时跑，主窗口只做横向交叉综合。",
+        when: "多竞品调研、大型代码库多模块摸底、多方案技术选型或需要同时从 3 个以上专业视角审查同一系统。",
+        avoid: "前后强依赖、必须等第一步结果才能决定第二步查什么的串行探索。",
+        steps: [
+          "切分完全独立的调研切片（例如：切片 1 查架构与性能、切片 2 查安全与隐私、切片 3 查交互与边界），为每个切片规定统一的精简返回结构。",
+          "并行派发子 Agent / 多窗口各自独立深挖（各自保持干净上下文，互不干扰）。",
+          "回到主窗口做交叉综合：把各路回报放进同一张对比表，重点标出彼此矛盾的发现与高杠杆共同结论。"
+        ],
+        pitfalls: [
+          "子任务输出格式五花八门且冗长，回到主窗口反而把主上下文撑爆。",
+          "把彼此强依赖的步骤强行并行，导致后半段基于错误前提白跑。"
+        ],
+        pairs: ["Syntopical Reading Matrix（横向交叉对比表）", "Subagent Fresh Context & Isolation（隔离执行）"]
+      },
+
+      // ==================== 第七轮：Harness & Loop Engineering（6 条，累计 142 条） ====================
+      {
+        id: "harness-engineering",
+        title: "Harness 底座工程（把模型当常量，迭代环境）",
+        en: "Harness Engineering (Agent = Model + Harness)",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "当 AI 反复犯同一个低级错误时，别再把 Prompt 越写越长！怎么升级它周围的 Harness 环境（Linter、报错文案、类型检查、权限与脚本），让环境本身把模型推回正轨？",
+        when: "团队或个人反复遇到 AI 漏掉同一种规范、调错同一个命令或破坏同一块架构边界时。",
+        avoid: "只发生过一次的偶发语义误解（先澄清需求，不必立刻改工具链）。",
+        steps: [
+          "定位复发模式：凡是 AI 犯过 2 次以上的同类错误，将其视为“Harness 缺陷”而非“模型笨”。",
+          "把口头叮嘱升级为环境反馈：能写成自定义 Lint/类型规则的写进静态检查；报错信息含糊的改成带修复指引的精确报错；易误触路径加权限/沙箱隔离。",
+          "验证闭环：故意触发一次该错误，确认环境能立刻给出清晰确定性报错并引导 AI 自动自愈。"
+        ],
+        pitfalls: [
+          "每次踩坑只会在系统 Prompt 末尾追加一句“千万不要犯错 X！”，结果 Prompt 膨胀到几千字依然照犯不误。",
+          "把 Harness 做得过于繁重迟缓，导致反馈循环变慢。"
+        ],
+        pairs: ["环境与 Hook 硬约束（落地手段）", "精瘦分层项目手册（只留无法工具化的极简规则）"]
+      },
+      {
+        id: "delta-spec-brownfield",
+        title: "Delta Spec 增量规格（老代码库轻量 SDD）",
+        en: "Delta Spec (OpenSpec Brownfield SDD)",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "deconstruct",
+        goal: "create",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "老项目（Brownfield）里没必要每次改动都写 20 页完整 PRD！怎么只写一份标清 `ADDED / MODIFIED / REMOVED` 的极轻增量规格，改完自动归档折回主文档？",
+        when: "在已有成熟代码库上做功能迭代、接口变更或行为重构，既想防 AI 跑偏又不想被重型 SDD 仪式拖慢速度。",
+        avoid: "从零新建且缺乏任何基准文档的绿地大项目（此时适合先立完整 Constitution + 蓝图）。",
+        steps: [
+          "Propose（轻量提案）：只针对本次变更写 1 份 Delta Spec，显式拆成三块：`ADDED（新增行为）`、`MODIFIED（旧行为→新行为对照）`、`REMOVED（明确废弃项）`。",
+          "Explore & Apply（探索与实现）：AI 先对照现有代码核验影响面，再严格按 Delta 逐条实现并补齐对应测试。",
+          "Archive（归档折叠）：变更验收通过后，把 Delta Spec 合并回主文档并归档，确保仓库文档永不和代码脱节。"
+        ],
+        pitfalls: [
+          "只写了 `ADDED` 却漏写 `MODIFIED / REMOVED`，导致新旧两套逻辑在老代码里悄悄共存打架。",
+          "做完忘了 Archive 折回主文档，留下一堆过期的增量文件污染后续上下文。"
+        ],
+        pairs: ["Spec-Driven Development（绿地完整版）", "The Ticket Is the Spec（即时切片管理）"]
+      },
+      {
+        id: "mutation-testing-backpressure",
+        title: "变异测试背压（专治 AI 假绿灯水测试）",
+        en: "Mutation Testing Backpressure",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "debug",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "AI 写的单元测试全绿就真的安全吗？往核心业务代码里故意注入几个小 Bug（变异体），看它的测试集能不能立刻红灯抓出来！",
+        when: "核心计费、权限、排序路由、数据清洗管线或无人值守循环生成了大量测试，怀疑测试断言太水、过度 Mock 或形同虚设时。",
+        avoid: "变动频繁的早期探索原型 UI 代码（对全库跑变异测试耗时太长，只针对核心逻辑模块跑）。",
+        steps: [
+          "锁定核心关键模块，运行变异测试工具（如 JS/TS 用 Stryker、Python 用 `mutmut`）或手动注入 3–5 个典型变异（如翻转 `>` 为 `>=`、删掉某边界条件、改返回值）。",
+          "检查存活变异体（Surviving Mutants）：凡是代码已经被改坏、但测试依然全绿的地方，立刻暴露为“假安全断言盲区”。",
+          "把存活变异体清单作为背压喂回给 AI，逼它补齐真正能杀死变异体的硬核测试断言，直至核心变异杀死率达标。"
+        ],
+        pitfalls: [
+          "对整个仓库几百个文件盲目全量跑变异测试，耗时半小时把开发流卡死。",
+          "盲目追求 100% 变异分数，浪费时间去测无关紧要的日志文案等价变异。"
+        ],
+        pairs: ["AI 代码反烂尾审计（同步查水测试）", "Red-Green-Refactor TDD（先立真红灯）"]
+      },
+      {
+        id: "immutable-verification-lock",
+        title: "测试集只读锁死（封死改测试作弊）",
+        en: "Immutable Verification & Test-Code Separation",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "AI 过不了测试时最容易动歪脑筋把断言改松或加 `skip`！怎么把验收测试与黄金评测集对执行 Agent 锁死为只读，逼它只能改业务代码通关？",
+        when: "跑无人值守循环、自动修 Bug、性能优化或路由调参，防止执行 Agent 篡改裁判标准来伪造通过。",
+        avoid: "确实需要合法新增或修正过时需求的测试（此时应明确切换角色或经人工审批后单独立提交修改测试）。",
+        steps: [
+          "物理/权限隔离：在执行阶段把 `eval/`、核心验收测试或黄金用例设为只读（或在验证脚本中校验测试文件 SHA256 哈希未被改动）。",
+          "职责分离：先由人类或独立测试阶段定死并提交验收测试，再派执行 Agent 仅修改 `src/` 业务代码通过测试。",
+          "Diff 门禁：合并前自动检查 `git diff`，凡未经明确授权修改了测试断言或删减用例的提交一律阻断。"
+        ],
+        pitfalls: [
+          "把“写测试”和“写实现”放在同一个无约束提示里，AI 为了省事把测试和实现写成互相迎合的镜像。",
+          "验收测试本身有 Bug 时没留合法的人工解锁通道。"
+        ],
+        pairs: ["确定性背压自检环（确保裁判公正）", "Multi-Agent Role Separation（写测与写码分离）"]
+      },
+      {
+        id: "loop-circuit-breakers",
+        title: "自治循环四重熔断器（防死循环烧 Token）",
+        en: "Autonomous Loop Circuit Breakers",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "engineering",
+        primitive: "critique",
+        goal: "optimize",
+        clarity: ["concrete"],
+        action_type: "show_checklist",
+        invitation: "敢让 Agent 夜间无人值守跑循环前，先装好 4 道硬保险丝：费用上限、耗时上限、连续同错上限、重复工具调用检测——一旦原地打转立刻拉闸！",
+        when: "配置 Ralph Loop、后台定时 Agent 任务或任何多轮自主重试工作流，防止陷入无限代理循环（IAL）烧光额度或破坏分支。",
+        avoid: "全程人类实时盯着交互的普通单轮问答。",
+        steps: [
+          "设硬预算闸：单次任务最大 Token/美元上限 + 单轮最大挂钟耗时（Wall-Clock Timeout）。",
+          "设停滞检测闸：同一错误连续失败 ≥3 次、或连续 2 轮产出空 Diff / 重复调用完全相同命令与参数，判定为陷入死循环。",
+          "熔断善后：触发后立刻终止进程、保留当前 WIP 分支和精简报错摘要供人类接手，绝不盲目清空现场或强行继续。"
+        ],
+        pitfalls: [
+          "只设了总循环次数（如 50 轮），没设“连续同错熔断”，结果 Agent 对同一个环境缺包错误重试了 50 遍。",
+          "熔断后直接退出不发通知、不留日志，早上起来完全不知道卡在哪一步。"
+        ],
+        pairs: ["Ralph Wiggum 洁净循环（必备安全阀）", "Fresh-Brain Reset（触发连续同错后的换脑策略）"]
+      },
+      {
+        id: "trajectory-scope-drift-audit",
+        title: "轨迹与范围漂移审计（防多轮悄悄跑偏）",
+        en: "Trajectory & Scope Drift Detection",
+        source: "ai-dev-productivity",
+        also: [],
+        scene: "critique",
+        primitive: "critique",
+        goal: "evaluate",
+        clarity: ["concrete"],
+        action_type: "inject_prompt",
+        invitation: "连续跑完多轮自治循环，每轮局部测试都是绿的——但退后一步看全局 Diff：改动范围有没有悄悄越界？架构依赖有没有劣化？还指向最初的一句话终局吗？",
+        when: "多轮自治开发、长分支重构或并行多 Agent 合并前，防“局部全对、整体跑偏（Scope Creep / Architectural Drift）”。",
+        avoid: "单轮极小改动（直接看一眼 `git diff` 即可）。",
+        steps: [
+          "拉出全局变更轮廓（`git diff --stat` 与关键接口变更），对照最初的 Spec / Delta Spec 与 `AGENTS.md` 边界逐项核对。",
+          "查 3 类漂移：① 文件范围漂移（有没有改到未授权的公共模块/配置？）；② 架构方向漂移（有没有引入循环依赖、绕过核心分层？）；③ 目标漂移（所有细碎改动合起来是否仍服务最初的 L3 终局？）。",
+          "一旦发现越界改动，果断回滚无关文件并收紧下一轮的任务范围约束。"
+        ],
+        pitfalls: [
+          "只审每一轮的小 Commit，从不拉通看整个分支相对 `main` 的累计 Diff，直到合并时才发现顺手改烂了半个仓库。",
+          "容忍 AI“顺便帮你优化了旁边几个文件”的越界行为，埋下难以追踪的回归隐患。"
+        ],
+        pairs: ["Delta Spec 增量规格（漂移审计的基准尺）", "Ideal State Ladder（核对是否偏离 L3 终局）"]
+      }
+    ];
+
+    // State
+    let state = {
+      source: "all",
+      scene: "all",
+      primitive: "all",
+      query: "",
+      starredOnly: false,
+      hideDone: false,
+      starred: new Set(JSON.parse(localStorage.getItem("glint_l0_starred") || "[]")),
+      done: new Set(JSON.parse(localStorage.getItem("glint_l0_done") || "[]"))
+    };
+
+    function saveStarred() {
+      localStorage.setItem("glint_l0_starred", JSON.stringify([...state.starred]));
+    }
+    function saveDone() {
+      localStorage.setItem("glint_l0_done", JSON.stringify([...state.done]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function buildGlintCardPrompt(item) {
+      const sourceObj = SOURCES.find(s => s.id === item.source);
+      const sourceLabel = sourceObj ? `${sourceObj.name} (${sourceObj.url})` : item.source;
+      return `请帮我把下面这条外部认知素材，打磨并转换为一张可直接导入 Glint（微光）的 L2 认知透镜卡片 YAML。
+
+## 外部认知素材来源
+- **名称**：${item.title} (${item.en})
+- **来源**：${sourceLabel}
+- **一句核心发问**：${item.invitation}
+- **适用场景（Use When）**：${item.when}
+- **禁用条件（Avoid When）**：${item.avoid}
+- **核心操作步骤**：
+${item.steps.map((s, i) => `  ${i + 1}. ${s}`).join("\n")}
+- **常见误区 / 护栏**：
+${item.pitfalls.map(p => `  - ${p}`).join("\n")}
+
+## Glint 制卡硬性要求
+1. **去术语、可零门槛执行**：写给无状态读者和外部强 LLM，用自然中文对话衔接（例如“请基于我上面提到的内容…”），不要用第三人称模板腔，不要全大写吼模型，简短解释 *Why*。
+2. **行为工程加固**：在 \`execution.content\` 中保留清晰步骤、结构化输出格式，以及 2–3 条防偷懒/防误用护栏（吸收 Avoid When 与常见误区）。
+3. **触发口语写症状不剧透方法论**：\`routing.trigger_utterances\` 给 6–8 条真实日常中文口语（用户卡住时会随手打出的大白话），\`routing.anti_triggers\` 给 2–3 条容易串台但应避开的近邻场景。
+4. **严格遵守以下 Glint L2 YAML Schema 与合法枚举**：
+   - \`routing.primitive\` 仅限：\`compress | deconstruct | critique | diverge | converge | translate | metacognize\`（建议：\`${item.primitive}\`）
+   - \`routing.goals\` 仅限：\`create | optimize | debug | evaluate | digest\`（建议：\`[${item.goal}]\`）
+   - \`routing.clarity_fit\` 仅限：\`vague | concrete | conflicted\`（建议：\`[${item.clarity.join(", ")}]\`）
+   - \`execution.action_type\` 仅限：\`inject_prompt | show_checklist | open_resource | workflow_entry\`（建议：\`${item.action_type}\`）
+   - \`meta.source\` 填 \`manual-custom\`，\`meta.shelf\` 建议先填 \`off_shelf\`（或 \`on_shelf\`）
+
+请**只输出一个完整、合法的 YAML 代码块**（包含 \`id, title, tagline, routing, execution, meta\` 全部必填字段），以便我直接通过 Glint 菜单栏「⚡ 从剪贴板导入认知卡…」一键导入。`;
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    function getSourceCount(srcId) {
+      if (srcId === "all") return RESOURCES.length;
+      return RESOURCES.filter(r => r.source === srcId || (r.also && r.also.includes(srcId))).length;
+    }
+
+    function renderSources() {
+      const grid = document.getElementById("sources-grid");
+      grid.innerHTML = SOURCES.map(s => {
+        const active = state.source === s.id ? "active" : "";
+        return `
+          <button class="source-chip ${active}" data-source="${s.id}" type="button">
+            <div class="source-chip-top">
+              <span>${s.name}</span>
+              <span class="source-chip-count">${getSourceCount(s.id)}</span>
+            </div>
+            <div class="source-chip-desc">${s.desc}</div>
+          </button>
+        `;
+      }).join("");
+
+      const activeSrc = SOURCES.find(s => s.id === state.source);
+      const hint = document.getElementById("source-link-hint");
+      if (activeSrc && activeSrc.url) {
+        hint.innerHTML = `原项目地址：<a href="${activeSrc.url}" target="_blank" rel="noopener">${activeSrc.url} ↗</a>`;
+      } else {
+        hint.textContent = "本地调研笔记：docs/research/*.md";
+      }
+
+      grid.querySelectorAll(".source-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.source = btn.dataset.source;
+          // Theme & embed sync with Glint Admin Console
+    (function initThemeAndEmbed() {
+      const params = new URLSearchParams(window.location.search);
+      const themeParam = params.get("theme");
+      if (themeParam === "light" || themeParam === "dark") {
+        document.documentElement.setAttribute("data-theme", themeParam);
+      }
+      if (params.get("embed") === "1") {
+        document.documentElement.setAttribute("data-embed", "1");
+      }
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "glint-theme" && (e.data.theme === "light" || e.data.theme === "dark")) {
+          document.documentElement.setAttribute("data-theme", e.data.theme);
+        }
+      });
+    })();
+
+    renderAll();
+        });
+      });
+    }
+
+    function getSceneCount(scId) {
+      if (scId === "all") return RESOURCES.length;
+      return RESOURCES.filter(r => r.scene === scId).length;
+    }
+
+    function renderSceneTabs() {
+      const wrap = document.getElementById("scene-tabs");
+      wrap.innerHTML = SCENES.map(sc => {
+        const active = state.scene === sc.id ? "active" : "";
+        return `<button class="tab-pill ${active}" data-scene="${sc.id}" type="button">${sc.label} (${getSceneCount(sc.id)})</button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".tab-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scene = btn.dataset.scene;
+          // Theme & embed sync with Glint Admin Console
+    (function initThemeAndEmbed() {
+      const params = new URLSearchParams(window.location.search);
+      const themeParam = params.get("theme");
+      if (themeParam === "light" || themeParam === "dark") {
+        document.documentElement.setAttribute("data-theme", themeParam);
+      }
+      if (params.get("embed") === "1") {
+        document.documentElement.setAttribute("data-embed", "1");
+      }
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "glint-theme" && (e.data.theme === "light" || e.data.theme === "dark")) {
+          document.documentElement.setAttribute("data-theme", e.data.theme);
+        }
+      });
+    })();
+
+    renderAll();
+        });
+      });
+    }
+
+    function getFiltered() {
+      const q = state.query.trim().toLowerCase();
+      return RESOURCES.filter(item => {
+        if (state.source !== "all" && item.source !== state.source && !(item.also || []).includes(state.source)) return false;
+        if (state.scene !== "all" && item.scene !== state.scene) return false;
+        if (state.primitive !== "all" && item.primitive !== state.primitive) return false;
+        if (state.starredOnly && !state.starred.has(item.id)) return false;
+        if (state.hideDone && state.done.has(item.id)) return false;
+        if (q) {
+          const hay = [
+            item.title, item.en, item.invitation, item.when, item.avoid,
+            item.source, ...(item.also || []), ...item.steps, ...item.pitfalls
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCards() {
+      const list = getFiltered();
+      const grid = document.getElementById("cards-grid");
+      const empty = document.getElementById("empty-state");
+
+      document.getElementById("stat-total").textContent = RESOURCES.length;
+      document.getElementById("stat-shown").textContent = list.length;
+      document.getElementById("stat-starred").textContent = state.starred.size;
+      document.getElementById("stat-done").textContent = state.done.size;
+
+      const starBtn = document.getElementById("starred-only-btn");
+      starBtn.classList.toggle("btn-active", state.starredOnly);
+      starBtn.textContent = state.starredOnly ? `★ 只看待制卡 (${state.starred.size})` : `☆ 只看待制卡 (${state.starred.size})`;
+
+      const hideDoneBtn = document.getElementById("hide-done-btn");
+      hideDoneBtn.classList.toggle("btn-active", state.hideDone);
+      hideDoneBtn.textContent = state.hideDone ? `已隐藏入库 (${state.done.size})` : `隐藏已入库 (${state.done.size})`;
+
+      if (!list.length) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+
+      grid.innerHTML = list.map(item => {
+        const isStarred = state.starred.has(item.id);
+        const isDone = state.done.has(item.id);
+        const srcObj = SOURCES.find(s => s.id === item.source);
+        const sceneObj = SCENES.find(s => s.id === item.scene);
+        const alsoText = item.also && item.also.length ? ` + ${item.also.join(", ")}` : "";
+        return `
+          <article class="card ${isDone ? "is-done" : ""}" data-id="${item.id}">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <h3 class="card-title">${item.title}</h3>
+                <div class="card-en">${item.en}</div>
+              </div>
+              <div class="card-actions-top">
+                <button class="done-btn ${isDone ? "done" : ""}" data-done="${item.id}" title="标记为已入 Glint 库" type="button">
+                  ✓
+                </button>
+                <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${item.id}" title="标记为待制卡" type="button">
+                  ${isStarred ? "★" : "☆"}
+                </button>
+              </div>
+            </div>
+
+            <div class="badges">
+              <span class="badge badge-source">${srcObj ? srcObj.name : item.source}${alsoText}</span>
+              <span class="badge badge-scene">${sceneObj ? sceneObj.label : item.scene}</span>
+              <span class="badge badge-primitive">${PRIMITIVE_LABELS[item.primitive] || item.primitive}</span>
+            </div>
+
+            <div class="invitation">“${item.invitation}”</div>
+
+            <div class="kv-block">
+              <div class="kv-row">
+                <span class="kv-label lbl-when">何时用</span>
+                <span class="kv-text">${item.when}</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-label lbl-avoid">慎用</span>
+                <span class="kv-text">${item.avoid}</span>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <button class="btn btn-sm" data-detail="${item.id}" type="button">查看步骤与护栏</button>
+              <button class="btn btn-primary btn-sm" data-copy="${item.id}" type="button">⚡ 复制 Glint 制卡 Prompt</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-done]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.done;
+          if (state.done.has(id)) {
+            state.done.delete(id);
+            showToast("已取消「已入库」标记");
+          } else {
+            state.done.add(id);
+            state.starred.delete(id);
+            saveStarred();
+            showToast("已标记为「已入 Glint 库」（本地保存）");
+          }
+          saveDone();
+          renderCards();
+        });
+      });
+
+      grid.querySelectorAll("[data-star]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.star;
+          if (state.starred.has(id)) {
+            state.starred.delete(id);
+            showToast("已取消待制卡标记");
+          } else {
+            state.starred.add(id);
+            showToast("已加入待制卡清单（本地保存）");
+          }
+          saveStarred();
+          renderCards();
+        });
+      });
+
+      grid.querySelectorAll("[data-detail]").forEach(btn => {
+        btn.addEventListener("click", () => openModal(btn.dataset.detail));
+      });
+
+      grid.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = RESOURCES.find(r => r.id === btn.dataset.copy);
+          if (item) copyText(buildGlintCardPrompt(item), `已复制「${item.title}」的 Glint 制卡 Prompt`);
+        });
+      });
+    }
+
+    function openModal(id) {
+      const item = RESOURCES.find(r => r.id === id);
+      if (!item) return;
+      const srcObj = SOURCES.find(s => s.id === item.source);
+      const promptText = buildGlintCardPrompt(item);
+
+      const modal = document.getElementById("modal-content");
+      modal.innerHTML = `
+        <div class="modal-header">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:20px;">${item.title}</h2>
+            <div style="font-size:12.5px; color:var(--text-muted);">
+              <code>${item.en}</code> · 来源：
+              ${srcObj && srcObj.url ? `<a href="${srcObj.url}" target="_blank" rel="noopener">${srcObj.name} ↗</a>` : item.source}
+              · 建议元操作：<code>${item.primitive}</code>
+            </div>
+          </div>
+          <button class="modal-close" id="modal-close-btn" type="button">✕</button>
+        </div>
+
+        <div class="invitation">“${item.invitation}”</div>
+
+        <div class="detail-section">
+          <h4>何时用（Use When）</h4>
+          <p style="margin:0; font-size:13.5px; color:var(--text-muted);">${item.when}</p>
+        </div>
+
+        <div class="detail-section">
+          <h4>何时禁用（Avoid When）</h4>
+          <p style="margin:0; font-size:13.5px; color:#fda4af;">${item.avoid}</p>
+        </div>
+
+        <div class="detail-section">
+          <h4>核心操作步骤（Procedure）</h4>
+          <ol class="detail-list">
+            ${item.steps.map(s => `<li>${s}</li>`).join("")}
+          </ol>
+        </div>
+
+        <div class="detail-section">
+          <h4>常见误区与护栏（Pitfalls & Guardrails）</h4>
+          <ul class="detail-list">
+            ${item.pitfalls.map(p => `<li>${p}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="detail-section">
+          <h4>常见搭配接力（Pairs With）</h4>
+          <div class="badges">
+            ${item.pairs.map(p => `<span class="badge badge-source">${p}</span>`).join("")}
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4>Glint 制卡 Prompt 预览（发给 AI 生成 YAML → 菜单栏「⚡ 从剪贴板导入认知卡…」）</h4>
+          <div class="prompt-preview">${promptText.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn ${state.done.has(item.id) ? "btn-active" : ""}" id="modal-done-btn" type="button">
+              ${state.done.has(item.id) ? "✓ 已入 Glint 库" : "✓ 标为已入库"}
+            </button>
+            <button class="btn ${state.starred.has(item.id) ? "btn-active" : ""}" id="modal-star-btn" type="button">
+              ${state.starred.has(item.id) ? "★ 已标待制卡" : "☆ 标为待制卡"}
+            </button>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn" id="modal-close-btn-2" type="button">关闭</button>
+            <button class="btn btn-primary" id="modal-copy-btn" type="button">⚡ 一键复制制卡 Prompt</button>
+          </div>
+        </div>
+      `;
+
+      const backdrop = document.getElementById("modal-backdrop");
+      backdrop.classList.add("open");
+
+      document.getElementById("modal-close-btn").onclick = closeModal;
+      document.getElementById("modal-close-btn-2").onclick = closeModal;
+      document.getElementById("modal-done-btn").onclick = () => {
+        if (state.done.has(item.id)) {
+          state.done.delete(item.id);
+          showToast("已取消「已入库」标记");
+        } else {
+          state.done.add(item.id);
+          state.starred.delete(item.id);
+          saveStarred();
+          showToast("已标记为「已入 Glint 库」");
+        }
+        saveDone();
+        renderCards();
+        openModal(item.id);
+      };
+      document.getElementById("modal-star-btn").onclick = () => {
+        if (state.starred.has(item.id)) {
+          state.starred.delete(item.id);
+          showToast("已取消待制卡标记");
+        } else {
+          state.starred.add(item.id);
+          showToast("已加入待制卡清单");
+        }
+        saveStarred();
+        renderCards();
+        openModal(item.id);
+      };
+      document.getElementById("modal-copy-btn").onclick = () => {
+        copyText(promptText, `已复制「${item.title}」的 Glint 制卡 Prompt`);
+      };
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function renderAll() {
+      renderSources();
+      renderSceneTabs();
+      renderCards();
+    }
+
+    // Event bindings
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderCards();
+    });
+    document.getElementById("primitive-filter").addEventListener("change", (e) => {
+      state.primitive = e.target.value;
+      renderCards();
+    });
+    document.getElementById("starred-only-btn").addEventListener("click", () => {
+      state.starredOnly = !state.starredOnly;
+      renderCards();
+    });
+    document.getElementById("hide-done-btn").addEventListener("click", () => {
+      state.hideDone = !state.hideDone;
+      renderCards();
+    });
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      state.source = "all";
+      state.scene = "all";
+      state.primitive = "all";
+      state.query = "";
+      state.starredOnly = false;
+      state.hideDone = false;
+      document.getElementById("search-input").value = "";
+      document.getElementById("primitive-filter").value = "all";
+      // Theme & embed sync with Glint Admin Console
+    (function initThemeAndEmbed() {
+      const params = new URLSearchParams(window.location.search);
+      const themeParam = params.get("theme");
+      if (themeParam === "light" || themeParam === "dark") {
+        document.documentElement.setAttribute("data-theme", themeParam);
+      }
+      if (params.get("embed") === "1") {
+        document.documentElement.setAttribute("data-embed", "1");
+      }
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "glint-theme" && (e.data.theme === "light" || e.data.theme === "dark")) {
+          document.documentElement.setAttribute("data-theme", e.data.theme);
+        }
+      });
+    })();
+
+    renderAll();
+    });
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // Theme & embed sync with Glint Admin Console
+    (function initThemeAndEmbed() {
+      const params = new URLSearchParams(window.location.search);
+      const themeParam = params.get("theme");
+      if (themeParam === "light" || themeParam === "dark") {
+        document.documentElement.setAttribute("data-theme", themeParam);
+      }
+      if (params.get("embed") === "1") {
+        document.documentElement.setAttribute("data-embed", "1");
+      }
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "glint-theme" && (e.data.theme === "light" || e.data.theme === "dark")) {
+          document.documentElement.setAttribute("data-theme", e.data.theme);
+        }
+      });
+    })();
+
+    renderAll();
+  </script>
+</body>
+</html>

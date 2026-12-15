@@ -693,6 +693,16 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
     def index() -> HTMLResponse:
         return HTMLResponse((ADMIN_DIR / "index.html").read_text(encoding="utf-8"))
 
+    @app.get("/external-catalog", response_class=HTMLResponse)
+    def external_catalog() -> HTMLResponse:
+        catalog_path = ADMIN_DIR.parent.parent / "docs" / "research" / "catalog.html"
+        if not catalog_path.exists():
+            return HTMLResponse(
+                "<h3>外部认知资源素材库未找到</h3><p>请确认 docs/research/catalog.html 存在。</p>",
+                status_code=404,
+            )
+        return HTMLResponse(catalog_path.read_text(encoding="utf-8"))
+
     # =====================================================================
     # 1. Overview & Build / Rollback
     # =====================================================================
@@ -761,6 +771,16 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
             else []
         )
 
+        valid_ids = {lens.id for lens in merged if lens.meta.status != "deprecated"}
+        sanitized_collections = {
+            cid: {
+                **cinfo,
+                "lens_ids": [lid for lid in (cinfo.get("lens_ids") or []) if lid in valid_ids],
+            }
+            for cid, cinfo in (shelf_policy.get("collections") or {}).items()
+            if isinstance(cinfo, dict)
+        }
+
         return {
             "ontology": {
                 "schema_version": ont.schema_version,
@@ -774,7 +794,7 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
                 "always_on_tier_s": shelf_policy.get("always_on_tier_s", True),
                 "category_modes": shelf_policy.get("category_modes") or {},
                 "active_collections": shelf_policy.get("active_collections") or [],
-                "collections": shelf_policy.get("collections") or {},
+                "collections": sanitized_collections,
             },
             "l1_counts": _count_l1_snapshots(),
             "l3_total": len(merged),

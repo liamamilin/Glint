@@ -1046,6 +1046,7 @@
       <button class="nav-btn" data-view="library"><span class="left"><span class="ic">🗂️</span>我的卡片库</span><span class="nav-badge" id="nav-active-cnt">-</span></button>
       <button class="nav-btn" data-view="seed"><span class="left"><span class="ic">🌱</span>桌面陪伴</span></button>
       <button class="nav-btn" data-view="create"><span class="left"><span class="ic">✨</span>制作新卡片</span><span class="nav-badge running" id="nav-jobs-badge" style="display:none"></span></button>
+      <button class="nav-btn" data-view="external"><span class="left"><span class="ic">🧭</span>外部灵感库</span><span class="nav-badge">142</span></button>
       <button class="nav-btn" data-view="insights"><span class="left"><span class="ic">📊</span>使用回顾</span></button>
 
       <div class="dev-nav-group" id="dev-nav-group">
@@ -1553,6 +1554,15 @@
             <div id="jobs-list" style="max-height:260px;overflow-y:auto"></div>
           </div>
         </div>
+      </section>
+
+      <!-- ==================== 4.5 外部灵感库 ==================== -->
+      <section id="view-external" class="panel">
+        <iframe
+          id="external-catalog-frame"
+          title="外部认知资源素材库"
+          style="width:100%;height:calc(100vh - 56px);border:none;border-radius:14px;display:block;background:transparent;"
+        ></iframe>
       </section>
 
       <!-- ==================== 5. 使用回顾 ==================== -->
@@ -2307,6 +2317,10 @@
       document.documentElement.setAttribute('data-theme', t);
       document.getElementById('toggle-dark').checked = (t === 'dark');
       localStorage.setItem('glint_theme', t);
+      const extFrame = document.getElementById('external-catalog-frame');
+      if (extFrame && extFrame.contentWindow && extFrame.dataset.loaded === '1') {
+        extFrame.contentWindow.postMessage({ type: 'glint-theme', theme: t }, '*');
+      }
     }
     function applyDevMode(on) {
       state.devMode = on;
@@ -2330,6 +2344,15 @@
       if (view === 'library') loadLenses();
       if (view === 'seed') loadSeedPanel();
       if (view === 'create') { loadGaps(); loadJobs(); }
+      if (view === 'external') {
+        const extFrame = document.getElementById('external-catalog-frame');
+        if (extFrame && extFrame.dataset.loaded !== '1') {
+          extFrame.src = 'external-catalog?embed=1&theme=' + encodeURIComponent(state.theme || 'light');
+          extFrame.dataset.loaded = '1';
+        } else if (extFrame && extFrame.contentWindow) {
+          extFrame.contentWindow.postMessage({ type: 'glint-theme', theme: state.theme || 'light' }, '*');
+        }
+      }
       if (view === 'insights') loadEvolution();
       if (view === 'dev-eval') loadQuarantine();
       if (view === 'dev-config') { loadConfig(); loadRecentLogs(); }
@@ -2425,7 +2448,9 @@
       });
       ['ov-primitive', 'mm-primitive'].forEach(id => document.getElementById(id).innerHTML = primOpts);
       ['ov-category', 'mm-category', 'fg-cat'].forEach(id => document.getElementById(id).innerHTML = catOpts);
-      const colOpts = Object.entries(d.shelf_policy.collections || {}).map(([cid, c]) => `<option value="${esc(cid)}">${c.is_vault ? '🔒 ' : ''}${esc(c.name)}</option>`).join('');
+      const stripColCount = name => String(name || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+      const formatColLabel = c => `${stripColCount(c?.name)} (${(c?.lens_ids || []).length})`;
+      const colOpts = Object.entries(d.shelf_policy.collections || {}).map(([cid, c]) => `<option value="${esc(cid)}">${c.is_vault ? '🔒 ' : ''}${esc(formatColLabel(c))}</option>`).join('');
       document.getElementById('batch-col-select').innerHTML = '<option value="">加入专题卡包…</option>' + colOpts;
       const pinColSel = document.getElementById('seed-pin-col-select');
       if (pinColSel) pinColSel.innerHTML = '<option value="">从专题包一键导入…</option>' + colOpts;
@@ -2614,8 +2639,7 @@
           const on = activeCols.has(cid);
           const icon = c.is_vault ? '🔒' : '📦';
           const tip = c.is_vault ? ' data-tip="本地私库专题包（仅本机生效，不会提交到公开仓库）"' : '';
-          const count = (c.lens_ids || []).length;
-          const displayName = /\(\d+\)\s*$/.test(c.name || '') ? c.name : `${c.name} (${count})`;
+          const displayName = `${String(c.name || '').replace(/\s*\(\d+\)\s*$/, '').trim()} (${(c.lens_ids || []).length})`;
           return `<span class="filter-chip ${state.nav.collection === cid ? 'active' : ''}"${tip} onclick="setCollectionFilter('${esc(cid)}')">
             ${icon} ${esc(displayName)}
             <button class="btn xs ${on ? 'primary' : ''}" style="padding:1px 6px;font-size:10.5px;margin-left:2px" onclick="event.stopPropagation();toggleCollection('${esc(cid)}', ${!on})">${on ? '已开' : '开启'}</button>
@@ -2693,8 +2717,9 @@
     };
 
     window.renameCollection = async (cid, oldName) => {
-      const next = prompt('修改专题包名称：', oldName || '');
-      if (!next || !next.trim() || next.trim() === oldName) return;
+      const cleanOld = String(oldName || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+      const next = prompt('修改专题包名称：', cleanOld);
+      if (!next || !next.trim() || next.trim() === cleanOld) return;
       try {
         await api(`api/shelf/collections/${encodeURIComponent(cid)}`, { method: 'PUT', body: JSON.stringify({ name: next.trim() }) });
         toast(`已将专题包重命名为「${next.trim()}」`);
@@ -2703,30 +2728,34 @@
     };
 
     window.deleteCollection = async (cid, name) => {
-      if (!confirm(`确定删除专题包「${name}」吗？（不会删除里面的任何卡片）`)) return;
+      const cleanName = String(name || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+      if (!confirm(`确定删除专题包「${cleanName}」吗？（不会删除里面的任何卡片）`)) return;
       try {
         await api(`api/shelf/collections/${encodeURIComponent(cid)}`, { method: 'DELETE' });
         if (state.nav.collection === cid) state.nav.collection = '';
         markPending(true);
-        toast(`已删除专题包「${name}」`);
+        toast(`已删除专题包「${cleanName}」`);
         await refreshAll();
       } catch (e) { toast('删除失败：' + e.message); }
     };
 
     function closeColPopover() {
       const pop = document.getElementById('col-popover');
-      if (pop) pop.style.display = 'none';
+      if (pop) {
+        pop.style.display = 'none';
+        delete pop.dataset.lensId;
+      }
     }
     document.addEventListener('click', e => {
       const pop = document.getElementById('col-popover');
       if (pop && pop.style.display === 'block' && !pop.contains(e.target)) closeColPopover();
     });
 
-    window.openCardCollectionPicker = (ev, lensId) => {
-      ev.stopPropagation();
+    function renderColPopover(lensId) {
       const lens = state.lenses.find(x => x.id === lensId);
-      if (!lens) return;
       const pop = document.getElementById('col-popover');
+      if (!lens || !pop) return false;
+      pop.dataset.lensId = lensId;
       const cols = Object.entries(state.overview?.shelf_policy?.collections || {}).filter(([, c]) => !lens.is_vault || c.is_vault);
       const memberSet = new Set(lens.meta?.collections || []);
       if (!cols.length) {
@@ -2738,10 +2767,17 @@
             const icon = c.is_vault ? '🔒 ' : '📦 ';
             return `<label style="display:flex;align-items:center;gap:8px;padding:6px;border-radius:7px;cursor:pointer;font-size:12.5px" onmouseover="this.style.background='var(--surface-2)'" onmouseout="this.style.background='transparent'">
               <input type="checkbox" ${has ? 'checked' : ''} onchange="toggleLensInCollection('${esc(lensId)}','${esc(cid)}',this.checked)" />
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(c.name)}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${icon}${esc(`${String(c.name || '').replace(/\s*\(\d+\)\s*$/, '').trim()} (${(c.lens_ids || []).length})`)}</span>
             </label>`;
           }).join('');
       }
+      return true;
+    }
+
+    window.openCardCollectionPicker = (ev, lensId) => {
+      ev.stopPropagation();
+      const pop = document.getElementById('col-popover');
+      if (!renderColPopover(lensId)) return;
       const rect = ev.currentTarget.getBoundingClientRect();
       pop.style.display = 'block';
       const left = Math.min(window.innerWidth - 260, Math.max(12, rect.left));
@@ -2757,9 +2793,14 @@
           body: JSON.stringify(shouldAdd ? { add: cid } : { remove: cid }),
         });
         markPending(true);
-        const colName = state.overview?.shelf_policy?.collections?.[cid]?.name || cid;
+        const rawColName = state.overview?.shelf_policy?.collections?.[cid]?.name || cid;
+        const colName = String(rawColName).replace(/\s*\(\d+\)\s*$/, '').trim();
         toast(shouldAdd ? `已加入专题包「${colName}」` : `已移出专题包「${colName}」`);
         await refreshAll();
+        const pop = document.getElementById('col-popover');
+        if (pop && pop.style.display === 'block' && pop.dataset.lensId === lensId) {
+          renderColPopover(lensId);
+        }
         if (state.selectedLens && state.selectedLens.id === lensId) {
           const updated = state.lenses.find(x => x.id === lensId);
           if (updated) { state.selectedLens = updated; renderModalCollections(updated); }
@@ -3200,13 +3241,13 @@
         ? memberCols.map(cid => {
             const info = allCols[cid] || { name: cid };
             const icon = info.is_vault ? '🔒 ' : '📦 ';
-            return `<span class="trig-pill"><span>${icon}${esc(info.name)}</span><button class="trig-del" title="从该专题包移出" onclick="toggleLensInCollection('${esc(lens.id)}','${esc(cid)}',false)">×</button></span>`;
+            return `<span class="trig-pill"><span>${icon}${esc(String(info.name || '').replace(/\s*\(\d+\)\s*$/, '').trim())}</span><button class="trig-del" title="从该专题包移出" onclick="toggleLensInCollection('${esc(lens.id)}','${esc(cid)}',false)">×</button></span>`;
           }).join('')
         : '<span style="font-size:12px;color:var(--muted)">暂未归入任何专题包</span>';
       const sel = document.getElementById('m-add-col-select');
       const memberSet = new Set(memberCols);
       const avail = Object.entries(allCols).filter(([cid, c]) => !memberSet.has(cid) && (!lens.is_vault || c.is_vault));
-      sel.innerHTML = '<option value="">+ 加入专题包…</option>' + avail.map(([cid, c]) => `<option value="${esc(cid)}">${c.is_vault ? '🔒 ' : ''}${esc(c.name)}</option>`).join('');
+      sel.innerHTML = '<option value="">+ 加入专题包…</option>' + avail.map(([cid, c]) => `<option value="${esc(cid)}">${c.is_vault ? '🔒 ' : ''}${esc(`${String(c.name || '').replace(/\s*\(\d+\)\s*$/, '').trim()} (${(c.lens_ids || []).length})`)}</option>`).join('');
     }
     document.getElementById('m-add-col-select').onchange = e => {
       const cid = e.target.value;
