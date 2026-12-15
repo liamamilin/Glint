@@ -1,0 +1,59 @@
+id: manual_structural_analogy
+title: 结构同构类比
+tagline: 把复杂抽象表征映射到熟悉域的因果骨架，借旧直觉推演并用失效边界校准真知
+routing:
+  primitive: translate
+  goals:
+  - digest
+  clarity_fit:
+  - vague
+  - concrete
+  domains:
+  - learning
+  - concept_understanding
+  - analogical_reasoning
+  - mental_models
+  app_affinity: []
+  pain_point: 面对公式、协议、架构或抽象理论的复杂表征，硬啃定义难建立直觉，而只像表面的比喻又推不出机制甚至植入错误理解
+  trigger_utterances:
+  - 用类比讲透
+  - 打个精准比方
+  - 打个比方帮我把这个复杂原理的底层机制讲明白
+  - 把这个抽象概念类比成我熟悉的东西，把对应关系理清楚
+  - 找个贴切的隐喻帮我吃透这套表征，别只说个大概
+  anti_triggers:
+  - 要求禁用比喻、严格从问题起源从零推导完整认知模型（走认知先行）
+  - 只需要举一个具体使用实例或入门白话速览（不需要跨域结构类比）
+  - 给文案或产品提炼一句高传播度的 15 字隐喻金句或 Slogan
+  - 工作或架构卡住，想跨行业寻找创新解法灵感（非理解抽象概念）
+  - 只需要速查具体语法参数、API 用法或固定事实约定
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: "不要用只像表面感觉、推不出底层机制的比喻（如“神经网络像人脑”），也不要堆砌多个互相打架的比喻。请用「结构同构类比 → 借直觉推演 → 破缺剥壳」的方式，把我上面提到的复杂表征转化为可直接推理的直觉认知：\n\n1. 抽骨架与筛选单一源域：先剥离表面术语或符号，提炼目标对象里最核心的\
+    \ 2–4 个变量与因果约束。随后只选 1 个单一熟悉源域——优先从上下文推断我熟悉的领域（若我已指定源域则优先使用；无明显线索再选日常物理或生活机制）。选域准入条件：该源域的运行规则必须能直接推演出目标域里的至少 1 个核心因果变化，推不出的比喻直接淘汰。用紧凑的\
+    \ 3–5 条逐项对照（列表或短表）标清「目标要素/规则 ↔ 源域要素/规则」。\n2. 借旧直觉做正向推演：顺着该源域里的常识往前推演 1–2 个具体变化（“若源域出现 X 扰动，必然发生 Y”），再直接映回目标表征，说明原机制里对应的关键现象或设计取舍正是由此而来。\n\
+    3. 划出失效边界并剥壳还原：单列「类比在哪里失效」，明确指出从哪一步起继续套用该比喻会产生错误预期、真实表征到底多出了什么反常识性质；最后把原表征里最难啃的那句定义、公式或规则原样带回，顺着刚建立的直觉逐段直译，完成剥壳锚定。\n4.\
+    \ 适用边界处理：\n   - 纯人为约定或孤立事实（如语法关键字表、固定参数、历史年代）：直接点明无因果结构、不适合硬造类比，改给极简记忆抓手；\n   - 高度反直觉的强形式化对象（如量子态叠加、高维空间）：先声明类比仅作局部脚手架，并把篇幅重心压在“与日常直觉的根本断裂处”，绝不为了听起来顺耳而误导。"
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_structural_analogy
+  source_hash: 3735815abe14be1940d4c9985f48a72a1a6c19ff5d13ec311b1d050954f40549
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: A
+  category: general
+  subcategory: problem_solving
+  collections:
+  - col_item_2118cbc109
+  - col_item_3c3742f184
+  base_weight: 0.94
+  confidence: 1.0
+  version: 1
+  created_at: 2026-12-10T22:34:15+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 经 core_audit_card 与 core_calibrate_card 复审定稿入库：将可推演筛选前移至选域准入、支持上下文熟悉域自适应、强化原表征逐段直译剥壳锚定，并与认知先行/pt_explain/金句隐喻/跨学科解法移植隔离

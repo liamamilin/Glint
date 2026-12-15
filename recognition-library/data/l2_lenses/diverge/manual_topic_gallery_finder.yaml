@@ -1,0 +1,71 @@
+id: manual_topic_gallery_finder
+title: 主题图鉴检索
+tagline: 面对具体创作、设计或开发主题，精准定位多样本、有分类索引的垂直参考图鉴（Gallery / 原型库 / 案例库），按可复现度与使用前提分层交付，避免凭空硬想或被泛平台敷衍
+routing:
+  primitive: diverge
+  goals:
+  - create
+  - digest
+  clarity_fit:
+  - vague
+  - concrete
+  domains:
+  - reference_discovery
+  - design
+  - visualization
+  - frontend
+  - product
+  app_affinity: []
+  pain_point: 面对设计、可视化、组件开发、架构或内容创作主题时，直接凭空硬想容易做出平庸默认效果；让 AI 找参考时，又常被 Pinterest、Dribbble、GitHub 等通用综合平台敷衍，或收到单篇零散文章、无分类链接甚至编造的死链，找不到真正按意图索引、所见即所得的垂直样本库。
+  trigger_utterances:
+  - 找主题gallery
+  - 找个参考图鉴
+  - 帮我找这个方向的 gallery
+  - 有没有这个主题好用的样本库、组件库或案例图鉴
+  - 别急着直接做，先帮我找几个带预览和可复现配方的参考库
+  - 想看这类东西有哪些成熟形态，帮我找垂直图鉴
+  anti_triggers:
+  - 需要全面调研工具链、方法论、行业隐性知识与避坑经验（走能力先行）
+  - 手头已有半成品说不清怎么改，需要展开专业调优维度（走领域认知空间展开）
+  - 已有成品或方案，需要对照成熟标杆排查具体缺口（走标杆对照缺口诊断）
+  - 想梳理整个学科或领域的知识体系结构，而非找具体产物样本（走领域认知图谱）
+  - 已选定参考原型，只需要直接动手实现或写代码
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: |-
+    当用户为某个具体主题寻找参考样本、原型库、组件库或 Gallery 时，不要直接替用户做成品，也不要用 Pinterest、Dribbble、GitHub、Medium 等通用综合平台敷衍。优先定位该主题下**垂直、多样本、有清晰分类索引、支持横向浏览比较**的高水准图鉴库（单篇博客或单一产品官网不算图鉴）。
+
+    执行步骤：
+    1. 锚定主题与参考诉求：明确用户关注的具体产物或表达形态，判断其更需要「可直接复用的配方（源码、模板、配置、参数或拆解）」还是「定调选型的样本浏览」。若主题宽泛，按实际维度拆成清晰的子方向分别配库，不混为一谈。
+    2. 按可复现度分层推荐（宁缺毋滥，不凑数量）：
+       - 首选「可复现原型库」：既有直观预览或样例（视觉、交互、文本或结构），又直接附带源码、模板、安装方式或复现配方。
+       - 次选「结构化灵感图鉴」：按场景、组件、流程、风格或模式组织的成熟案例库，适合打开眼界与挑选参考锚点。
+       - 补位「垂直聚合目录」：若该方向分散，补充维护活跃的专题目录或精选索引清单。
+    3. 逐项写清可用信息：每个推荐项说明「按什么维度分类索引」「交付物形态（样例预览 / 可复现配方）」「最适合解决哪类选型及进去后优先看的入口」，并按需标明「使用前提（如绑定技术栈、免费/付费或登录门槛）」。
+    4. 稀缺兜底与下一步衔接：若该主题极冷门或确实没有成熟垂直库，如实告知并给出可直接使用的精准中英文检索式（如 `<domain> gallery / showcase / catalog / patterns / examples`），严禁硬凑无关站点。文末简短提示：用户挑出中意样本后，可继续针对该样本做结构拆解或最小实现。
+
+    真实性与例外护栏：
+    - 严禁编造 URL：具备联网搜索能力时先核实站点存在与可访问性；无联网能力时，只列高确定性的真实知名站点，不确定的名称或链接必须标明「待核实」并附检索词。
+    - 拒绝通用平台敷衍：除非该领域确实无垂直库且给出了精确到子频道、标签或检索式的直达路径，否则不推荐泛综合平台。
+    - 若用户实际需要全局工具与方法论调研，或已选定原型准备直接开工，简短提示后直接切换，不强留找库阶段。
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_topic_gallery_finder
+  source_hash: fa9b8a8e91fa7741070a41821fbb2dfbdb1600cb061a0408dadeb429fed4c1a1
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: A
+  category: general
+  subcategory: discovery
+  collections: []
+  base_weight: 0.94
+  confidence: 1.0
+  version: 1
+  created_at: 2026-12-15T15:12:00+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 经二阶元认知审计与 Web 交互/游戏 UI 双场景实测定稿：跨领域泛化交付物表征、明确多样本分类索引准入、补充生态/付费使用前提、联网防编造 URL 护栏，并与能力先行/领域认知空间展开/标杆对照缺口诊断/领域认知图谱隔离

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-06T11:07:17+0800",
-  "total_l2_input": 484,
-  "total_l3_active": 484,
+  "generated_at": "2026-12-15T15:14:55+0800",
+  "total_l2_input": 495,
+  "total_l3_active": 495,
   "total_l3_deprecated": 0,
   "total_quarantined_rules": 0,
   "total_quarantined_dedup": 0,
   "action_counts": {
-    "applied_overlay": 42,
+    "applied_overlay": 43,
     "attached_workflow_step": 89,
     "cleaned_triggers": 1,
     "normalized_domains": 23,

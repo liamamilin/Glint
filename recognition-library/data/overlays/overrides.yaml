@@ -102,6 +102,10 @@ overrides:
     add_trigger_utterances:
     - 生活心智成本太高怎么降低
     - 总觉得自己在内耗提不起劲
+  manual_capability_first:
+    add_trigger_utterances:
+    - 帮我调研调研
+    - 帮我做一个研究
   pt_appointment_prep:
     add_trigger_utterances:
     - 身体出现异常症状怎么分析与就医准备

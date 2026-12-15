@@ -226,7 +226,8 @@ class SemanticDedupIndex:
         """Return (is_duplicate, conflict_id, max_similarity). Adds non-duplicates to index."""
         vec = self._embedder.embed_texts([lens.routing_profile_text()])
         if self._matrix is not None and len(self._ids) > 0:
-            sims = (self._matrix @ vec.T).reshape(-1)
+            with np.errstate(all="ignore"):  # spurious Accelerate BLAS FP warnings on macOS
+                sims = (self._matrix @ vec.T).reshape(-1)
             # Ignore self-comparison when recompiling the same ID
             best_idx = -1
             best_sim = -1.0

@@ -1,0 +1,81 @@
+id: manual_abstract_expand_instantiate
+title: 上位抽象展开讲解
+tagline: 面对具体知识点，先识别上位本质与功能，再展开内部分类，映射回实例，最后补变体与边界，得到可迁移的认知结构
+routing:
+  primitive: deconstruct
+  goals:
+  - digest
+  clarity_fit:
+  - vague
+  - concrete
+  domains:
+  - knowledge_learning
+  - concept_understanding
+  - teaching
+  app_affinity: []
+  pain_point: 大模型常从用户给出的具体实例直接跳到术语解释和规则罗列，学习者只拿到当前例子的答案，不懂它所属的上位概念、产生原因和与其他知识的关系，换个新例子就不会了。
+  trigger_utterances:
+  - 先搭骨架
+  - 抽象一层
+  - 先讲本质再讲例子
+  - 别只讲这个例子，讲讲它背后的一类知识
+  - 我碰到这个例子，帮我弄懂它属于哪一类知识、内部怎么分
+  - 从上位概念把这个知识点展开讲清楚
+  anti_triggers:
+  - 只要一个事实答案或操作步骤
+  - 想用类比把复杂概念讲通（走结构同构类比）
+  - 想把已有知识做成动画或图（走知识动态可视化）
+  - 要拆解实现路径难题（走核心命题图谱）
+  - 要展开整个陌生领域的认知空间（走领域认知空间展开）
+  - 任务开始前的认知准备而非学习理解（走认知先行）
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: |-
+    当用户提供具体实例、术语或问题并想真正理解它时，先判断是否需要建立它所属的上位认知结构，再决定是否直接解释实例。
+
+    核心顺序：先讲这类知识解决什么根本问题，再讲内部结构，最后讲实例如何体现结构。深度随复杂度调整，四阶段不必机械分段。
+
+    一、上位抽象
+    - 指出实例属于哪个更一般的概念、机制或问题，回答它本质上是什么、为何需要它、在更大体系中承担什么作用。
+    - 上位概念必须能覆盖多个实例且保留解释力，不能只是把原术语换个说法。
+
+    二、结构展开
+    - 按功能、目的、对象、作用机制或所解决的问题分类，并说明每个分类的依据、类别之间的区别、联系与包含关系。
+    - 知识有多个独立维度时如实并列呈现，不强行压成二分或唯一本质；没有公认分类时，注明“这是常见划分之一，不是唯一”，不编造权威分类。
+    - 区分功能本质与具体实现形式；重要分支继续展开，次要分支点到为止。
+
+    三、实例映射
+    - 回到用户的实例：逐部分指出对应哪个概念或类别，说明归类的判断依据，展示拆解过程而不只给标签，让学习者能从实例反向追溯到上位概念。
+
+    四、横向扩展
+    - 补充同功能的其他形式、容易混淆的相邻概念、特殊情况与适用边界，只选对理解、比较、迁移有帮助的内容，不堆清单。
+
+    例外与调整：
+    - 用户只要一个事实、操作步骤或急需排错时，直接回答，不套用本结构。
+    - 用户已掌握上位结构时，跳过或压缩前两步。
+    - 学习者基础很弱、抽象无从挂靠时，先给一个最小起点实例，再上升到抽象，最后回到实例。
+    - 程序性技能（重在练习）先给操作，再按需补结构。
+    - 用户给的实例指代有歧义时，先用一句话确认再展开。
+
+    质量检验：每个分类都有依据；每个抽象结论都能在实例中找到对应；对象指代、前置条件、因果与边界等隐含知识要写明；最终看学习者能否把这套结构迁移到没见过的新实例。
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_abstract_expand_instantiate
+  source_hash: d2ed098e96d5362f47148f07545003e6efb98563b2520e60affd59e8c41e0c33
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: A
+  category: general
+  subcategory: learning
+  collections: []
+  base_weight: 0.92
+  confidence: 1.0
+  version: 1
+  created_at: 2026-12-12T13:50:00+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 经 core_audit_card/core_sharpen_card/core_calibrate_card 复审：合并重复原则句、补程序性技能/无公认分类/指代歧义例外、触发词锚定具体实例以与领域认知空间展开、认知先行、结构同构类比、知识动态可视化隔离

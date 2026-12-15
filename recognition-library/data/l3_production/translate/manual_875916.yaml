@@ -50,7 +50,8 @@ meta:
   tier: A
   category: general
   subcategory: problem_solving
-  collections: []
+  collections:
+  - col_item_3c3742f184
   base_weight: 0.92
   confidence: 1.0
   version: 2

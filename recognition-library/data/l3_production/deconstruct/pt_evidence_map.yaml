@@ -50,7 +50,8 @@ meta:
   tier: S
   category: general
   subcategory: research
-  collections: []
+  collections:
+  - sample_research_pack
   base_weight: 1.0
   confidence: 0.9
   version: 1

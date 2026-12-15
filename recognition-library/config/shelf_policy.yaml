@@ -18,10 +18,9 @@ active_collections:
 - col_vibe_codeing
 - col_item_3c3742f184
 - col_web3
-- col_item_2118cbc109
 collections:
   cle_m1_representation:
-    name: CLE · M1 表征状态 (9)
+    name: CLE · M1 表征状态
     description: 认知语言工程 v0.7 M1 表征状态模型全量 9 个接口（所指 / 特征 / 概念 / 表达）
     lens_ids:
     - cle_m1_r_c2_identification
@@ -34,7 +33,7 @@ collections:
     - cle_m1_r_p6_compression
     - cle_m1_r_p7_expansion
   cle_m2_cognition:
-    name: CLE · M2 个体认知 (35)
+    name: CLE · M2 个体认知
     description: 认知语言工程 v0.7 M2 个体认知状态模型全量 35 个接口（对象/关系/问题/目标/决策/计划/反思）
     lens_ids:
     - cle_m2_c_p1_focus
@@ -73,7 +72,7 @@ collections:
     - cle_m2_c_c12_metacognitive
     - cle_m2_c_c11_belief_calibration
   cle_m3_interaction:
-    name: CLE · M3 共享互动 (9)
+    name: CLE · M3 共享互动
     description: 认知语言工程 v0.7 M3 共享认知与互动状态模型全量 9 个接口（信息/对齐/分歧/背景）
     lens_ids:
     - cle_m3_i_c1_shared_info
@@ -86,7 +85,7 @@ collections:
     - cle_m3_i_c7_resolution_state
     - cle_m3_i_c8_common_ground_update
   cle_m4_action:
-    name: CLE · M4 语言行动 (29)
+    name: CLE · M4 语言行动
     description: 认知语言工程 v0.7 M4 语言行动状态模型全量 29 个接口（请求/规格/任务/角色/承诺/协作）
     lens_ids:
     - cle_m4_a_p1_request_formation
@@ -126,7 +125,7 @@ collections:
     - pt_research_question
     - disc_cognition_separating_signal_from_hype
     - disc_cognition_weak_signal_radar
-    - pt_claim_evidence_matrix
+    - pt_evidence_map
   col_vibe_codeing:
     name: Vibe_codeing
     description: ''
@@ -138,7 +137,14 @@ collections:
     - manual_845494
     - manual_875385
     - manual_930199
+    - manual_benchmark_gap_diagnosis
+    - manual_capability_first
+    - manual_core_proposition_map
     - manual_domain_cognitive_expansion
+    - manual_expected_state_map
+    - manual_experience_test_sheet
+    - manual_gate_driven_progression
+    - manual_task_driven_instant_app
   col_item_3c3742f184:
     name: 写作与创作
     description: ''
@@ -147,8 +153,13 @@ collections:
     - manual_282161
     - manual_486824
     - manual_875385
+    - manual_875916
     - manual_930199
+    - manual_abstract_expand_instantiate
+    - manual_capability_first
     - manual_domain_cognitive_expansion
+    - manual_expected_state_map
+    - manual_structural_analogy
     - usr_item_2eb9ad31ba
   col_web3:
     name: Web3
@@ -160,6 +171,9 @@ collections:
     description: ''
     lens_ids:
     - manual_208069
+    - manual_abstract_expand_instantiate
+    - manual_capability_first
+    - manual_structural_analogy
 evergreen_ids:
 - cle_m1_r_c2_identification
 - cle_m1_r_p2_differentiation

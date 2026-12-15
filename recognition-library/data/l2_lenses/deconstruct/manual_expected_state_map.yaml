@@ -1,0 +1,64 @@
+id: manual_expected_state_map
+title: 期望状态图谱
+tagline: 将抽象的高水准目标解剖为无实现绑定、可观测的必要、核心、重要与突破四层终态特征图谱
+routing:
+  primitive: deconstruct
+  goals:
+  - create
+  - evaluate
+  clarity_fit:
+  - vague
+  domains:
+  - target_state
+  - quality_bar
+  - product_vision
+  - experience_design
+  app_affinity: []
+  pain_point: 想做出一个“成熟、令人惊艳或真正好用”的成果，但高压缩形容词本身过于模糊，若不拆成有层级权重、可观测的终态特征图谱，极易在设计与执行中滑向平庸表现或半成品状态。
+  trigger_utterances:
+  - 画期望状态图谱
+  - 拆解理想终态
+  - 什么才算一个成熟且令人惊艳的作品，帮我把期望状态按必要核心重要拆出来
+  - 我想做出真正拿得出手的成品，先帮我描绘理想终态长什么样、哪些是底线哪些是核心
+  - 把“好用/成熟/惊艳”这类模糊标准拆成可观测的期望状态图谱
+  anti_triggers:
+  - 已明确终态，想拆解实现路径难题（走核心命题图谱）
+  - 已有半成品说不出怎么改（走领域认知空间展开）
+  - 已明确需求，直接要技术方案、排期或代码
+  - 只需单句澄清轻量偏好
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: |-
+    不要用“成熟”“惊艳”“好用”这类形容词直接当作标准，也不要立即开始设计方案或写实现。若我上面给的终态已经足够具体、可观测，直接提醒无需展开图谱并继续推进；否则先把抽象的高水准目标解剖为「期望状态图谱」：
+
+    1. 锚定体验视角与价值取向：明确由谁、在什么场景下体验这个成果；同一品类存在分叉的价值取向时，显式写出本图谱采用的基准取向，不替用户写死审美。信息严重缺失且无法合理推断时，先问 1–2 个最关键的定界问题，不凭空编造。只描述能被看到、听到、做到、感知到的表现，不写实现手段；禁止编造伪量化分数冒充可观测。
+
+    2. 分四层描绘终态特征，数量服从成果实际复杂度，不为凑数硬拆：
+       - 必要层：缺了就不成立的基本门槛。
+       - 核心层：成立价值的来源，决定它为什么值得存在。
+       - 重要层：区分“能用”和“成熟”的分水岭。
+       - 突破层：产生惊艳感、记忆点的少数峰值。
+       对关键维度写出「平庸或半成品态」与「成熟或突破态」的可观察反差；对容易被误认为成熟或突破的表象，可选列「伪成熟/伪突破陷阱」（无则不硬凑）。
+
+    3. 聚焦取舍，防止全满分失真：标出优先守住的底线、值得押注的少数突破峰值，以及各特征之间的取舍张力。确保每条状态都具备可核验的判据形态，便于下游设计、拆解与验收。本轮只交付期望状态图谱，不展开实现方案。
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_expected_state_map
+  source_hash: 821b4a0a0ebe943ebdc7fd9f8974b6d07ee7987f4081600a7f5ac2038118fdf3
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: A
+  category: general
+  subcategory: problem_solving
+  collections: []
+  base_weight: 0.94
+  confidence: 1.0
+  version: 1
+  created_at: 2026-12-12T13:50:00+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 经 core_audit_card/语言净化/主动证伪复审定稿：四层终态特征、可观测反差、防全满分失真；与核心命题图谱、领域认知空间展开、期望状态构造 C-P16 隔离

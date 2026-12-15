@@ -712,7 +712,13 @@ def run_l2_to_l3(
             vec = all_vecs[idx]
             if kept_indices:
                 kept_mat = all_vecs[kept_indices]
-                sims = (kept_mat @ vec).reshape(-1)
+                # macOS Accelerate BLAS raises spurious FP-flag RuntimeWarnings
+                # (divide/overflow/invalid) on float32 matmul even though results are
+                # finite and correct; suppress them here and guard with an explicit check.
+                with np.errstate(all="ignore"):
+                    sims = (kept_mat @ vec).reshape(-1)
+                if not np.isfinite(sims).all():
+                    raise RuntimeError(f"Non-finite similarity for lens '{lens.id}'")
                 best_pos = int(np.argmax(sims))
                 best_sim = float(sims[best_pos])
                 if best_sim >= dedup_threshold:

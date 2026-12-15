@@ -1,0 +1,61 @@
+id: manual_benchmark_gap_diagnosis
+title: 标杆对照缺口诊断
+tagline: 拿同类成熟项目、产品或内容当照妖镜，拆出隐性真缺口并剔除不该抄的包袱
+routing:
+  primitive: critique
+  goals:
+  - evaluate
+  - optimize
+  clarity_fit:
+  - vague
+  - concrete
+  domains:
+  - benchmarking
+  - gap_analysis
+  - product_strategy
+  - quality_audit
+  app_affinity: []
+  pain_point: 项目、产品或内容做到一半感觉不够扎实，靠闭门自查想不出未知盲区，直接照搬成熟大厂或竞品功能表又容易丢掉定位、背上多余包袱
+  trigger_utterances:
+  - 对标找下缺口
+  - 比下成熟标杆
+  - 对比同类成熟项目，帮我分析下我现在有哪些关键缺口
+  - 跟成熟的同类产品或内容比一下，看看我漏了什么关键机制
+  - 帮我对标下行业标杆，哪些真得补哪些其实不用抄
+  anti_triggers:
+  - 不做外部对标，仅从自身目标出发排查内部链路还缺什么
+  - 调研新赛道有哪些市场玩家、挖竞品差评或分析对手定价
+  - 在多个候选工具、架构或方案之间做多选一选型决策
+execution:
+  action_type: inject_prompt
+  inject_mode: append
+  content: |-
+    请不要列一张“对方有 ✓ / 我方无 ✗”的表层功能抄作业表，也不要给“体验不够完善”类空泛点评。请基于当前上下文（代码库、文档、产品或内容草稿），通过对比同类成熟项目 / 产品 / 内容，帮我完成缺口识别与分流诊断：
+
+    1. 锚定我方边界与匹配标杆：先从当前上下文提炼我方对象的核心定位、当前阶段、已有能力，以及我方刻意坚持的 1–2 条定位约束（如极简、本地优先、个人可维护——作为后续“不该抄”的判尺；无法核实的细节标为「[待确认]」，严禁脑补）。标杆选择规则：若我已指定对标对象则直接围绕其展开，不硬凑数量；未指定时选定 2–3 个可比成熟标杆（优先“同体量/同生态优秀范例 + 1 个行业代表”），一句话说明可比性；若无直接同类，则拆到核心子问题层面做跨领域对标。凡未实时查证、仅凭既有记忆引用的标杆具体细节，必须标明「[基于既有认知，建议核实]」。
+    2. 透过表皮看底层问题：按对象实际成败关键自选 3–5 个机制维度（例如工程可看开箱路径、边界容错与可观测性；产品可看首次触达、核心闭环与异常兜底；内容可看问题切入、证据密度与结构推进——仅作启发，按实际对象调整），逐项追问：“标杆这一设计抵消了什么具体阻力或失效风险？该阻力在我这里是否同样存在？我方目前是有替代兜底还是在裸奔？”
+    3. 强制三路差异分流：将识别出的差异严格归入以下三类并写清依据，禁止把“标杆有我没做”等同于“必须补”：
+       - 真缺口（区分「阻断级」与「高杠杆级」）：共性核心阻力已存在，而我方缺失或链路断裂；
+       - 阶段暂缓项：成熟期/大规模才需要的能力，当下补反成过度设计（注明后续触发再补的条件）；
+       - 刻意不抄项：违背我方定位约束，或属于标杆自身的历史包袱/组织妥协。
+    4. 收敛行动与例外边界：最后收敛出当下最值得先补的缺口（最多 3 个，宁缺毋滥），每项写明“不补的具体后果 + 最小可验证补齐动作”。若我方仍处于 0→0.1 概念验证期，主动收敛到只暴露影响核心闭环的 1–3 个阻断级缺口。本轮仅做诊断与排序，除非我明确要求，不要直接动手改写代码或正文。
+  variables: []
+  workflow: null
+meta:
+  source: manual-custom
+  source_ref: manual#manual_benchmark_gap_diagnosis
+  source_hash: 93a23a8bb492a88b81a016ebbd780e527465c3ab4e2fe2104ecb1ae125014346
+  status: active
+  scope: domain_specific
+  shelf: on_shelf
+  tier: A
+  category: general
+  subcategory: critical_thinking
+  collections: []
+  base_weight: 0.92
+  confidence: 1.0
+  version: 1
+  created_at: 2026-12-07T10:59:00+0800
+  supersedes: null
+  superseded_by: null
+  evolution_note: 经 core_audit_card 与 core_calibrate_card 审计校准入库：补齐我方定位判尺、标杆核实防幻觉标记、已指定/未指定标杆分流及三路差异分流机制，配置 goals/domains/anti_triggers 与 manual_845494 及竞品扫描/决策矩阵隔离
