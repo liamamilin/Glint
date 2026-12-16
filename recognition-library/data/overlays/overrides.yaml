@@ -106,6 +106,19 @@ overrides:
     add_trigger_utterances:
     - 帮我调研调研
     - 帮我做一个研究
+  manual_minimalist_spoken_video:
+    content: '请严格基于下方口播稿制作视频（交付 publish-package 并注册到发布台）：
+
+      1. 口播忠实度：保留全部核心观点与关键数据，仅做必要断行适配字幕，不擅自删改数字。
+
+      2. 画面编排：极简、高级、克制，遵循 LINTHESIS 规范与视听互补原则——每屏只放一个高压缩视觉焦点，禁止满屏贴字的字海 PPT，禁止炫光与弹跳动效。
+
+      3. 底部章节进度条：按真实场景时长比例常驻底部安全区（不遮挡字幕）。
+
+
+      ---
+
+      （粘贴口播稿）'
   pt_appointment_prep:
     add_trigger_utterances:
     - 身体出现异常症状怎么分析与就医准备

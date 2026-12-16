@@ -47,6 +47,7 @@ from pipeline.forge import (
     search_atlas_l0,
 )
 from pipeline.l1_to_l2 import load_existing_l2_lenses
+from pipeline.schema import L2Lens
 from pipeline.l2_to_l3 import (
     DEFAULT_CLEANING_RULES_PATH,
     DEFAULT_SHELF_POLICY_PATH,
@@ -482,94 +483,186 @@ def _count_l1_snapshots() -> dict[str, int]:
     return counts
 
 
+_LENS_CACHE_LOCK = threading.Lock()
+_YAML_SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _load_single_lens_yaml(path: Path) -> L2Lens | None:
+    try:
+        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_YAML_SAFE_LOADER)
+        if isinstance(raw, dict):
+            return L2Lens.model_validate(raw)
+    except Exception:
+        return None
+    return None
+
+
 def _load_display_lenses_cached(cache: dict[str, Any]) -> tuple[list[Any], Any]:
-    vault_dir = _get_vault_dir()
-    vault_l2_dir = (vault_dir / "l2_lenses") if vault_dir is not None else None
-    vault_l3_dir = (vault_dir / "l3_production") if vault_dir is not None else None
-    vault_ov_path = (vault_dir / "overrides.yaml") if vault_dir is not None else None
-    vault_sp_path = (vault_dir / "shelf_policy.yaml") if vault_dir is not None else None
+    with _LENS_CACHE_LOCK:
+        vault_dir = _get_vault_dir()
+        vault_l2_dir = (vault_dir / "l2_lenses") if vault_dir is not None else None
+        vault_l3_dir = (vault_dir / "l3_production") if vault_dir is not None else None
+        vault_ov_path = (vault_dir / "overrides.yaml") if vault_dir is not None else None
+        vault_sp_path = (vault_dir / "shelf_policy.yaml") if vault_dir is not None else None
 
-    report_path = L3_DIR / "cleaning_report.json"
-    r_mtime = report_path.stat().st_mtime_ns if report_path.exists() else -1
-    o_mtime = OVERLAY_PATH.stat().st_mtime_ns if OVERLAY_PATH.exists() else -1
-    s_mtime = DEFAULT_SHELF_POLICY_PATH.stat().st_mtime_ns if DEFAULT_SHELF_POLICY_PATH.exists() else -1
-    l2_mtime = L2_DIR.stat().st_mtime_ns if L2_DIR.exists() else -1
-    l3_mtime = L3_DIR.stat().st_mtime_ns if L3_DIR.exists() else -1
-    vl2_mtime = vault_l2_dir.stat().st_mtime_ns if (vault_l2_dir is not None and vault_l2_dir.exists()) else -1
-    vl3_mtime = vault_l3_dir.stat().st_mtime_ns if (vault_l3_dir is not None and vault_l3_dir.exists()) else -1
-    vo_mtime = vault_ov_path.stat().st_mtime_ns if (vault_ov_path is not None and vault_ov_path.exists()) else -1
-    vsp_mtime = vault_sp_path.stat().st_mtime_ns if (vault_sp_path is not None and vault_sp_path.exists()) else -1
-    src_mtime = _latest_source_mtime_ns()
-    cache_key = (r_mtime, o_mtime, s_mtime, l2_mtime, l3_mtime, vl2_mtime, vl3_mtime, vo_mtime, vsp_mtime, src_mtime)
-    if cache.get("key") == cache_key and cache.get("merged") is not None:
-        return cache["merged"], cache["overlay"]
+        report_path = L3_DIR / "cleaning_report.json"
+        dist_manifest_path = DIST_DIR / "current" / "manifest.json"
+        r_mtime = report_path.stat().st_mtime_ns if report_path.exists() else -1
+        dist_mtime = dist_manifest_path.stat().st_mtime_ns if dist_manifest_path.exists() else -1
+        o_mtime = OVERLAY_PATH.stat().st_mtime_ns if OVERLAY_PATH.exists() else -1
+        s_mtime = DEFAULT_SHELF_POLICY_PATH.stat().st_mtime_ns if DEFAULT_SHELF_POLICY_PATH.exists() else -1
+        l2_mtime = L2_DIR.stat().st_mtime_ns if L2_DIR.exists() else -1
+        l3_mtime = L3_DIR.stat().st_mtime_ns if L3_DIR.exists() else -1
+        vl2_mtime = vault_l2_dir.stat().st_mtime_ns if (vault_l2_dir is not None and vault_l2_dir.exists()) else -1
+        vl3_mtime = vault_l3_dir.stat().st_mtime_ns if (vault_l3_dir is not None and vault_l3_dir.exists()) else -1
+        vo_mtime = vault_ov_path.stat().st_mtime_ns if (vault_ov_path is not None and vault_ov_path.exists()) else -1
+        vsp_mtime = vault_sp_path.stat().st_mtime_ns if (vault_sp_path is not None and vault_sp_path.exists()) else -1
+        src_mtime = _latest_source_mtime_ns()
+        cache_key = (
+            r_mtime,
+            dist_mtime,
+            o_mtime,
+            s_mtime,
+            l2_mtime,
+            l3_mtime,
+            vl2_mtime,
+            vl3_mtime,
+            vo_mtime,
+            vsp_mtime,
+            src_mtime,
+        )
+        if cache.get("key") == cache_key and cache.get("merged") is not None:
+            return cache["merged"], cache["overlay"]
 
-    ont = Ontology.load()
-    overlay = load_overlay(OVERLAY_PATH, meta_vault_dir=vault_dir)
-    sp = _merge_vault_shelf_policy(load_shelf_policy(DEFAULT_SHELF_POLICY_PATH), vault_dir)
-    l3_map = load_existing_l2_lenses(L3_DIR) if L3_DIR.exists() else {}
-    l2_map = load_existing_l2_lenses(L2_DIR)
-    combined = dict(l2_map)
-    combined.update(l3_map)
-    vault_ids: set[str] = set()
-    if vault_l2_dir is not None and vault_l2_dir.exists():
-        vl2_map = load_existing_l2_lenses(vault_l2_dir)
-        vault_ids.update(vl2_map.keys())
-        combined.update(vl2_map)
-    if vault_l3_dir is not None and vault_l3_dir.exists():
-        vl3_map = load_existing_l2_lenses(vault_l3_dir)
-        vault_ids.update(vl3_map.keys())
-        combined.update(vl3_map)
-    merged = apply_overlays(combined, overlay, ont)
+        ont = Ontology.load()
+        overlay = load_overlay(OVERLAY_PATH, meta_vault_dir=vault_dir)
+        sp = _merge_vault_shelf_policy(load_shelf_policy(DEFAULT_SHELF_POLICY_PATH), vault_dir)
 
-    # Re-evaluate live declarative shelf & collection membership from shelf_policy.yaml
-    # so category_modes / collections toggles immediately preview in the UI before build.
-    collections_cfg = sp.get("collections") or {}
-    active_collections = set(sp.get("active_collections") or [])
-    category_modes = sp.get("category_modes") or {}
-    off_shelf_sources = set(sp.get("off_shelf_sources") or [])
-    always_on_s = bool(sp.get("always_on_tier_s", True))
-    for lens in merged:
-        ov = overlay.overrides.get(lens.id)
-        member_cols = [
-            cid for cid, cinfo in collections_cfg.items()
-            if isinstance(cinfo, dict) and lens.id in (cinfo.get("lens_ids") or [])
-        ]
-        if ov is not None and ov.collections is not None:
-            member_cols = list(ov.collections)
-        lens.meta.collections = sorted(set(member_cols))
+        combined: dict[str, L2Lens] = {}
+        vault_ids: set[str] = set()
+        mtimes: dict[str, float] = {}
+        raw_key = (r_mtime, dist_mtime, l2_mtime, l3_mtime, vl2_mtime, vl3_mtime)
 
-        if ov is not None and ov.shelf is not None:
-            lens.meta.shelf = ov.shelf
-        elif lens.meta.tier == "S" and always_on_s:
-            lens.meta.shelf = "evergreen"
-        elif any(c in active_collections for c in lens.meta.collections):
-            lens.meta.shelf = "on_shelf"
-        elif lens.meta.source in off_shelf_sources:
-            lens.meta.shelf = "off_shelf"
+        if cache.get("raw_key") == raw_key and cache.get("raw_combined") is not None and src_mtime <= max(dist_mtime, cache.get("raw_loaded_src_mtime", 0)):
+            combined = cache["raw_combined"]
+            vault_ids = cache["raw_vault_ids"]
+            mtimes = cache["raw_mtimes"]
         else:
-            mode = str(category_modes.get(lens.meta.category, "all"))
-            if mode == "all":
-                lens.meta.shelf = "on_shelf"
-            elif mode == "tier_a" and lens.meta.tier in {"S", "A"}:
-                lens.meta.shelf = "on_shelf"
-            else:
-                lens.meta.shelf = "off_shelf"
-
-    mtimes: dict[str, float] = {}
-    for base_dir in [L2_DIR, vault_l2_dir]:
-        if base_dir is not None and base_dir.exists():
-            for p in base_dir.rglob("*.yaml"):
+            # Fast path: load consolidated dist/current JSON bundles (2 sequential reads, ~0.3s)
+            # instead of opening 1000+ individual YAML files on an external volume (~70s).
+            dist_l4_path = DIST_DIR / "current" / "lenses.json"
+            dist_sh_path = DIST_DIR / "current" / "l3_shadow_lenses.json"
+            used_fast_path = False
+            if dist_l4_path.exists() and dist_mtime > 0:
                 try:
-                    mtimes[p.stem] = p.stat().st_mtime
-                except OSError:
-                    continue
-    cache["key"] = cache_key
-    cache["merged"] = merged
-    cache["overlay"] = overlay
-    cache["vault_ids"] = vault_ids
-    cache["mtimes"] = mtimes
-    return merged, overlay
+                    raw_items: list[dict[str, Any]] = json.loads(dist_l4_path.read_text(encoding="utf-8"))
+                    if dist_sh_path.exists():
+                        raw_items.extend(json.loads(dist_sh_path.read_text(encoding="utf-8")))
+                    for item in raw_items:
+                        if isinstance(item, dict):
+                            lens_obj = L2Lens.model_validate(item)
+                            combined[lens_obj.id] = lens_obj
+                    used_fast_path = len(combined) > 0
+                except Exception as exc:
+                    logger.warning("Fast path dist JSON load failed, falling back to YAML scan: %s", exc)
+                    combined.clear()
+
+            if used_fast_path:
+                # Stat-only scan (~6ms) to collect mtimes, vault_ids, live stems, and incrementally
+                # load only YAML files added or modified after the last dist build (typically 0 files).
+                live_stems: set[str] = set()
+                for is_vault_dir, base_dir in ((False, L2_DIR), (True, vault_l2_dir)):
+                    if base_dir is None or not base_dir.exists():
+                        continue
+                    for p in base_dir.rglob("*.yaml"):
+                        try:
+                            st = p.stat()
+                        except OSError:
+                            continue
+                        stem = p.stem
+                        live_stems.add(stem)
+                        mtimes[stem] = st.st_mtime
+                        if is_vault_dir:
+                            vault_ids.add(stem)
+                        if stem not in combined or st.st_mtime_ns > dist_mtime:
+                            loaded = _load_single_lens_yaml(p)
+                            if loaded is not None:
+                                combined[loaded.id] = loaded
+                                live_stems.add(loaded.id)
+                                if is_vault_dir:
+                                    vault_ids.add(loaded.id)
+                # Prune lenses deleted from L2/vault since the last dist build
+                for stale_id in list(combined.keys()):
+                    if stale_id not in live_stems:
+                        combined.pop(stale_id, None)
+            else:
+                l3_map = load_existing_l2_lenses(L3_DIR) if L3_DIR.exists() else {}
+                l2_map = load_existing_l2_lenses(L2_DIR)
+                combined = dict(l2_map)
+                combined.update(l3_map)
+                if vault_l2_dir is not None and vault_l2_dir.exists():
+                    vl2_map = load_existing_l2_lenses(vault_l2_dir)
+                    vault_ids.update(vl2_map.keys())
+                    combined.update(vl2_map)
+                if vault_l3_dir is not None and vault_l3_dir.exists():
+                    vl3_map = load_existing_l2_lenses(vault_l3_dir)
+                    vault_ids.update(vl3_map.keys())
+                    combined.update(vl3_map)
+                for base_dir in [L2_DIR, vault_l2_dir]:
+                    if base_dir is not None and base_dir.exists():
+                        for p in base_dir.rglob("*.yaml"):
+                            try:
+                                mtimes[p.stem] = p.stat().st_mtime
+                            except OSError:
+                                continue
+            cache["raw_key"] = raw_key
+            cache["raw_loaded_src_mtime"] = src_mtime
+            cache["raw_combined"] = combined
+            cache["raw_vault_ids"] = vault_ids
+            cache["raw_mtimes"] = mtimes
+
+        merged = apply_overlays(combined, overlay, ont)
+
+        # Re-evaluate live declarative shelf & collection membership from shelf_policy.yaml
+        # so category_modes / collections toggles immediately preview in the UI before build.
+        collections_cfg = sp.get("collections") or {}
+        active_collections = set(sp.get("active_collections") or [])
+        category_modes = sp.get("category_modes") or {}
+        off_shelf_sources = set(sp.get("off_shelf_sources") or [])
+        always_on_s = bool(sp.get("always_on_tier_s", True))
+        for lens in merged:
+            ov = overlay.overrides.get(lens.id)
+            member_cols = [
+                cid for cid, cinfo in collections_cfg.items()
+                if isinstance(cinfo, dict) and lens.id in (cinfo.get("lens_ids") or [])
+            ]
+            if ov is not None and ov.collections is not None:
+                member_cols = list(ov.collections)
+            lens.meta.collections = sorted(set(member_cols))
+
+            if ov is not None and ov.shelf is not None:
+                lens.meta.shelf = ov.shelf
+            elif lens.meta.tier == "S" and always_on_s:
+                lens.meta.shelf = "evergreen"
+            elif any(c in active_collections for c in lens.meta.collections):
+                lens.meta.shelf = "on_shelf"
+            elif lens.meta.source in off_shelf_sources:
+                lens.meta.shelf = "off_shelf"
+            else:
+                mode = str(category_modes.get(lens.meta.category, "all"))
+                if mode == "all":
+                    lens.meta.shelf = "on_shelf"
+                elif mode == "tier_a" and lens.meta.tier in {"S", "A"}:
+                    lens.meta.shelf = "on_shelf"
+                else:
+                    lens.meta.shelf = "off_shelf"
+
+        cache["key"] = cache_key
+        cache["merged"] = merged
+        cache["overlay"] = overlay
+        cache["vault_ids"] = vault_ids
+        cache["mtimes"] = mtimes
+        return merged, overlay
 
 
 def _resolve_created_ts(lens: Any, mtimes: dict[str, float]) -> float:
@@ -639,6 +732,23 @@ class _JobStore:
 def _is_personal_source(source: str) -> bool:
     s = (source or "").strip().lower()
     return s in {"manual-custom", "user-friction", "user-l0-forge", "user-forge"} or s.startswith(("forge-", "user-"))
+
+
+def _scan_l2_id_index() -> tuple[dict[str, Path], set[str], Path | None]:
+    """Fast stat/filename-only scan (~6ms) returning (id->yaml_path, vault_ids, vault_dir)."""
+    id_to_path: dict[str, Path] = {}
+    if L2_DIR.exists():
+        for p in L2_DIR.rglob("*.yaml"):
+            id_to_path[p.stem] = p
+    vault_dir = _get_vault_dir()
+    vault_ids: set[str] = set()
+    if vault_dir is not None:
+        vault_l2 = vault_dir / "l2_lenses"
+        if vault_l2.exists():
+            for p in vault_l2.rglob("*.yaml"):
+                vault_ids.add(p.stem)
+                id_to_path[p.stem] = p
+    return id_to_path, vault_ids, vault_dir
 
 
 def _load_all_l2_sources() -> tuple[dict[str, Any], set[str], Path | None]:
@@ -903,8 +1013,8 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
     @app.put("/api/overlays/{lens_id}")
     def upsert_overlay(lens_id: str, payload: LensOverride) -> dict[str, Any]:
         ont = Ontology.load()
-        l2_map, vault_ids, vault_dir = _load_all_l2_sources()
-        if lens_id not in l2_map:
+        id_index, vault_ids, vault_dir = _scan_l2_id_index()
+        if lens_id not in id_index:
             raise HTTPException(status_code=404, detail=f"Lens '{lens_id}' not found")
         if payload.primitive is not None and ont.normalize_primitive(payload.primitive) is None:
             raise HTTPException(status_code=400, detail=f"Invalid primitive '{payload.primitive}'")
@@ -923,25 +1033,25 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
                 merged_entry.pop("remove_trigger_utterances", None)
             raw_map[lens_id] = merged_entry
             _save_overlay_file(ov_path, raw_map)
-        lens_cache.clear()
+        lens_cache.pop("key", None)
         return {"ok": True, "lens_id": lens_id, "override": raw_map.get(lens_id, {})}
 
     @app.delete("/api/overlays/{lens_id}")
     def delete_overlay(lens_id: str) -> dict[str, Any]:
-        _, vault_ids, vault_dir = _load_all_l2_sources()
+        _, vault_ids, vault_dir = _scan_l2_id_index()
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
         with _CONFIG_LOCK:
             overlay = load_overlay(ov_path)
             raw_map = {k: v.model_dump(exclude_none=True) for k, v in overlay.overrides.items()}
             raw_map.pop(lens_id, None)
             _save_overlay_file(ov_path, raw_map)
-        lens_cache.clear()
+        lens_cache.pop("key", None)
         return {"ok": True, "lens_id": lens_id}
 
     @app.post("/api/overlays/{lens_id}/add-trigger")
     def add_trigger_overlay(lens_id: str, req: AddTriggerRequest) -> dict[str, Any]:
-        l2_map, vault_ids, vault_dir = _load_all_l2_sources()
-        if lens_id not in l2_map:
+        id_index, vault_ids, vault_dir = _scan_l2_id_index()
+        if lens_id not in id_index:
             raise HTTPException(status_code=404, detail=f"Lens '{lens_id}' not found")
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
         with _CONFIG_LOCK:
@@ -960,13 +1070,13 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
                     entry.pop("remove_trigger_utterances", None)
             raw_map[lens_id] = entry
             _save_overlay_file(ov_path, raw_map)
-        lens_cache.clear()
+        lens_cache.pop("key", None)
         return {"ok": True, "lens_id": lens_id, "add_trigger_utterances": existing}
 
     @app.post("/api/overlays/{lens_id}/remove-trigger")
     def remove_trigger_overlay(lens_id: str, req: AddTriggerRequest) -> dict[str, Any]:
-        l2_map, vault_ids, vault_dir = _load_all_l2_sources()
-        if lens_id not in l2_map:
+        id_index, vault_ids, vault_dir = _scan_l2_id_index()
+        if lens_id not in id_index:
             raise HTTPException(status_code=404, detail=f"Lens '{lens_id}' not found")
         utt = req.utterance.strip()
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
@@ -997,8 +1107,9 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
 
     @app.delete("/api/lenses/{lens_id}")
     def delete_personal_lens(lens_id: str) -> dict[str, Any]:
-        l2_map, vault_ids, vault_dir = _load_all_l2_sources()
-        lens = l2_map.get(lens_id)
+        id_index, vault_ids, vault_dir = _scan_l2_id_index()
+        lens_path = id_index.get(lens_id)
+        lens = _load_single_lens_yaml(lens_path) if lens_path is not None else None
         if lens is None:
             raise HTTPException(status_code=404, detail=f"卡片 '{lens_id}' 不存在")
         if not _is_personal_source(lens.meta.source):
@@ -1133,7 +1244,7 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
 
     @app.post("/api/overlays/batch")
     def batch_overlay(req: BatchOverlayRequest) -> dict[str, Any]:
-        _, vault_ids, vault_dir = _load_all_l2_sources()
+        _, vault_ids, vault_dir = _scan_l2_id_index()
         updates_by_path: dict[Path, list[str]] = {}
         for lid in req.lens_ids:
             ov_path = _overlay_path_for(lid, vault_ids, vault_dir)
@@ -1190,7 +1301,7 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
 
     @app.post("/api/shelf/collections")
     def create_collection(req: CollectionCreateRequest) -> dict[str, Any]:
-        _, vault_ids, vault_dir = _load_all_l2_sources()
+        _, vault_ids, vault_dir = _scan_l2_id_index()
         use_vault = req.is_vault or any(lid in vault_ids for lid in req.lens_ids)
         if use_vault:
             if vault_dir is None:
@@ -1278,8 +1389,8 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
 
     @app.put("/api/lenses/{lens_id}/collections")
     def update_lens_collections(lens_id: str, req: LensCollectionUpdateRequest) -> dict[str, Any]:
-        l2_map, vault_ids, vault_dir = _load_all_l2_sources()
-        if lens_id not in l2_map:
+        id_index, vault_ids, vault_dir = _scan_l2_id_index()
+        if lens_id not in id_index:
             raise HTTPException(status_code=404, detail=f"卡片 '{lens_id}' 不存在")
         is_vault_lens = lens_id in vault_ids
         vault_sp_path = (vault_dir / "shelf_policy.yaml") if vault_dir is not None else None
@@ -1534,7 +1645,7 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
     @app.post("/api/lenses/manual")
     def api_create_manual_lens(req: ManualLensRequest) -> dict[str, Any]:
         # Validate ALL invariants before any filesystem mutation (atomic pre-flight gate)
-        l2_map, vault_ids, vault_dir = _load_all_l2_sources()
+        id_index, vault_ids, vault_dir = _scan_l2_id_index()
         if req.target_vault:
             if vault_dir is None:
                 raise HTTPException(status_code=400, detail="未配置本地私库目录，无法存入私库")
@@ -1548,9 +1659,11 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
         supersedes_id = (req.supersedes_id or "").strip() or None
         next_version = 1
         if supersedes_id:
-            if supersedes_id not in l2_map and supersedes_id not in merged_map:
+            if supersedes_id not in id_index and supersedes_id not in merged_map:
                 raise HTTPException(status_code=404, detail=f"未找到待归档的前代卡片 '{supersedes_id}'")
-            pred = merged_map.get(supersedes_id) or l2_map[supersedes_id]
+            pred = merged_map.get(supersedes_id) or _load_single_lens_yaml(id_index[supersedes_id])
+            if pred is None:
+                raise HTTPException(status_code=404, detail=f"未找到待归档的前代卡片 '{supersedes_id}'")
             if pred.meta.status == "deprecated":
                 raise HTTPException(status_code=409, detail=f"前代卡片 '{supersedes_id}' 已归档，请勿重复归档覆盖演进链")
             if supersedes_id in vault_ids and not req.target_vault:

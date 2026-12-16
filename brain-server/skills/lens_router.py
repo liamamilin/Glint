@@ -1489,11 +1489,24 @@ class LensRouterSkill(BaseSkill):
         if not candidates:
             return None
         lines = [f"App: {app_name}", f"Text: {input_text}", "候选:"]
+        q_norm = input_text.strip().lower()
+        q_toks = set(_tokenize_zh_en(input_text, drop_stopwords=False))
         for idx, (_, lens) in enumerate(candidates, start=1):
-            prim = lens.get("routing", {}).get("primitive", "deconstruct")
+            routing = lens.get("routing", {})
+            prim = routing.get("primitive", "deconstruct")
             title = lens.get("title", "")
-            tagline = _compact_preview(str(lens.get("tagline") or lens.get("routing", {}).get("pain_point") or ""), 34)
-            lines.append(f"{idx}|{prim}|{title}|{tagline}")
+            tagline = _compact_preview(str(lens.get("tagline") or routing.get("pain_point") or ""), 34)
+            trigs = [str(t).strip() for t in (routing.get("trigger_utterances") or []) if str(t).strip()]
+            trig_hint = ""
+            if trigs and q_norm:
+                exact = [t for t in trigs if t.lower() == q_norm or q_norm in t.lower() or t.lower() in q_norm]
+                if exact:
+                    trig_hint = f"|触发:{_compact_preview(exact[0], 18)}"
+                elif q_toks:
+                    best_t = max(trigs, key=lambda t: len(q_toks & set(_tokenize_zh_en(t, drop_stopwords=False))))
+                    if len(q_toks & set(_tokenize_zh_en(best_t, drop_stopwords=False))) >= 2:
+                        trig_hint = f"|触发:{_compact_preview(best_t, 18)}"
+            lines.append(f"{idx}|{prim}|{title}|{tagline}{trig_hint}")
         user_prompt = "\n".join(lines)
 
         try:

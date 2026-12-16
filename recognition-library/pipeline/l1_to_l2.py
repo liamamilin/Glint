@@ -56,13 +56,16 @@ class L2CompileSummary:
     errors: list[str] = field(default_factory=list)
 
 
+_YAML_SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 def load_existing_l2_lenses(l2_dir: Path) -> dict[str, L2Lens]:
     """Load all existing L2 lenses from data/l2_lenses/<primitive>/<id>.yaml."""
     lenses: dict[str, L2Lens] = {}
     if not l2_dir.exists():
         return lenses
     for path in sorted(l2_dir.rglob("*.yaml")):
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_YAML_SAFE_LOADER)
         if not isinstance(raw, dict):
             continue
         lens = L2Lens.model_validate(raw)
