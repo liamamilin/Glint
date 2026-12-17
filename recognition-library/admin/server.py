@@ -1076,7 +1076,9 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
     @app.post("/api/overlays/{lens_id}/remove-trigger")
     def remove_trigger_overlay(lens_id: str, req: AddTriggerRequest) -> dict[str, Any]:
         id_index, vault_ids, vault_dir = _scan_l2_id_index()
-        if lens_id not in id_index:
+        lens_path = id_index.get(lens_id)
+        lens = _load_single_lens_yaml(lens_path) if lens_path is not None else None
+        if lens is None or lens.id != lens_id:
             raise HTTPException(status_code=404, detail=f"Lens '{lens_id}' not found")
         utt = req.utterance.strip()
         ov_path = _overlay_path_for(lens_id, vault_ids, vault_dir)
@@ -1091,8 +1093,7 @@ def create_admin_app(router_skill: Any = None) -> FastAPI:
                     entry["add_trigger_utterances"] = added
                 else:
                     entry.pop("add_trigger_utterances", None)
-            base_trigs = list(l2_map[lens_id].routing.trigger_utterances)
-            if utt in base_trigs:
+            if utt in lens.routing.trigger_utterances:
                 removed = list(entry.get("remove_trigger_utterances") or [])
                 if utt not in removed:
                     removed.append(utt)
